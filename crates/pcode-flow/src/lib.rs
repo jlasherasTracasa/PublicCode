@@ -15,9 +15,11 @@ pub mod scheduler;
 pub mod scope;
 pub mod split;
 pub mod task;
+pub mod trajectory;
 
 pub use brief::{Brief, parse_brief};
 pub use dag::Dag;
 pub use events::{FlowEvent, FlowState, TaskState};
 pub use pairs::{Candidate, distill_candidates};
 pub use task::{Mode, TaskDef};
+pub use trajectory::{TqsParts, tqs};
