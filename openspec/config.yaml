@@ -1,0 +1,23 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: PublicCode, plataforma de programación agéntica en Rust (workspace `crates/pcode-*`).
+  Un demonio (`pcode-server`) contiene toda la lógica; los clientes (CLI, TUI, Studio web,
+  IDE nativo `pcode-ide` con egui/OpenGL, APK) solo muestran estado y envían peticiones JSON-RPC + SSE.
+  Reglas de trabajo: AGENTS.md. Plan ejecutable: `tareas/plan.toml` (una tarea = `toca` + `acepta`).
+  Hoja de ruta de estos cambios y análisis de partida: `openspec/README.md`.
+
+rules:
+  proposal:
+    - Decir qué queda fuera y qué número demuestra que el cambio ha servido.
+  specs:
+    - Cada requisito lleva al menos un escenario comprobable por una orden o un test, sin red.
+    - Los umbrales numéricos se miden en el equipo de referencia (2 núcleos, 3,6 GB; docs/ligero.md).
+  tasks:
+    - Cada tarea debe poder convertirse en una `[[tarea]]` de tareas/plan.toml con `toca` y `acepta`.
+    - Ninguna lógica en los clientes; si hace falta, primero el método en el demonio.
+    - Una dependencia que no esté en AGENTS.md §7 exige antes un ADR.
