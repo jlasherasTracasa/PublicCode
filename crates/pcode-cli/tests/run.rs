@@ -350,10 +350,13 @@ fn flow_run_integra_tareas_con_dependencias() {
         .args(["flow", "estado"])
         .assert()
         .success()
-        .stdout(
-            predicate::str::contains("| uno | integrada | 1 |")
-                .and(predicate::str::contains("| dos | integrada | 1 |")),
-        );
+        .stdout(predicate::str::contains("hechas 2"));
+    // La tabla por intento sigue en `.pcode/estado.md`; `flow estado` muestra el tablero (F11.02b).
+    let md = std::fs::read_to_string(d.path().join(".pcode/estado.md")).unwrap();
+    assert!(
+        md.contains("| uno | integrada | 1 |") && md.contains("| dos | integrada | 1 |"),
+        "{md}"
+    );
 }
 
 #[test]
@@ -414,10 +417,13 @@ fn n0_flow_run_integra_tareas_con_dependencias() {
         .args(["flow", "estado"])
         .assert()
         .success()
-        .stdout(
-            predicate::str::contains("| uno | integrada | 1 |")
-                .and(predicate::str::contains("| dos | integrada | 1 |")),
-        );
+        .stdout(predicate::str::contains("hechas 2"));
+    // La tabla por intento sigue en `.pcode/estado.md`; `flow estado` muestra el tablero (F11.02b).
+    let md = std::fs::read_to_string(d.path().join(".pcode/estado.md")).unwrap();
+    assert!(
+        md.contains("| uno | integrada | 1 |") && md.contains("| dos | integrada | 1 |"),
+        "{md}"
+    );
 }
 
 #[test]
