@@ -112,7 +112,7 @@ fn bifurcar(store: &Store, id: i64) -> anyhow::Result<i32> {
     match store.fork(id)? {
         Some(nuevo) => {
             println!(
-                "Sesión {id} bifurcada en la {nuevo}. Retómala con: pcode tui --sesion {nuevo}"
+                "Sesión {id} bifurcada en la {nuevo}. Es la más reciente: retómala con pcode tui --continuar"
             );
             Ok(0)
         }
