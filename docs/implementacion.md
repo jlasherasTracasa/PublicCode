@@ -135,7 +135,7 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 19 | 0 | 0 | 8 | 16 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
-| F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
+| F5 Interfaces | 32 | 11 | 1 | 8 | 16 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 106 | 1 | 0 | 41 | 75 | 0 | 223 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 336 | 12 | 1 | 79 | 197 | 7 | 632 |
+| **Total** | 338 | 12 | 1 | 79 | 195 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,7 +152,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 32 | 0 | 36 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 78 | 1 | 124 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
@@ -167,12 +167,12 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | 43 |
-| [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | 3 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
-| [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | 2 |
+| [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
 | [F5.17e-skills-studio](../tareas/F5.17e-skills-studio.md) | Studio: pestaña «Skills» con las tres listas, el `SKILL.md` y la exportación | haiku | M | 1.4 | 1 |
+| [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | 1 |
 | [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | 10 |
 | [F12.04b-politica-gestionada-run](../tareas/F12.04b-politica-gestionada-run.md) | CLI: `pcode run` aplica la política gestionada como capa base y comprueba el modelo | haiku | M | 1.5 | 10 |
 | [F2.19b-proxy-connect](../tareas/F2.19b-proxy-connect.md) | Proxy de salida: servidor en socket Unix con túnel CONNECT y aviso de cada decisión | haiku | M | 1.5 | 7 |
@@ -402,17 +402,17 @@ El estado se calcula solo (ver «Estados»).
 | [F5.14d-diff-lado-a-lado-studio](../tareas/F5.14d-diff-lado-a-lado-studio.md) | Studio: ver los diffs lado a lado o unificados, con números de línea | haiku | M | 1.6 | F5.14c | lista |
 | [F5.14e-aprobaciones-recordar-studio](../tareas/F5.14e-aprobaciones-recordar-studio.md) | Studio: botón «Permitir y recordar» y procedencia en las aprobaciones | haiku | S | 1.6 | F5.14b, F8.01 | bloqueada |
 | [F5.15-ui-centro-control](../tareas/F5.15-ui-centro-control.md) | UI: centro de control multiagente (tablero de tareas, árbol de agentes, registro en vivo) | haiku | S | 1.4 | F5.04, F8.01, F5.15a, F5.15b, F5.15c | bloqueada |
-| [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | F8.01 | lista |
-| [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | F5.15a, F5.04 | bloqueada |
+| [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | F8.01 | hecha |
+| [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | F5.15a, F5.04 | lista |
 | [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | F5.15b | bloqueada |
 | [F5.16-ui-ajustes](../tareas/F5.16-ui-ajustes.md) | UI y demonio: ajustes de backends (detección e inicio de sesión), proveedores, tema e idioma | haiku | — | — | F5.13 | sustituida |
 | [F5.17-ui-skills-banco](../tareas/F5.17-ui-skills-banco.md) | UI: gestor de skills y gráficas del banco | haiku | S | 1.4 | F2.14, F8.01, F5.17a, F5.17b, F5.17c, F5.17d, F5.17e, F5.17f | bloqueada |
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | F2.14 | hecha |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | F5.02 | hecha |
 | [F5.17c-skills-banco-api](../tareas/F5.17c-skills-banco-api.md) | API: `skills.list`, `skills.export` y `bench.summary` | haiku | S | 1.4 | F5.17a, F5.17b | hecha |
-| [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | F8.01 | lista |
+| [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | F8.01 | hecha |
 | [F5.17e-skills-studio](../tareas/F5.17e-skills-studio.md) | Studio: pestaña «Skills» con las tres listas, el `SKILL.md` y la exportación | haiku | M | 1.4 | F5.17c, F8.01 | lista |
-| [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | F5.17c, F5.17d | bloqueada |
+| [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | F5.17c, F5.17d | lista |
 | [F5.18-escritorio-base](../tareas/F5.18-escritorio-base.md) | `apps/desktop`: Tauri 2 con `apps/ui`, `pcoded` como sidecar y transporte Tauri | haiku | — | — | F5.12, F5.05 | sustituida |
 | [F5.19-escritorio-sistema](../tareas/F5.19-escritorio-sistema.md) | Escritorio: bandeja con estado, notificaciones nativas, enlaces `pcode://` y arranque con el sistema | haiku | — | — | F5.18, F5.03 | descartada |
 | [F5.20-escritorio-credenciales](../tareas/F5.20-escritorio-credenciales.md) | Claves en el llavero del sistema: `{llavero:nombre}` en la configuración y `pcode secreto` | haiku | S | 1.5 | F5.18, F1.01, F5.20a, F5.20b | bloqueada |
