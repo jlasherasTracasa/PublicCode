@@ -275,6 +275,8 @@ pub struct App {
     pub diff: Option<crate::diff::DiffView>,
     /// Búsqueda en el historial: lo escrito y el índice de la entrada encontrada.
     pub search: Option<(String, Option<usize>)>,
+    /// Modo vi de la entrada, si está activado.
+    pub vi: Option<crate::vi::Vi>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -394,6 +396,7 @@ impl App {
             models: vec![],
             diff: None,
             search: None,
+            vi: None,
         }
     }
 
@@ -686,6 +689,16 @@ impl App {
         if self.leader {
             self.leader = false;
             return self.leader_key(k);
+        }
+        // Modo vi: Esc sigue interrumpiendo al agente mientras está ocupado.
+        if let Some(vi) = self.vi.as_mut()
+            && !(self.busy && k.code == KeyCode::Esc)
+        {
+            match vi.key(&mut self.input, &mut self.cursor, k) {
+                crate::vi::ViOutcome::Handled => return vec![],
+                crate::vi::ViOutcome::Submit => return self.submit(),
+                crate::vi::ViOutcome::PassThrough => {}
+            }
         }
         if !self.suggestions.is_empty() {
             match k.code {
@@ -2080,5 +2093,80 @@ mod tests {
         a.approval = Some(("accion".into(), "motivo".into()));
         pegar(&mut a, "a\nb");
         assert_eq!(a.input, "");
+    }
+}
+
+#[cfg(test)]
+mod vi_entrada_tests {
+    use super::*;
+    use crate::vi::{Vi, ViMode};
+
+    fn app() -> App {
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "m");
+        a.vi = Some(Vi::new());
+        a
+    }
+
+    fn tecla(code: KeyCode) -> Event {
+        Event::Key(KeyEvent::new(code, KeyModifiers::NONE))
+    }
+
+    fn escribe(a: &mut App, s: &str) {
+        for c in s.chars() {
+            a.update(tecla(KeyCode::Char(c)));
+        }
+    }
+
+    fn modo(a: &App) -> ViMode {
+        a.vi.as_ref().expect("vi activado").mode
+    }
+
+    #[test]
+    fn vi_entrada_edita_en_normal_y_vuelve_a_insertar() {
+        let mut a = app();
+        escribe(&mut a, "hola");
+        assert_eq!(a.input, "hola");
+        a.update(tecla(KeyCode::Esc));
+        assert_eq!(modo(&a), ViMode::Normal);
+        assert_eq!(a.input, "hola");
+        a.update(tecla(KeyCode::Char('0')));
+        a.update(tecla(KeyCode::Char('x')));
+        assert_eq!(a.input, "ola");
+        a.update(tecla(KeyCode::Char('i')));
+        escribe(&mut a, "H");
+        assert_eq!(a.input, "Hola");
+        a.update(tecla(KeyCode::Esc));
+        let cmds = a.update(tecla(KeyCode::Enter));
+        assert_eq!(cmds, vec![Command::Send("Hola".into())]);
+    }
+
+    #[test]
+    fn vi_entrada_esc_interrumpe_si_esta_ocupado() {
+        let mut a = app();
+        a.busy = true;
+        let cmds = a.update(tecla(KeyCode::Esc));
+        assert_eq!(cmds, vec![Command::Cancel]);
+        assert_eq!(modo(&a), ViMode::Insert);
+    }
+
+    #[test]
+    fn vi_entrada_desactivado_no_cambia_nada() {
+        let mut a = app();
+        a.vi = None;
+        escribe(&mut a, "ab");
+        a.update(tecla(KeyCode::Esc));
+        assert_eq!(a.input, "ab");
+        a.update(tecla(KeyCode::Char('x')));
+        assert_eq!(a.input, "abx");
+        assert!(a.vi.is_none());
+    }
+
+    #[test]
+    fn vi_entrada_no_captura_teclas_con_modal_abierta() {
+        let mut a = app();
+        a.approval = Some(("accion".into(), "motivo".into()));
+        a.update(tecla(KeyCode::Esc));
+        assert_eq!(modo(&a), ViMode::Insert);
+        assert!(a.approval.is_none());
     }
 }

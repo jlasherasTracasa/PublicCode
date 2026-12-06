@@ -348,11 +348,19 @@ pub fn render(app: &App, f: &mut Frame) {
     } else {
         (t(app.lang, "mode_build"), th.dimmed())
     };
-    let block = Block::bordered()
+    let mut block = Block::bordered()
         .border_type(BorderType::Rounded)
         .title(Span::styled(title, accent))
         .title_bottom(Span::styled(modo, estilo_modo))
         .border_style(accent);
+    if let Some(vi) = &app.vi {
+        let (clave, estilo) = match vi.mode {
+            crate::vi::ViMode::Normal => ("vi_normal", th.warning()),
+            crate::vi::ViMode::Insert => ("vi_insert", th.dimmed()),
+        };
+        block =
+            block.title_top(Line::from(Span::styled(t(app.lang, clave), estilo)).right_aligned());
+    }
     let visible = (input_area.height - 2) as usize;
     let skip = input_lines.len().saturating_sub(visible);
     // Líneas ajustadas del texto antes del cursor; con la búsqueda abierta, el cursor va al final.
@@ -1083,5 +1091,55 @@ mod tests {
         assert!(s[20].contains("Historial"), "fila 20: {:?}", s[20]);
         assert!(s[20].contains("«git»"), "fila 20: {:?}", s[20]);
         assert!(s[21].contains("git status"), "fila 21: {:?}", s[21]);
+    }
+}
+
+#[cfg(test)]
+mod vi_entrada_render_tests {
+    use super::*;
+    use crate::app::Event;
+    use crate::i18n::Lang;
+    use crate::theme::Theme;
+    use crate::vi::Vi;
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+    fn screen(app: &App, w: u16, h: u16) -> Vec<String> {
+        let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+        term.draw(|f| render(app, f)).unwrap();
+        let buf = term.backend().buffer().clone();
+        (0..h)
+            .map(|y| {
+                (0..w)
+                    .map(|x| buf[(x, y)].symbol().to_string())
+                    .collect::<String>()
+                    .trim_end()
+                    .to_string()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn vi_entrada_render_muestra_el_modo_80x24() {
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "m");
+        a.vi = Some(Vi::new());
+        let esc = Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        // Modo inserción al empezar.
+        let s = screen(&a, 80, 24);
+        assert!(s[20].contains("-- INSERT --"), "{}", s[20]);
+        assert!(!s[20].contains("-- NORMAL --"), "{}", s[20]);
+        // Modo normal tras Esc.
+        a.update(esc);
+        let s = screen(&a, 80, 24);
+        assert!(s[20].contains("-- NORMAL --"), "{}", s[20]);
+        assert!(s[20].trim_end().ends_with('╮'), "{}", s[20]);
+        // Sin vi, ninguno de los dos.
+        a.vi = None;
+        let s = screen(&a, 80, 24);
+        assert!(
+            !s.iter()
+                .any(|l| l.contains("-- NORMAL --") || l.contains("-- INSERT --"))
+        );
     }
 }
