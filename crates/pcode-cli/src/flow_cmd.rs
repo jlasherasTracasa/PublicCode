@@ -1,4 +1,4 @@
-//! `pcode flow run|estado`.
+//! `pcode flow run|estado|comprobar`.
 use crate::backend_run::build_backend;
 use anyhow::Context;
 use pcode_backends::Backend;
@@ -47,6 +47,24 @@ pub enum FlowCmd {
         #[arg(long, default_value = "tareas")]
         tareas: PathBuf,
     },
+    /// Comprueba que las tareas son aptas para un modelo pequeño.
+    Comprobar {
+        /// Directorio con las tareas `.md`.
+        #[arg(long, default_value = "tareas")]
+        tareas: PathBuf,
+        /// Formato de salida: `texto` o `json`.
+        #[arg(long = "formato", default_value = "texto")]
+        format: String,
+    },
+}
+
+/// Ids de las tareas que ya tienen informe en `root/informes/<id>.md`.
+pub fn done_ids(root: &Path, tasks: &[pcode_flow::TaskDef]) -> std::collections::HashSet<String> {
+    tasks
+        .iter()
+        .filter(|t| root.join("informes").join(format!("{}.md", t.id)).exists())
+        .map(|t| t.id.clone())
+        .collect()
 }
 
 fn session(store: &Store) -> anyhow::Result<i64> {
@@ -142,6 +160,34 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                     .map_err(anyhow::Error::msg)?
             );
             Ok(0)
+        }
+        FlowCmd::Comprobar { tareas, format } => {
+            if format != "texto" && format != "json" {
+                anyhow::bail!("formato desconocido: {format} (usa texto o json)");
+            }
+            let tasks = task::load_dir(&tareas).map_err(anyhow::Error::msg)?;
+            let root = std::env::current_dir()?;
+            let done = done_ids(&root, &tasks);
+            let abiertas = tasks.iter().filter(|t| !done.contains(&t.id)).count();
+            let problemas =
+                pcode_flow::lint::lint_all(&tasks, &done, &|p: &str| root.join(p).exists());
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::json!({"tareas": abiertas, "problemas": problemas})
+                );
+            } else {
+                for p in &problemas {
+                    println!("✗ {}: [{}] {}", p.task, p.rule, p.message);
+                }
+                let con_problemas: std::collections::HashSet<&str> =
+                    problemas.iter().map(|p| p.task.as_str()).collect();
+                println!(
+                    "{abiertas} tareas comprobadas, {} con problemas",
+                    con_problemas.len()
+                );
+            }
+            Ok(if problemas.is_empty() { 0 } else { 2 })
         }
     }
 }
