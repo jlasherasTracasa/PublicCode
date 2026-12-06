@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 104 | 1 | 0 | 42 | 76 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 105 | 1 | 0 | 41 | 76 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 334 | 12 | 1 | 80 | 198 | 7 | 632 |
+| **Total** | 335 | 12 | 1 | 79 | 198 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 46 | 79 | 1 | 126 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 79 | 1 | 125 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 55 más.
+…y 54 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -612,7 +612,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.31a-multiraiz-nucleo](../tareas/F8.31a-multiraiz-nucleo.md) | Varias carpetas: lista de raíces con nombre (`roots.rs`, lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.31b-multiraiz-api](../tareas/F8.31b-multiraiz-api.md) | Varias carpetas: parámetro `root` en `fs.*`, `search.*` y `git.*`, y método `workspace.roots` | haiku | M | 1.6 | F8.31a | lista |
 | [F8.31c-multiraiz-cli](../tareas/F8.31c-multiraiz-cli.md) | Varias carpetas: `pcode studio [CARPETAS]…` añade raíces extra | haiku | S | 1.6 | F8.31b | bloqueada |
-| [F8.31d-multiraiz-js](../tareas/F8.31d-multiraiz-js.md) | Varias carpetas: parámetro `root` de las peticiones e ids de pestaña por raíz (módulo puro `raices.js`) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.31d-multiraiz-js](../tareas/F8.31d-multiraiz-js.md) | Varias carpetas: parámetro `root` de las peticiones e ids de pestaña por raíz (módulo puro `raices.js`) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.31e-multiraiz-cableado](../tareas/F8.31e-multiraiz-cableado.md) | Varias carpetas: selector de raíz en el explorador y pestañas que recuerdan su raíz | haiku | M | 1.6 | F8.31b, F8.31d | bloqueada |
 | [F8.32-extensiones](../tareas/F8.32-extensiones.md) | Extensiones: plugins con manifiesto (MCP local o WASM) y capacidades declaradas (cierre) | haiku | S | 1.8 | F2.22, F8.32a, F8.32b, F8.32c, F8.32d | bloqueada |
 | [F8.32a-extension-manifiesto](../tareas/F8.32a-extension-manifiesto.md) | Extensiones: leer y validar `pcode-extension.toml` (servidores MCP, órdenes, skills y capacidades) | haiku | M | 1.8 | F2.22 | lista |
