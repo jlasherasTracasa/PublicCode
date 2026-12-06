@@ -144,6 +144,8 @@ pub enum Command {
     },
     /// Retomar la conversación guardada con ese id.
     Resume(i64),
+    /// Copiar un texto al portapapeles de la terminal.
+    Copy(String),
     /// Salir.
     Quit,
 }
@@ -783,6 +785,18 @@ impl App {
                     self.entries.push(Entry::Info(t(self.lang, "help").into()));
                     vec![]
                 }
+                "copiar" | "copy" => match crate::osc::last_assistant_text(&self.entries) {
+                    None => {
+                        self.entries
+                            .push(Entry::Info(t(self.lang, "nothing_to_copy").into()));
+                        vec![]
+                    }
+                    Some(txt) => {
+                        self.entries
+                            .push(Entry::Info(t(self.lang, "copied").into()));
+                        vec![Command::Copy(txt)]
+                    }
+                },
                 "nuevo" | "new" => {
                     self.entries = vec![Entry::Info(t(self.lang, "new").into())];
                     self.usage = Usage::default();
@@ -1524,5 +1538,38 @@ mod tests {
         assert!(a.input.is_empty());
         assert!(a.update(key(KeyCode::Esc)).is_empty());
         assert!(a.diff.is_none());
+    }
+
+    #[test]
+    fn copiar_la_ultima_respuesta() {
+        let mut a = app();
+        a.entries = vec![
+            Entry::User("hola".into()),
+            Entry::Assistant {
+                text: "respuesta".into(),
+                done: true,
+            },
+        ];
+        typed(&mut a, "/copiar");
+        assert_eq!(
+            a.update(key(KeyCode::Enter)),
+            vec![Command::Copy("respuesta".into())]
+        );
+        assert!(matches!(
+            a.entries.last(),
+            Some(Entry::Info(t)) if t == "⎘ Última respuesta copiada al portapapeles."
+        ));
+    }
+
+    #[test]
+    fn copiar_sin_respuestas_avisa() {
+        let mut a = app();
+        a.entries = vec![Entry::User("hola".into())];
+        typed(&mut a, "/copiar");
+        assert!(a.update(key(KeyCode::Enter)).is_empty());
+        assert!(matches!(
+            a.entries.last(),
+            Some(Entry::Info(t)) if t == "Aún no hay ninguna respuesta que copiar."
+        ));
     }
 }

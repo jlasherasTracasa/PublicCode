@@ -426,6 +426,12 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
             for cmd in app.update(ev) {
                 match cmd {
                     Command::Quit => break 'outer,
+                    Command::Copy(text) => {
+                        use std::io::Write;
+                        let mut out = std::io::stdout();
+                        let _ = write!(out, "{}", crate::osc::osc52(&text));
+                        let _ = out.flush();
+                    }
                     Command::Resume(id) => {
                         if turn.is_some() {
                             app.entries.push(crate::Entry::Info(t(lang, "wait").into()));

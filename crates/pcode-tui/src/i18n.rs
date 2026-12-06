@@ -142,6 +142,11 @@ const ES: &[(&str, &str)] = &[
     ("diff_empty", "(sin diferencias)"),
     ("no_changes", "El último turno no cambió ningún archivo."),
     ("reverted", "↶ Revertido:"),
+    ("copied", "⎘ Última respuesta copiada al portapapeles."),
+    (
+        "nothing_to_copy",
+        "Aún no hay ninguna respuesta que copiar.",
+    ),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -254,6 +259,8 @@ const EN: &[(&str, &str)] = &[
     ("diff_empty", "(no differences)"),
     ("no_changes", "The last turn did not change any file."),
     ("reverted", "↶ Reverted:"),
+    ("copied", "⎘ Last answer copied to the clipboard."),
+    ("nothing_to_copy", "There is no answer to copy yet."),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).

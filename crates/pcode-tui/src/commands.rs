@@ -133,6 +133,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         en: "review the last turn's changes",
         external: false,
     },
+    CommandSpec {
+        name: "copiar",
+        alias: "copy",
+        es: "copia la última respuesta al portapapeles",
+        en: "copy the last answer to the clipboard",
+        external: false,
+    },
 ];
 
 /// Orden por nombre o alias exactos.
@@ -222,6 +229,13 @@ mod tests {
         let todas = matching("", Lang::Es);
         assert_eq!(todas.len(), COMMANDS.len());
         assert_eq!(todas[0].name, "ayuda");
+    }
+
+    #[test]
+    fn copiar_esta_en_el_catalogo() {
+        let por_nombre = find("copiar").expect("copiar existe");
+        let por_alias = find("copy").expect("copy existe");
+        assert_eq!(por_nombre, por_alias);
     }
 
     #[test]
