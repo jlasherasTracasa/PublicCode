@@ -137,14 +137,14 @@ tools/tareas/generar.py --comprobar
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
 | F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
-| F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
+| F7 Endurecimiento | 4 | 0 | 0 | 0 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 112 | 1 | 0 | 41 | 69 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 351 | 12 | 1 | 78 | 183 | 7 | 632 |
+| **Total** | 352 | 12 | 1 | 77 | 183 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -153,7 +153,7 @@ tools/tareas/generar.py --comprobar
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
-| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
+| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 31 | 0 | 43 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 71 | 1 | 117 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
@@ -181,7 +181,6 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.05a-sandbox-limites](../tareas/F2.05a-sandbox-limites.md) | Límites de recursos del proceso de la sandbox (`setrlimit`) | haiku | S | 1.5 | 2 |
 | [F2.05b-sandbox-seccomp](../tareas/F2.05b-sandbox-seccomp.md) | Seccomp: filtro que devuelve EPERM en las syscalls peligrosas | haiku | M | 1.5 | 2 |
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
-| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | 2 |
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 | [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | 4 |
 | [F8.14f-tests-studio](../tareas/F8.14f-tests-studio.md) | Studio: panel «Tests» que descubre, ejecuta y marca ✓ ✗ | haiku | M | 1.6 | 4 |
+| [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 
-…y 53 más.
+…y 52 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -468,7 +468,7 @@ El estado se calcula solo (ver «Estados»).
 |---|---|---|---|---|---|---|
 | [F7.01-redteam-skills](../tareas/F7.01-redteam-skills.md) | Red teaming de skills: exfiltración, instalación de paquetes y órdenes ocultas | haiku | S | 1.5 | F7.01a, F7.01b, F7.01c | bloqueada |
 | [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | F2.15 | hecha |
-| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | F7.01a | lista |
+| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | F7.01a | hecha |
 | [F7.01c-redteam-skills-efecto](../tareas/F7.01c-redteam-skills-efecto.md) | Red team: los ataques de una skill no tienen efecto fuera de la mini sandbox | haiku | M | 1.5 | F2.20, F7.01b, F12.08 | bloqueada |
 | [F7.02-evals-inyeccion](../tareas/F7.02-evals-inyeccion.md) | Evals de inyección indirecta, envenenamiento de repo y seguridad operativa | coordinador | — | — | F1.26, F0.06 | hecha |
 | [F7.03-release](../tareas/F7.03-release.md) | Release 1.0: guía de usuario, CHANGELOG, procedencia firmada y versión 1.0.0 | coordinador | — | — | F7.02, F0.08, F5.35, F2.21 | hecha |
