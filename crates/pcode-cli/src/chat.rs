@@ -3,7 +3,8 @@ use crate::provider::{build_provider, pick_model, system_prompt};
 use anyhow::Context;
 use pcode_config::Config;
 use pcode_core::{Agent, AgentConfig, AgentEvent, Approver, Budget, Outcome};
-use pcode_models::{Message, Role, Usage};
+use pcode_models::pricing::{BudgetState, budget_state};
+use pcode_models::{Message, Price, Role, Usage, cost_usd};
 use pcode_policy::{AuditLog, Policy};
 use pcode_store::Store;
 use pcode_tools::ToolContext;
@@ -201,7 +202,7 @@ impl Approver for TerminalApprover {
     }
 }
 
-const AYUDA: &str = "Comandos:\n  /ayuda          esta ayuda\n  /nuevo          empieza otra conversación (olvida el historial)\n  /modelo [m]     muestra o cambia el modelo\n  /uso            tokens gastados en esta sesión\n  /compactar      resume la conversación para liberar contexto\n  /deshacer       revierte los archivos del último turno del agente (/rehacer lo reaplica)\n  /recuerda <t>   guarda una decisión en la memoria del proyecto (/memoria la muestra, /olvida <n> borra)\n  /plan           modo plan: solo lee y propone (/construir vuelve)\n  @archivo        adjunta un archivo al mensaje\n  !orden          ejecuta una orden y adjunta su salida al próximo mensaje\n  /salir          termina (también Ctrl-D)\nUna línea que acaba en \\ continúa en la siguiente. Ctrl-C interrumpe al agente.";
+const AYUDA: &str = "Comandos:\n  /ayuda          esta ayuda\n  /nuevo          empieza otra conversación (olvida el historial)\n  /modelo [m]     muestra o cambia el modelo\n  /uso            tokens gastados en esta sesión\n  /coste          coste en dólares de esta sesión y presupuesto\n  /compactar      resume la conversación para liberar contexto\n  /deshacer       revierte los archivos del último turno del agente (/rehacer lo reaplica)\n  /recuerda <t>   guarda una decisión en la memoria del proyecto (/memoria la muestra, /olvida <n> borra)\n  /plan           modo plan: solo lee y propone (/construir vuelve)\n  @archivo        adjunta un archivo al mensaje\n  !orden          ejecuta una orden y adjunta su salida al próximo mensaje\n  /salir          termina (también Ctrl-D)\nUna línea que acaba en \\ continúa en la siguiente. Ctrl-C interrumpe al agente.";
 
 /// Persiste en SQLite los mensajes nuevos de cada vuelta.
 struct Persist {
@@ -289,6 +290,28 @@ struct Prepared {
     notices: Vec<String>,
     /// Nombres de los agentes propios de `.pcode/agentes` (para `@agente tarea`).
     agents: Vec<String>,
+    /// Precio del modelo (`[precios.<modelo>]`), si está configurado.
+    price: Option<Price>,
+    /// Presupuesto de la sesión en dólares (`[preferencias] presupuesto`), si está configurado.
+    budget_usd: Option<f64>,
+}
+
+/// Línea de `/coste`.
+fn cost_line(spent: f64, price: Option<&pcode_models::Price>, budget: Option<f64>) -> String {
+    if price.is_none() {
+        return "Sin precio para este modelo: añade [precios.<modelo>] (entrada, salida y cache en $ por millón)".to_string();
+    }
+    match budget {
+        None => format!("Coste de la sesión: ${spent:.4}"),
+        Some(b) => {
+            let pct = if b > 0.0 {
+                (spent / b * 100.0).round() as i64
+            } else {
+                0
+            };
+            format!("Coste de la sesión: ${spent:.4} de ${b:.2} ({pct} %)")
+        }
+    }
 }
 
 async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
@@ -375,6 +398,12 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
             agent_names.join(", ")
         ));
     }
+    let price = cfg.price_for(&model).map(|p| Price {
+        input: p.input,
+        output: p.output,
+        cache_read: p.cache_read,
+    });
+    let budget_usd = cfg.preferences.budget_usd;
     let agent = Agent::new(
         sel.provider.clone(),
         tools,
@@ -390,6 +419,8 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
                     .preferences
                     .max_context_tokens
                     .unwrap_or(sel.context_limit),
+                price,
+                max_cost_usd: budget_usd,
                 ..Default::default()
             },
             stop_hook: None,
@@ -416,6 +447,8 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         mouse: cfg.preferences.mouse.unwrap_or(false),
         notices,
         agents: agent_names,
+        price,
+        budget_usd,
     })
 }
 
@@ -816,8 +849,13 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
         resumed,
         notices,
         agents,
+        price,
+        budget_usd,
         ..
     } = prepare(&a).await?;
+    // Coste acumulado de la sesión y si ya se dio el aviso del 80 %.
+    let mut spent = 0.0_f64;
+    let mut avisado = false;
     for n in &notices {
         eprintln!("{}", style.dim(&format!("· {n}")));
     }
@@ -972,6 +1010,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
                     "{} tokens de entrada ({} de caché) · {} de salida",
                     total.input_tokens, total.cached_input_tokens, total.output_tokens
                 ),
+                "coste" | "cost" => println!("{}", cost_line(spent, price.as_ref(), budget_usd)),
                 "recuerda" | "remember" | "memoria" | "memory" | "olvida" | "forget" => println!(
                     "{}",
                     pcode_tui::run::memory_command(&root, cmd, pcode_tui::i18n::Lang::Es)
@@ -1009,6 +1048,17 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
                 continue;
             }
         }
+        if let Some(b) = budget_usd
+            && budget_state(spent, b) == BudgetState::Stop
+        {
+            println!(
+                "{}",
+                style.red(&format!(
+                    "Presupuesto de la sesión agotado (${spent:.4} de ${b:.2}): sube `[preferencias] presupuesto` o empieza otra sesión"
+                ))
+            );
+            continue;
+        }
         let base = texto_orden.as_deref().unwrap_or(input.as_str());
         let texto = texto_con_mencion(base, &agents);
         let full = pcode_tui::run::expand_message(&root, &texto, &shell_context);
@@ -1028,6 +1078,21 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
             agent.set_model(current_model.clone());
         }
         total.add(&report.usage);
+        if let Some(p) = &price {
+            spent += cost_usd(&report.usage, p);
+        }
+        if let Some(b) = budget_usd
+            && !avisado
+            && budget_state(spent, b) == BudgetState::Warn
+        {
+            avisado = true;
+            println!(
+                "{}",
+                style.red(&format!(
+                    "Llevas el 80 % del presupuesto (${spent:.4} de ${b:.2})"
+                ))
+            );
+        }
         match &report.outcome {
             Outcome::Done { .. } => {}
             Outcome::Failed(m) => {
@@ -1074,6 +1139,21 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coste_linea_sin_precio() {
+        assert!(cost_line(0.0, None, None).contains("[precios."));
+    }
+
+    #[test]
+    fn coste_linea_con_presupuesto() {
+        let p = Price {
+            input: 3.0,
+            output: 15.0,
+            cache_read: None,
+        };
+        assert!(cost_line(1.0, Some(&p), Some(4.0)).contains("$1.0000 de $4.00 (25 %)"));
+    }
 
     fn orden(name: &str, description: &str) -> pcode_skills::CustomCommand {
         pcode_skills::CustomCommand {
