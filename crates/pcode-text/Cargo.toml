@@ -1,0 +1,10 @@
+[package]
+name = "pcode-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Modelo de texto del editor de PublicCode: buffer en cuerda, selecciones, transacciones e historial (sin interfaz)"
+
+[dependencies]
+# Saltos de línea \n, \r\n y \r (como LSP); sin los separadores Unicode de `unicode_lines` (ADR-0012).
+ropey = { version = "1.6", default-features = false, features = ["simd", "cr_lines"] }

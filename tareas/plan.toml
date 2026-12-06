@@ -5184,3 +5184,125 @@ con `grep -rn` en `crates/`. Si el contenido está en otro archivo, `ahora` es e
 `ahora = "eliminado"` y el motivo lo explica en una frase.
 '''
 tests = ["test_crates_de_agents_existen", "test_archivos_de_tareas_hechas_existen", "test_movidos_apuntan_a_algo"]
+
+[[tarea]]
+id = "F10.03"
+nombre = "texto-buffer"
+titulo = "`pcode-text`: `Buffer` en cuerda con versión e índices carácter, byte, línea y UTF-16 (openspec p2 2.1)"
+fase = "F10"
+ejecutor = "haiku"
+depende = []
+toca = ["crates/pcode-text/src/buffer.rs"]
+acepta = "cargo test -p pcode-text buffer:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/lib.rs", "crates/pcode-text/Cargo.toml (ropey 1.6 con `cr_lines`: \\n, \\r\\n y \\r son saltos de línea)", "docs/adr/ADR-0012-buffer-y-vigilancia.md"]
+objetivo = '''
+Implementa `Buffer` sobre `ropey::Rope` (campo privado) con un contador de versión y el fin de línea detectado.
+Reglas:
+- Todas las posiciones son índices de carácter. Toda entrada fuera de rango se **recorta** (nunca hay pánico).
+- `new` detecta `LineEnding::CrLf` si el primer salto de línea del texto es `\r\n`; si no, `Lf`. El texto se guarda tal cual.
+- `insert` y `remove` suben la versión en 1 solo si cambian algo (`insert` de "" o `remove` con start >= end no cambian nada).
+- `len_lines` es el de ropey (un texto que acaba en salto tiene una última línea vacía; "" tiene 1 línea).
+- `line(n)` devuelve la línea sin su salto (`\r\n`, `\n` o `\r`); fuera de rango, "".
+- `char_to_pos` / `pos_to_char`: columna en caracteres. `pos_to_char` recorta la línea a la última y la columna al
+  final de la línea **sin** su salto.
+- `char_to_utf16_pos` / `utf16_pos_to_char`: igual pero la columna cuenta unidades UTF-16 (un emoji fuera del plano
+  básico cuenta 2). Si la columna UTF-16 cae en medio de un par sustituto, se redondea al carácter siguiente.
+- `char_to_byte` / `byte_to_char`: los de ropey, recortados.
+Documenta con `///` cada elemento público (una frase en español).
+'''
+firmas = '''
+/// Posición en el texto: línea y columna, empezando en 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub struct Pos {
+    pub line: usize,
+    pub col: usize,
+}
+
+/// Fin de línea que usa el archivo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LineEnding {
+    Lf,
+    CrLf,
+}
+
+/// Texto del editor en una cuerda, con versión.
+#[derive(Debug, Clone)]
+pub struct Buffer { /* campos privados: rope: ropey::Rope, version: u64, line_ending: LineEnding */ }
+
+impl Buffer {
+    pub fn new(text: &str) -> Buffer;
+    pub fn text(&self) -> String;
+    pub fn version(&self) -> u64;
+    pub fn line_ending(&self) -> LineEnding;
+    pub fn len_chars(&self) -> usize;
+    pub fn len_lines(&self) -> usize;
+    pub fn line(&self, line: usize) -> String;
+    pub fn slice(&self, start: usize, end: usize) -> String;
+    pub fn insert(&mut self, at: usize, text: &str);
+    pub fn remove(&mut self, start: usize, end: usize);
+    pub fn char_to_pos(&self, ch: usize) -> Pos;
+    pub fn pos_to_char(&self, pos: Pos) -> usize;
+    pub fn char_to_utf16_pos(&self, ch: usize) -> Pos;
+    pub fn utf16_pos_to_char(&self, pos: Pos) -> usize;
+    pub fn char_to_byte(&self, ch: usize) -> usize;
+    pub fn byte_to_char(&self, byte: usize) -> usize;
+}
+'''
+tests = ["buffer_crlf_se_conserva: `new(\"a\\r\\nb\")` → CrLf, `text()` igual, `line(0)` = \"a\"", "buffer_insertar_y_borrar_sube_version: insert y remove suben 1; insert de \"\" y remove vacío no", "buffer_linea_sin_salto: líneas con \\n, \\r\\n y \\r; fuera de rango \"\"", "buffer_posiciones_ida_y_vuelta: para cada carácter de un texto de 3 líneas con tildes, pos_to_char(char_to_pos(c)) == c", "buffer_utf16_cuenta_emoji_como_dos: en \"a😀b\", el carácter 2 está en la columna UTF-16 3, y la columna 3 vuelve al carácter 2", "buffer_recorta_fuera_de_rango: insert(1000, …), remove(5, 1000), slice y pos_to_char con valores enormes no fallan", "buffer_bytes_y_caracteres: en \"ñx\", char_to_byte(1) = 2 y byte_to_char(2) = 1"]
+
+[[tarea]]
+id = "F10.04"
+nombre = "texto-selecciones"
+titulo = "`pcode-text`: `Range` y `Selections` (varios cursores, ordenados, sin solapes) (openspec p2 2.2)"
+fase = "F10"
+ejecutor = "haiku"
+depende = []
+toca = ["crates/pcode-text/src/selection.rs"]
+acepta = "cargo test -p pcode-text selection:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/lib.rs", "openspec/changes/p2-editor-nucleo/specs/editor/spec.md (requisito «Selecciones múltiples»)"]
+objetivo = '''
+Selecciones puras sobre índices de carácter (no usan `Buffer`).
+- `Range`: `anchor` es donde empezó la selección y `head` donde está el cursor. `start` = mínimo, `end` = máximo.
+- `Selections` siempre tiene al menos un rango y está **normalizada**: ordenada por `start` y sin solapes.
+- Normalizar: ordena por `start`; dos rangos consecutivos `a` y `b` se fusionan si `b.start() < a.end()` o si
+  `b.start() == a.start()`. El fusionado cubre `min(start)..max(end)` y conserva la dirección de `a` (si `a.anchor <=
+  a.head`, el fusionado tiene `anchor = start` y `head = end`; si no, al revés). Los que solo se tocan (`a.end() ==
+  b.start()` con `a` no vacío) no se fusionan.
+- La principal sigue al rango que la contenía antes de normalizar (si se fusiona, la principal es el fusionado).
+- `new` con una lista vacía equivale a `single(Range::point(0))`; `primary` fuera de rango se recorta al último.
+- `push` añade un rango, lo hace principal y normaliza. `map` aplica `f` a cada rango y normaliza.
+- `clamp(len)` recorta anchor y head de cada rango a `len` y normaliza.
+Documenta con `///` cada elemento público (una frase en español).
+'''
+firmas = '''
+/// Selección: `anchor` es donde empezó y `head` donde está el cursor (índices de carácter).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Range {
+    pub anchor: usize,
+    pub head: usize,
+}
+
+impl Range {
+    pub fn new(anchor: usize, head: usize) -> Range;
+    pub fn point(at: usize) -> Range;
+    pub fn start(&self) -> usize;
+    pub fn end(&self) -> usize;
+    pub fn is_empty(&self) -> bool;
+}
+
+/// Varios cursores o selecciones, ordenados y sin solapes; uno es el principal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Selections { /* campos privados: ranges: Vec<Range>, primary: usize */ }
+
+impl Selections {
+    pub fn single(range: Range) -> Selections;
+    pub fn new(ranges: Vec<Range>, primary: usize) -> Selections;
+    pub fn ranges(&self) -> &[Range];
+    pub fn primary(&self) -> Range;
+    pub fn primary_index(&self) -> usize;
+    pub fn push(&mut self, range: Range);
+    pub fn map<F: FnMut(Range) -> Range>(&self, f: F) -> Selections;
+    pub fn clamp(&mut self, len: usize);
+}
+'''
+tests = ["seleccion_punto_vacio: point(3) está vacío y start = end = 3", "seleccion_normaliza_ordena_y_fusiona: [8..10, 0..2, 1..4, 5..5, 5..5] → [0..4, 5..5, 8..10]; 0..2 y 2..4 no se fusionan", "seleccion_principal_sigue_a_la_fusion: la principal estaba en un rango que se fusiona y sigue siendo ese", "seleccion_push_es_principal: push de un rango lo deja como principal", "seleccion_map_y_clamp: map desplaza +2 todos; clamp(5) recorta y fusiona los que quedan en 5", "seleccion_vacia_es_punto_cero: new(vec![], 7) → un único point(0) principal", "seleccion_conserva_direccion: fusionar un rango hacia atrás (anchor > head) con otro mantiene anchor > head"]

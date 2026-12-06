@@ -11,3 +11,5 @@ Formato y procedimiento: skill [`adr`](../../.claude/skills/adr/SKILL.md).
 | [0005](ADR-0005-interfaces.md) | Interfaces centradas en el demonio: escritorio con Tauri 2, UI común React/TS (web, PWA, VS Code), TUI con ratatui | aceptado |
 | [0006](ADR-0006-apk-android.md) | APK de Android como cliente fino (WebView) de pcoded, publicado en cada release | aceptado |
 | [0007](ADR-0007-tui-local.md) | TUI con el agente en proceso (`pcode-tui`, ratatui) antes de conectarla al demonio | aceptado |
+| [0011](ADR-0011-ide-nativo.md) | IDE nativo con egui sobre OpenGL, sin navegador | aceptado |
+| [0012](ADR-0012-buffer-y-vigilancia.md) | Buffer en cuerda (`ropey`) para el editor y vigilancia de archivos (`notify`) | aceptado |
