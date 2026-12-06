@@ -6,20 +6,30 @@ use std::collections::{HashMap, HashSet};
 /// Situación de una tarea en el tablero.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum Cell {
+    /// Tiene informe o está integrada.
     Done,
+    /// Se está ejecutando o ya pasó la aceptación y espera integración.
     Running,
+    /// Sus dependencias están hechas: se puede lanzar.
     Ready,
+    /// Espera a estas dependencias (ordenadas).
     Waiting(Vec<String>),
+    /// Lista, pero la hace el coordinador.
     Coordinator,
+    /// Bloqueada, con el motivo.
     Stuck(String),
 }
 
 /// Fila del tablero.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct BoardRow {
+    /// Id de la tarea.
     pub id: String,
+    /// Situación de la tarea.
     pub cell: Cell,
+    /// Intentos registrados en el estado del flujo.
     pub attempts: u32,
+    /// Tareas no hechas que dependen de esta, directa o indirectamente.
     pub unblocks: usize,
 }
 
