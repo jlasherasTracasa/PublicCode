@@ -478,6 +478,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                                 Some(msgs) => {
                                     history = msgs;
                                     app.entries = entries_of(&history);
+                                    app.expanded.clear();
                                     app.title.clear();
                                     for s in app.sessions.iter_mut() {
                                         s.current = s.id == id;
