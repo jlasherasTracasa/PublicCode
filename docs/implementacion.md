@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 4 | 0 | 0 | 0 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 116 | 1 | 0 | 40 | 66 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 119 | 1 | 0 | 40 | 63 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 356 | 12 | 1 | 76 | 180 | 7 | 632 |
+| **Total** | 359 | 12 | 1 | 76 | 177 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 30 | 0 | 42 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 44 | 69 | 1 | 114 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 44 | 66 | 1 | 111 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -679,11 +679,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | hecha |
 | [F8.61c-git-stash-nucleo](../tareas/F8.61c-git-stash-nucleo.md) | Git: guardar, listar y recuperar cambios aparte (stash) en el demonio | haiku | S | 1.6 | F5.32 | hecha |
-| [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | lista |
-| [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | bloqueada |
+| [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | hecha |
+| [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | lista |
 | [F8.62-git-ver-commit](../tareas/F8.62-git-ver-commit.md) | Git: ver un commit completo (autor, mensaje, archivos y diff) | haiku | S | 1.6 | F8.10, F8.01, F8.62a, F8.62b, F8.62c, F8.62d | bloqueada |
-| [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | lista |
-| [F8.62b-git-commit-api](../tareas/F8.62b-git-commit-api.md) | API: método `git.commitInfo` | haiku | S | 1.6 | F8.62a, F8.10c | bloqueada |
+| [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | hecha |
+| [F8.62b-git-commit-api](../tareas/F8.62b-git-commit-api.md) | API: método `git.commitInfo` | haiku | S | 1.6 | F8.62a, F8.10c | lista |
 | [F8.62c-git-commit-js](../tareas/F8.62c-git-commit-js.md) | Studio: módulo `commit.js` (cabecera y resumen de archivos de un commit, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.62d-git-commit-studio](../tareas/F8.62d-git-commit-studio.md) | Studio: abrir un commit completo en una pestaña (desde el historial, el blame o la paleta) | haiku | M | 1.6 | F8.62b, F8.62c, F8.10e | bloqueada |
 | [F8.63-terminal-pestanas](../tareas/F8.63-terminal-pestanas.md) | Terminal: varias pestañas y entrada para procesos en marcha | haiku | S | 1.6 | F5.32, F8.01, F8.63a, F8.63b, F8.63c | bloqueada |
@@ -691,8 +691,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.63b-terminal-pestanas-js](../tareas/F8.63b-terminal-pestanas-js.md) | Studio: módulo `terminales.js` (estado de las pestañas de terminal, puro) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.63c-terminal-pestanas-studio](../tareas/F8.63c-terminal-pestanas-studio.md) | Studio: pestañas en la terminal, una orden por pestaña y entrada a la orden en marcha | haiku | M | 1.6 | F8.63a, F8.63b | bloqueada |
 | [F8.64-completado-modelo](../tareas/F8.64-completado-modelo.md) | Completado en línea con el modelo (texto fantasma), opcional y desactivado en el perfil ligero | haiku | S | 1.6 | F5.32, F8.01, F8.64a, F8.64b, F8.64c, F8.64d | bloqueada |
-| [F8.64a-completado-modelo-nucleo](../tareas/F8.64a-completado-modelo-nucleo.md) | Completado con el modelo: construir el prompt y limpiar la respuesta (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
-| [F8.64b-completado-modelo-api](../tareas/F8.64b-completado-modelo-api.md) | API: método `assist.inline` (propuesta del modelo para el cursor) | haiku | S | 1.6 | F8.64a | bloqueada |
+| [F8.64a-completado-modelo-nucleo](../tareas/F8.64a-completado-modelo-nucleo.md) | Completado con el modelo: construir el prompt y limpiar la respuesta (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.64b-completado-modelo-api](../tareas/F8.64b-completado-modelo-api.md) | API: método `assist.inline` (propuesta del modelo para el cursor) | haiku | S | 1.6 | F8.64a | lista |
 | [F8.64c-completado-modelo-js](../tareas/F8.64c-completado-modelo-js.md) | Studio: módulo `fantasma.js` (cuándo sugerir, aceptar y avanzar la sugerencia, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.64d-completado-modelo-studio](../tareas/F8.64d-completado-modelo-studio.md) | Studio: texto fantasma en el editor (Tab acepta, Esc descarta), desactivado por defecto | haiku | M | 1.6 | F8.64b, F8.64c | bloqueada |
 | [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | hecha |
