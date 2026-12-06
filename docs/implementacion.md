@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 86 | 1 | 0 | 47 | 89 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 87 | 1 | 0 | 47 | 88 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 316 | 12 | 1 | 85 | 211 | 7 | 632 |
+| **Total** | 317 | 12 | 1 | 85 | 210 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 89 | 1 | 140 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 88 | 1 | 139 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 33 | 0 | 39 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -497,8 +497,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.04d-division-nucleo](../tareas/F8.04d-division-nucleo.md) | Vista dividida: estado de dos paneles (módulo puro `division.js`) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.04e-division-cableado](../tareas/F8.04e-division-cableado.md) | Vista dividida: Ctrl+\ muestra otra pestaña a la derecha en solo lectura, con intercambio | haiku | M | 1.6 | F8.04d | bloqueada |
 | [F8.05-vista-previa](../tareas/F8.05-vista-previa.md) | Vista previa de Markdown e imágenes en Studio | haiku | S | 1.6 | F8.01, F8.05a, F8.05b, F8.05c, F8.05d, F8.05e | bloqueada |
-| [F8.05a-markdown-nucleo](../tareas/F8.05a-markdown-nucleo.md) | Vista previa: Markdown a bloques sin HTML crudo (módulo puro `markdown.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.05b-markdown-cableado](../tareas/F8.05b-markdown-cableado.md) | Vista previa: Ctrl+Mayús+V abre la vista previa de un Markdown como pestaña | haiku | M | 1.6 | F8.05a | bloqueada |
+| [F8.05a-markdown-nucleo](../tareas/F8.05a-markdown-nucleo.md) | Vista previa: Markdown a bloques sin HTML crudo (módulo puro `markdown.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.05b-markdown-cableado](../tareas/F8.05b-markdown-cableado.md) | Vista previa: Ctrl+Mayús+V abre la vista previa de un Markdown como pestaña | haiku | M | 1.6 | F8.05a | lista |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | F5.35 | lista |
 | [F8.05d-imagen-api](../tareas/F8.05d-imagen-api.md) | Imágenes: método `fs.readImage` y `img-src data:` en la CSP | haiku | S | 1.6 | F8.05c | bloqueada |
 | [F8.05e-imagen-cableado](../tareas/F8.05e-imagen-cableado.md) | Imágenes: abrir png, jpg, gif, webp y svg como imagen en Studio | haiku | M | 1.6 | F8.05b, F8.05d | bloqueada |
