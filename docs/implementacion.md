@@ -134,7 +134,7 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 16 | 0 | 0 | 6 | 22 | 0 | 44 |
+| F4 Contexto, memoria y router | 17 | 0 | 0 | 6 | 21 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 18 | 0 | 0 | 1 | 16 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 275 | 11 | 1 | 65 | 268 | 7 | 627 |
+| **Total** | 276 | 11 | 1 | 65 | 267 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,7 +155,7 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 40 | 0 | 41 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 128 | 1 | 156 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 31 | 0 | 41 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 30 | 0 | 40 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -326,10 +326,10 @@ El estado se calcula solo (ver «Estados»).
 | [F4.01a-contexto-registro](../tareas/F4.01a-contexto-registro.md) | `ContextLedger`: ids `[rN]` para los resultados de tools, soltar y fijar (lógica pura) | haiku | S | 1.3 | F1.21 | hecha |
 | [F4.01b-contexto-tool-logica](../tareas/F4.01b-contexto-tool-logica.md) | Tool `contexto`: especificación y `ContextLedger::handle` (soltar, fijar, lista) | haiku | S | 1.3 | F4.01a | hecha |
 | [F4.01c-contexto-cableado](../tareas/F4.01c-contexto-cableado.md) | Bucle del agente: etiquetar resultados con `[rN]` e interceptar la tool `contexto` | haiku | M | 1.3 | F4.01b | hecha |
-| [F4.02-compactacion-prefijo](../tareas/F4.02-compactacion-prefijo.md) | Compactación por segmentos con prefijo estable (no rompe la caché) | haiku | S | 1.7 | F4.01, F4.02a, F4.02b, F4.02c | bloqueada |
+| [F4.02-compactacion-prefijo](../tareas/F4.02-compactacion-prefijo.md) | Compactación por segmentos con prefijo estable (no rompe la caché) | haiku | S | 1.7 | F4.01, F4.02a, F4.02b, F4.02c | lista |
 | [F4.02a-compactacion-plan](../tareas/F4.02a-compactacion-plan.md) | `compact.rs`: estimar tokens, segmentos y plan de compactación (lógica pura) | haiku | S | 1.7 | F1.21 | hecha |
 | [F4.02b-compactacion-resumen](../tareas/F4.02b-compactacion-resumen.md) | `compact.rs`: texto para el resumidor, rutas mencionadas y aplicar el resumen (lógica pura) | haiku | S | 1.7 | F4.02a | hecha |
-| [F4.02c-compactacion-cableado](../tareas/F4.02c-compactacion-cableado.md) | `Agent::compact` usa `compact.rs`: segmentos, resultados fijados y disparo por tokens estimados | haiku | M | 1.7 | F4.02b, F4.01c | lista |
+| [F4.02c-compactacion-cableado](../tareas/F4.02c-compactacion-cableado.md) | `Agent::compact` usa `compact.rs`: segmentos, resultados fijados y disparo por tokens estimados | haiku | M | 1.7 | F4.02b, F4.01c | hecha |
 | [F4.03-memoria-facetas](../tareas/F4.03-memoria-facetas.md) | `pcode-memory`: memoria de archivos por facetas invalidada por hash | haiku | S | 1.7 | F1.19, F4.03a, F4.03b, F4.03c, F4.03d | bloqueada |
 | [F4.03a-memoria-crate](../tareas/F4.03a-memoria-crate.md) | Crear el crate `pcode-memory` con `sha256_hex` y `sha256_file` | haiku | S | 1.7 | F1.19 | lista |
 | [F4.03b-memoria-facetas-store](../tareas/F4.03b-memoria-facetas-store.md) | `FacetStore`: facetas de un archivo en SQLite, válidas solo si el hash coincide | haiku | M | 1.7 | F4.03a | bloqueada |
