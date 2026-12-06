@@ -436,6 +436,7 @@ impl LspClient {
                         "synchronization": {"didSave": true},
                         "definition": {"linkSupport": false},
                         "references": {},
+                        "formatting": {},
                         "hover": {"contentFormat": ["plaintext", "markdown"]},
                         "rename": {},
                         "codeAction": {"codeActionLiteralSupport": {"codeActionKind": {"valueSet": ["quickfix", "refactor", "source"]}}},
@@ -573,6 +574,18 @@ impl LspClient {
             _ => String::new(),
         };
         Ok(text)
+    }
+
+    /// Ediciones para formatear el documento entero (hay que llamar antes a `sync`).
+    pub async fn formatting(&self, rel: &str) -> Result<Vec<edits::TextEdit>, String> {
+        let params = json!({
+            "textDocument": {"uri": path_to_uri(&self.abs(rel))},
+            "options": {"tabSize": 4, "insertSpaces": true}
+        });
+        let v = self
+            .request("textDocument/formatting", params, REQUEST_TIMEOUT)
+            .await?;
+        Ok(edits::parse_text_edits(&v))
     }
 
     /// Renombra el símbolo de la posición: devuelve las ediciones por archivo (no las aplica).
@@ -925,6 +938,9 @@ mod tests {
                     "textDocument/hover" => Some(reply(
                         json!({"contents": {"kind":"markdown","value":"fn doble(x: u32) -> u32"}}),
                     )),
+                    "textDocument/formatting" => Some(reply(
+                        json!([{"range":{"start":{"line":0,"character":2},"end":{"line":0,"character":4}},"newText":" "}]),
+                    )),
                     "textDocument/rename" => Some(reply(json!({"changes": {
                         format!("{root_uri}/src/lib.rs"): [{"range":{"start":{"line":7,"character":3},"end":{"line":7,"character":8}},"newText": v["params"]["newName"]}]
                     }}))),
@@ -1043,6 +1059,20 @@ mod tests {
         assert_eq!(g[0].1[0].message, "tipo incorrecto");
         assert_eq!((g[0].1[0].line, g[0].1[0].end_character), (1, 9));
         assert!(g[1].1.is_empty(), "al corregir se limpian los diagnósticos");
+    }
+
+    #[tokio::test]
+    async fn lsp_formato_devuelve_ediciones() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        let (c, _got) = fake(&root).await;
+        c.sync("src/main.rs", "fn  main() {}\n").await.unwrap();
+        let eds = c.formatting("src/main.rs").await.unwrap();
+        assert_eq!(eds.len(), 1);
+        assert_eq!(
+            crate::edits::apply_edits("fn  main() {}\n", &eds).unwrap(),
+            "fn main() {}\n"
+        );
     }
 
     #[test]
