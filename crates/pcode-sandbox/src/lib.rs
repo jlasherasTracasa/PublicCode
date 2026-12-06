@@ -1,5 +1,6 @@
 //! Mini sandbox N1: namespaces de usuario + overlay copy-on-write + raíz de solo lectura.
 pub mod apply;
+pub mod bridge;
 pub mod layer;
 pub mod netproxy;
 pub mod restrict;
@@ -9,6 +10,8 @@ pub mod run;
 mod child_test;
 
 pub mod worktree;
+#[cfg(unix)]
+pub use bridge::bridge;
 pub use layer::{Change, ChangeKind, filter_ignored, read_changes};
 pub use netproxy::{ProxyRequest, host_allowed, parse_request_line};
 pub use restrict::{LandlockRules, landlock_abi, restrict_self};
