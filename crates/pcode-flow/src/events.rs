@@ -30,6 +30,10 @@ pub enum FlowEvent {
     CiRoja { sha: String, detalle: String },
     /// Parada pedida.
     Parada,
+    /// El proceso se cortó con la tarea en marcha.
+    Interrumpida { tarea: String, intento: u32 },
+    /// El flujo se retoma tras una parada.
+    Reanudada,
 }
 
 /// Estado de una tarea.
@@ -84,6 +88,12 @@ impl FlowState {
                 }
                 FlowEvent::CiRoja { .. } => {}
                 FlowEvent::Parada => s.stop = true,
+                FlowEvent::Interrumpida { tarea, intento } => {
+                    // El intento cortado no cuenta: se devuelve a pendientes sin gastarlo.
+                    s.tasks.insert(tarea.clone(), TaskState::Pending);
+                    s.attempts.insert(tarea.clone(), intento.saturating_sub(1));
+                }
+                FlowEvent::Reanudada => s.stop = false,
             }
         }
         s
@@ -98,6 +108,19 @@ impl FlowState {
             .iter()
             .filter(|(_, s)| **s == TaskState::Integrated)
             .map(|(k, _)| k.clone())
+            .collect()
+    }
+    /// Tareas que quedaron a medias (en marcha o aceptadas sin integrar) con su intento.
+    pub fn orphans(&self) -> Vec<(String, u32)> {
+        self.tasks
+            .iter()
+            .filter_map(|(id, s)| match s {
+                TaskState::Running(n) => Some((id.clone(), *n)),
+                TaskState::Accepted => {
+                    Some((id.clone(), self.attempts.get(id).copied().unwrap_or(0)))
+                }
+                _ => None,
+            })
             .collect()
     }
 }
@@ -167,5 +190,51 @@ mod tests {
         let ev = load(&st, sid).unwrap();
         assert_eq!(ev.len(), 2);
         assert!(FlowState::replay(&ev).stop);
+    }
+    #[test]
+    fn reanudar_interrumpida_no_gasta_intento() {
+        let s = FlowState::replay(&[
+            l("a", 2),
+            FlowEvent::Interrumpida {
+                tarea: "a".into(),
+                intento: 2,
+            },
+        ]);
+        assert_eq!(s.state("a"), TaskState::Pending);
+        assert_eq!(s.attempts["a"], 1);
+    }
+    #[test]
+    fn reanudar_levanta_la_parada() {
+        let s = FlowState::replay(&[FlowEvent::Parada, FlowEvent::Reanudada]);
+        assert!(!s.stop);
+    }
+    #[test]
+    fn reanudar_huerfanas_en_orden() {
+        let s = FlowState::replay(&[l("A", 1), l("B", 2), FlowEvent::Parada]);
+        assert!(s.stop);
+        assert_eq!(
+            s.orphans(),
+            vec![("A".to_string(), 1), ("B".to_string(), 2)]
+        );
+        let s = FlowState::replay(&[
+            l("A", 1),
+            l("B", 2),
+            FlowEvent::Parada,
+            FlowEvent::Interrumpida {
+                tarea: "A".into(),
+                intento: 1,
+            },
+            FlowEvent::Interrumpida {
+                tarea: "B".into(),
+                intento: 2,
+            },
+            FlowEvent::Reanudada,
+        ]);
+        assert_eq!(s.state("A"), TaskState::Pending);
+        assert_eq!(s.attempts["A"], 0);
+        assert_eq!(s.state("B"), TaskState::Pending);
+        assert_eq!(s.attempts["B"], 1);
+        assert!(!s.stop);
+        assert!(s.orphans().is_empty());
     }
 }
