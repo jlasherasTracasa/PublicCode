@@ -134,7 +134,7 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 18 | 0 | 0 | 5 | 21 | 0 | 44 |
+| F4 Contexto, memoria y router | 19 | 0 | 0 | 4 | 21 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 2 | 0 | 0 | 2 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 281 | 11 | 1 | 63 | 264 | 7 | 627 |
+| **Total** | 282 | 11 | 1 | 62 | 264 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,7 +155,7 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 127 | 1 | 155 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 8 | 30 | 0 | 38 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 7 | 30 | 0 | 37 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 38 más.
+…y 37 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -347,7 +347,7 @@ El estado se calcula solo (ver «Estados»).
 | [F4.05e-buscar-codigo-tool](../tareas/F4.05e-buscar-codigo-tool.md) | Tool `buscar_codigo`: búsqueda aproximada en el código con `RepoIndex` | haiku | S | 1.7 | F4.05c | bloqueada |
 | [F4.05f-buscar-codigo-chat](../tareas/F4.05f-buscar-codigo-chat.md) | Registrar la tool `buscar_codigo` en el agente del chat y de la TUI | haiku | S | 1.7 | F4.05e, F4.03 | bloqueada |
 | [F4.06-contexto-por-rol](../tareas/F4.06-contexto-por-rol.md) | Contexto por rol para subagentes y tablero compartido acotado | haiku | S | 1.7 | F2.06, F4.06a, F4.06b | bloqueada |
-| [F4.06a-contexto-roles](../tareas/F4.06a-contexto-roles.md) | `roles.rs`: mensajes iniciales de un subagente según su rol y capacidades de cada rol | haiku | M | 1.7 | F2.06 | lista |
+| [F4.06a-contexto-roles](../tareas/F4.06a-contexto-roles.md) | `roles.rs`: mensajes iniciales de un subagente según su rol y capacidades de cada rol | haiku | M | 1.7 | F2.06 | hecha |
 | [F4.06b-tablero-compartido](../tareas/F4.06b-tablero-compartido.md) | `Board`: tablero clave-valor acotado que comparten los subagentes de un flujo | haiku | S | 1.7 | F2.06 | lista |
 | [F4.07-router-historico](../tareas/F4.07-router-historico.md) | Router por histórico del banco y rol crítico opcional | haiku | S | 1.7 | F3.13, F4.07a, F4.07b | bloqueada |
 | [F4.07a-router-nucleo](../tareas/F4.07a-router-nucleo.md) | Router: estadísticas por backend y rasgo de tarea, y elección (lógica pura) | haiku | M | 1.7 | F3.13, F6.04b | bloqueada |
