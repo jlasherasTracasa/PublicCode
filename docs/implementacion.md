@@ -140,18 +140,18 @@ tools/tareas/generar.py --comprobar
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 49 | 0 | 0 | 31 | 138 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 15 | 0 | 0 | 3 | 11 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 16 | 0 | 0 | 3 | 10 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 11 | 0 | 0 | 1 | 23 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 228 | 11 | 1 | 74 | 306 | 7 | 627 |
+| **Total** | 229 | 11 | 1 | 74 | 305 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 16 | 0 | 23 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 15 | 0 | 22 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 47 | 0 | 48 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
@@ -168,7 +168,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F10.37b-tui-vi-entrada](../tareas/F10.37b-tui-vi-entrada.md) | TUI: usar el modo vi en la entrada y mostrar el modo | haiku | S | 1.3 | 8 |
 | [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | 7 |
-| [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | 5 |
+| [F10.40b-cli-sesiones-orden](../tareas/F10.40b-cli-sesiones-orden.md) | CLI: `pcode sesiones [listar | buscar <texto> | bifurcar <id>]` | haiku | M | 1.3 | 4 |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | 1 |
@@ -789,7 +789,7 @@ El estado se calcula solo (ver «Estados»).
 |---|---|---|---|---|---|---|
 | [F10.31-tui-ordenes-externas](../tareas/F10.31-tui-ordenes-externas.md) | TUI: órdenes `/` que resuelve quien arranca la TUI (`Command::Extra`) | haiku | M | 1.3 | F8.26 | hecha |
 | [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | F8.23, F10.31 | hecha |
-| [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | F8.23, F10.32 | lista |
+| [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | F8.23, F10.32 | hecha |
 | [F10.34-tui-historial](../tareas/F10.34-tui-historial.md) | TUI: historial de entradas persistente con ↑/↓ y búsqueda con Ctrl+R | haiku | S | 1.3 | F5.30, F10.34a, F10.34b | hecha |
 | [F10.34a-tui-historial-archivo](../tareas/F10.34a-tui-historial-archivo.md) | TUI: archivo de historial de entradas y búsqueda hacia atrás (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.34b-tui-historial-busqueda](../tareas/F10.34b-tui-historial-busqueda.md) | TUI: el historial se guarda en `.pcode/historial.jsonl` y Ctrl+R busca en él | haiku | M | 1.3 | F10.31, F10.34a | hecha |
@@ -811,7 +811,7 @@ El estado se calcula solo (ver «Estados»).
 | [F10.39c-tui-estado-preferencias](../tareas/F10.39c-tui-estado-preferencias.md) | Configuración: `[preferencias] estado`, precios por millón de tokens y rama de git en la TUI | haiku | M | 1.3 | F10.37c, F10.39b | bloqueada |
 | [F10.40-cli-sesiones](../tareas/F10.40-cli-sesiones.md) | CLI: `pcode sesiones` (listar, buscar, bifurcar) y retomar con `--sesion <id>` | haiku | S | 1.3 | F5.33, F10.40a, F10.40b, F10.40c | bloqueada |
 | [F10.40a-store-buscar-bifurcar](../tareas/F10.40a-store-buscar-bifurcar.md) | `pcode-store`: sesión por id, número de mensajes, búsqueda de texto y bifurcación | haiku | M | 1.3 | F5.33 | hecha |
-| [F10.40b-cli-sesiones-orden](../tareas/F10.40b-cli-sesiones-orden.md) | CLI: `pcode sesiones [listar | buscar <texto> | bifurcar <id>]` | haiku | M | 1.3 | F10.33, F10.40a | bloqueada |
+| [F10.40b-cli-sesiones-orden](../tareas/F10.40b-cli-sesiones-orden.md) | CLI: `pcode sesiones [listar | buscar <texto> | bifurcar <id>]` | haiku | M | 1.3 | F10.33, F10.40a | lista |
 | [F10.40c-cli-retomar-sesion](../tareas/F10.40c-cli-retomar-sesion.md) | CLI: `pcode chat --sesion <id>` y `pcode tui --sesion <id>` retoman una conversación concreta | haiku | S | 1.3 | F8.24, F10.39, F10.40b | bloqueada |
 | [F10.41-cli-revisar](../tareas/F10.41-cli-revisar.md) | CLI: `pcode revisar` (revisión de los cambios sin commit, de lo preparado o de una rama) | haiku | S | 1.3 | F5.32, F10.41a, F10.41b | bloqueada |
 | [F10.41a-revisar-objetivo](../tareas/F10.41a-revisar-objetivo.md) | Revisión: prompt para los cambios preparados (staged) o respecto a una rama | haiku | S | 1.3 | F5.32 | hecha |
