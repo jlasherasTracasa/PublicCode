@@ -1,13 +1,18 @@
-//! `pcode flow run|estado|siguiente|comprobar`.
+//! `pcode flow run|estado|siguiente|comprobar|desglosar`.
 use crate::backend_run::build_backend;
+use crate::provider::{build_provider, pick_model};
 use anyhow::Context;
 use pcode_backends::Backend;
 use pcode_config::Config;
 use pcode_flow::board::{board, next, render_board};
+use pcode_flow::brief::parse_brief;
+use pcode_flow::lint::lint_task;
 use pcode_flow::retry::RetryPolicy;
 use pcode_flow::runner::{Runner, RunnerCfg};
 use pcode_flow::scheduler::Limits;
+use pcode_flow::split::{check_split, parse_blocks, split_prompt};
 use pcode_flow::{Dag, task};
+use pcode_models::{ChatRequest, Message};
 use pcode_sandbox::Network;
 use pcode_store::Store;
 use std::collections::HashMap;
@@ -74,6 +79,26 @@ pub enum FlowCmd {
         /// Formato de salida: `texto` o `json`.
         #[arg(long = "formato", default_value = "texto")]
         format: String,
+    },
+    /// Parte una tarea grande en subtareas y las deja como borrador en `borradores/`.
+    Desglosar {
+        /// Id de la tarea a partir.
+        tarea: String,
+        /// Directorio con las tareas `.md`.
+        #[arg(long, default_value = "tareas")]
+        tareas: PathBuf,
+        /// Permite sobrescribir borradores que ya existen.
+        #[arg(long = "sobrescribir")]
+        overwrite: bool,
+        /// Modelo.
+        #[arg(long = "modelo")]
+        model: Option<String>,
+        /// Proveedor de `[proveedores]`.
+        #[arg(long = "proveedor")]
+        provider: Option<String>,
+        /// Configuración del proyecto.
+        #[arg(long = "config", default_value = "pcode.toml")]
+        config: PathBuf,
     },
 }
 
@@ -255,6 +280,84 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                 );
             }
             Ok(if problemas.is_empty() { 0 } else { 2 })
+        }
+
+        FlowCmd::Desglosar {
+            tarea,
+            tareas,
+            overwrite,
+            model,
+            provider,
+            config,
+        } => {
+            let tasks = task::load_dir(&tareas).map_err(anyhow::Error::msg)?;
+            let root = std::env::current_dir()?;
+            let exists = |p: &str| root.join(p).exists();
+            let Some(madre) = tasks.iter().find(|t| t.id == tarea) else {
+                anyhow::bail!("no existe la tarea {tarea}");
+            };
+            let issues = lint_task(madre, &parse_brief(&madre.body), &exists);
+            if issues.is_empty() {
+                println!("la tarea {tarea} ya es apta: no hace falta partirla");
+                return Ok(0);
+            }
+            let (conf, _) = Config::load_layered(&config)?;
+            let sel = build_provider(&conf, provider.as_deref())?;
+            let modelo = pick_model(model.as_deref(), &conf, &sel);
+            // Hasta 3 rondas: cada ronda corrige los problemas de la anterior.
+            let mut anterior: Option<(String, Vec<String>)> = None;
+            let mut aceptados: Option<Vec<(String, String)>> = None;
+            let mut ultimos: Vec<String> = Vec::new();
+            for _ronda in 0..3 {
+                let prompt = match &anterior {
+                    None => split_prompt(madre, &issues, None),
+                    Some((resp, probs)) => {
+                        split_prompt(madre, &issues, Some((resp.as_str(), probs.as_slice())))
+                    }
+                };
+                let req = ChatRequest {
+                    model: modelo.clone(),
+                    messages: vec![Message::user(prompt)],
+                    tools: vec![],
+                    max_tokens: Some(8000),
+                    ..Default::default()
+                };
+                let r = sel.provider.chat(&req).await?;
+                let texto = r.message.content.clone();
+                let bloques = parse_blocks(&texto);
+                let (_, problemas) = check_split(madre, &bloques, &tasks, &exists);
+                if problemas.is_empty() {
+                    aceptados = Some(bloques);
+                    break;
+                }
+                ultimos = problemas.clone();
+                anterior = Some((texto, problemas));
+            }
+            let Some(bloques) = aceptados else {
+                for p in &ultimos {
+                    eprintln!("✗ {p}");
+                }
+                return Ok(2);
+            };
+            let dir = tareas.join("borradores");
+            let rutas: Vec<PathBuf> = bloques
+                .iter()
+                .map(|(nombre, _)| dir.join(format!("{nombre}.md")))
+                .collect();
+            if !overwrite && let Some(ruta) = rutas.iter().find(|r| r.exists()) {
+                eprintln!("ya existe {} (usa --sobrescribir)", ruta.display());
+                return Ok(2);
+            }
+            std::fs::create_dir_all(&dir)?;
+            for (ruta, (_, contenido)) in rutas.iter().zip(&bloques) {
+                std::fs::write(ruta, format!("{contenido}\n"))?;
+                println!("borrador: {}", ruta.display());
+            }
+            println!(
+                "Revísalas y muévelas a {} cuando estén bien.",
+                tareas.display()
+            );
+            Ok(0)
         }
     }
 }

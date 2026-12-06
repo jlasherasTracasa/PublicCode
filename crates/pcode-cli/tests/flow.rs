@@ -128,3 +128,106 @@ fn comprobar_salta_las_hechas() {
         .code(0)
         .stdout(predicate::str::contains("0 tareas comprobadas"));
 }
+
+/// Respuesta del modelo simulado con `content` y sin tools.
+fn respuesta(content: &str) -> serde_json::Value {
+    serde_json::json!({"message":{"role":"assistant","content":content,"tool_calls":[]},
+        "usage":{"input_tokens":1,"output_tokens":1,"cached_input_tokens":0},"stop_reason":"EndTurn"})
+}
+
+/// Lanza `pcode flow desglosar T1` en `d` con el guion `guion` para el modelo simulado.
+fn desglosar(d: &Path, guion: serde_json::Value) -> assert_cmd::assert::Assert {
+    let s = d.join(".guion.json");
+    std::fs::write(&s, guion.to_string()).unwrap();
+    Command::cargo_bin("pcode")
+        .unwrap()
+        .current_dir(d)
+        .env("PCODE_MOCK_SCRIPT", &s)
+        .env("NO_COLOR", "1")
+        .args(["flow", "desglosar", "T1"])
+        .assert()
+}
+
+/// Texto de una subtarea válida (talla S, pasa el lint) con id y dependencia dados.
+fn valida(id: &str, depende: &str) -> String {
+    let objetivo = format!(
+        "1. Crea a.rs con una función. {}\n2. Comprueba que compila.",
+        "Detalle del paso. ".repeat(20)
+    );
+    format!(
+        "<!-- acepta: cargo test -p pcode-flow split:: -->\n<!-- modo: aislado -->\n<!-- depende: {depende} -->\n\
+         # {id} — Crear a\n**Fase** F1 · **Ejecutor** haiku · **Talla** S · **Depende de** —\n\
+         ## Toca (los únicos archivos)\n- `a.rs`\n## Contexto\n- nada que leer antes\n\
+         ## Objetivo\n{objetivo}\n## Firmas\n```rust\npub fn a();\n```\n\
+         ## Tests\n- `crea_a`: tras la tarea existe a.rs con la función\n"
+    )
+}
+
+/// Respuesta del modelo con dos subtareas válidas `T1a` y `T1b`.
+fn dos_subtareas() -> String {
+    format!(
+        "<<<T1a.md\n{}>>>\n<<<T1b.md\n{}>>>\n",
+        valida("T1a", ""),
+        valida("T1b", "T1a")
+    )
+}
+
+/// Proyecto con una tarea `T1` que no pasa el lint (objetivo de una frase, sin `Toca`).
+fn proyecto_desglosar() -> tempfile::TempDir {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::create_dir(d.path().join("tareas")).unwrap();
+    std::fs::write(
+        d.path().join("tareas/T1.md"),
+        "<!-- acepta: true -->\n# T1 — madre\n**Fase** F1 · **Ejecutor** haiku · **Talla** L\n## Objetivo\nPartir.\n",
+    )
+    .unwrap();
+    d
+}
+
+#[test]
+fn desglosar_escribe_borradores() {
+    let d = proyecto_desglosar();
+    desglosar(d.path(), serde_json::json!([respuesta(&dos_subtareas())]))
+        .code(0)
+        .stdout(predicate::str::contains(
+            "borrador: tareas/borradores/T1a.md",
+        ));
+    assert!(d.path().join("tareas/borradores/T1a.md").exists());
+    assert!(d.path().join("tareas/borradores/T1b.md").exists());
+}
+
+#[test]
+fn desglosar_no_pisa_sin_permiso() {
+    let d = proyecto_desglosar();
+    desglosar(d.path(), serde_json::json!([respuesta(&dos_subtareas())])).code(0);
+    let ruta = d.path().join("tareas/borradores/T1a.md");
+    let antes = std::fs::read_to_string(&ruta).unwrap();
+    let otra = format!("{}\n<!-- otra versión -->\n", dos_subtareas());
+    desglosar(d.path(), serde_json::json!([respuesta(&otra)]))
+        .code(2)
+        .stderr(predicate::str::contains("ya existe"));
+    assert_eq!(std::fs::read_to_string(&ruta).unwrap(), antes);
+}
+
+#[test]
+fn desglosar_respuesta_mala_no_escribe() {
+    let d = proyecto_desglosar();
+    let mala = respuesta("no sé partirla, lo siento");
+    desglosar(
+        d.path(),
+        serde_json::json!([mala.clone(), mala.clone(), mala]),
+    )
+    .code(2);
+    assert!(!d.path().join("tareas/borradores").exists());
+}
+
+#[test]
+fn desglosar_tarea_apta_no_llama_al_modelo() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::create_dir(d.path().join("tareas")).unwrap();
+    std::fs::write(d.path().join("a.rs"), "pub fn a() {}\n").unwrap();
+    std::fs::write(d.path().join("tareas/T1.md"), valida("T1", "")).unwrap();
+    desglosar(d.path(), serde_json::json!([]))
+        .code(0)
+        .stdout(predicate::str::contains("ya es apta"));
+}
