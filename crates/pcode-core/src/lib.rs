@@ -6,6 +6,7 @@ pub mod compact;
 pub mod compress;
 pub mod context;
 pub mod memory;
+pub mod roles;
 pub mod script;
 pub mod stop_hook;
 pub mod stuck;
