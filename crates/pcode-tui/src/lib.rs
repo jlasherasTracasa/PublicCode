@@ -18,6 +18,7 @@ pub mod run;
 pub mod side;
 pub mod theme;
 pub mod tree;
+pub mod vi;
 
 pub use app::{App, Command, Entry, Event, ToolState};
 pub use i18n::{Lang, t};
