@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 33 | 11 | 1 | 8 | 15 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 111 | 1 | 0 | 41 | 70 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 112 | 1 | 0 | 41 | 69 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 349 | 12 | 1 | 78 | 185 | 7 | 632 |
+| **Total** | 350 | 12 | 1 | 78 | 184 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 73 | 1 | 119 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 72 | 1 | 118 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -662,8 +662,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.53b-editorconfig-nucleo](../tareas/F8.53b-editorconfig-nucleo.md) | Ajustes del editor: leer `.editorconfig` y aplicarlo a una ruta (módulo puro `editorconfig.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.53c-ajustes-editor-cableado](../tareas/F8.53c-ajustes-editor-cableado.md) | Ajustes del editor: tamaño de letra, sangría con espacios o tabuladores y `.editorconfig` en Studio | haiku | M | 1.6 | F8.53a, F8.53b | lista |
 | [F8.54-reemplazar-proyecto](../tareas/F8.54-reemplazar-proyecto.md) | Studio: buscar y reemplazar en todo el proyecto con vista previa | haiku | S | 1.6 | F8.01, F8.54a, F8.54b, F8.54c | bloqueada |
-| [F8.54a-reemplazar-nucleo](../tareas/F8.54a-reemplazar-nucleo.md) | Reemplazar en el proyecto: reemplazo línea a línea con vista previa (`replace.rs`, lógica pura) | haiku | S | 1.6 | F5.35 | lista |
-| [F8.54b-reemplazar-api](../tareas/F8.54b-reemplazar-api.md) | Reemplazar en el proyecto: recorrer los archivos y método `search.replace` (vista previa o aplicar) | haiku | M | 1.6 | F8.54a | bloqueada |
+| [F8.54a-reemplazar-nucleo](../tareas/F8.54a-reemplazar-nucleo.md) | Reemplazar en el proyecto: reemplazo línea a línea con vista previa (`replace.rs`, lógica pura) | haiku | S | 1.6 | F5.35 | hecha |
+| [F8.54b-reemplazar-api](../tareas/F8.54b-reemplazar-api.md) | Reemplazar en el proyecto: recorrer los archivos y método `search.replace` (vista previa o aplicar) | haiku | M | 1.6 | F8.54a | lista |
 | [F8.54c-reemplazar-cableado](../tareas/F8.54c-reemplazar-cableado.md) | Reemplazar en el proyecto: campo «Reemplazar por», vista previa y «Reemplazar todo» en el panel Buscar | haiku | M | 1.6 | F8.01, F8.54b | bloqueada |
 | [F8.55-parejas](../tareas/F8.55-parejas.md) | Editor: emparejado de paréntesis, auto-cierre y resaltado de la pareja | haiku | S | 1.6 | F8.01, F8.55a, F8.55b | bloqueada |
 | [F8.55a-parejas-nucleo](../tareas/F8.55a-parejas-nucleo.md) | Paréntesis: pareja de un paréntesis, auto-cierre y borrado en pareja (módulo puro `parejas.js`) | haiku | M | 1.6 | F8.01 | hecha |
