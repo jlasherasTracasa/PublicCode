@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 95 | 1 | 0 | 46 | 81 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 96 | 1 | 0 | 46 | 80 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 325 | 12 | 1 | 84 | 203 | 7 | 632 |
+| **Total** | 326 | 12 | 1 | 84 | 202 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 49 | 83 | 1 | 133 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 49 | 82 | 1 | 132 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 31 | 0 | 37 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -672,8 +672,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.56a-lineas-nucleo](../tareas/F8.56a-lineas-nucleo.md) | Acciones de línea: mover, duplicar y comentar (módulo puro `lineas.js`) | haiku | M | 1.6 | F8.01 | lista |
 | [F8.56b-lineas-cableado](../tareas/F8.56b-lineas-cableado.md) | Acciones de línea: Alt+↑/↓ mueve, Mayús+Alt+↓ duplica y Ctrl+/ comenta en el editor de Studio | haiku | S | 1.6 | F8.56a | bloqueada |
 | [F8.57-atajos-configurables](../tareas/F8.57-atajos-configurables.md) | Studio: atajos de teclado configurables por el usuario | haiku | S | 1.6 | F8.01, F8.57a, F8.57b | bloqueada |
-| [F8.57a-atajos-nucleo](../tareas/F8.57a-atajos-nucleo.md) | Atajos: nombre canónico de una combinación, resolución y conflictos (módulo puro `atajos.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | bloqueada |
+| [F8.57a-atajos-nucleo](../tareas/F8.57a-atajos-nucleo.md) | Atajos: nombre canónico de una combinación, resolución y conflictos (módulo puro `atajos.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | lista |
 | [F8.58-modo-zen](../tareas/F8.58-modo-zen.md) | Studio: modo zen (solo el editor) y pantalla completa | haiku | S | 1.6 | F8.01 | lista |
 | [F8.61-git-descartar-stash](../tareas/F8.61-git-descartar-stash.md) | Git: descartar cambios por archivo o por trozo y guardar cambios aparte (stash) | haiku | S | 1.6 | F5.32, F8.01, F8.61a, F8.61b, F8.61c, F8.61d, F8.61e | bloqueada |
 | [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
