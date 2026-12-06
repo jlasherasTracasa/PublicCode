@@ -138,20 +138,20 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 25 | 11 | 1 | 6 | 25 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 47 | 0 | 0 | 33 | 138 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 49 | 0 | 0 | 31 | 138 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 9 | 0 | 0 | 2 | 18 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 10 | 0 | 0 | 2 | 17 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 7 | 0 | 0 | 1 | 27 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 210 | 11 | 1 | 77 | 321 | 7 | 627 |
+| **Total** | 213 | 11 | 1 | 75 | 320 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 8 | 23 | 0 | 31 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 6 | 22 | 0 | 28 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 54 | 0 | 57 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
@@ -167,13 +167,11 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F10.35b-tui-editor-ctrl-g](../tareas/F10.35b-tui-editor-ctrl-g.md) | TUI: Ctrl+G abre el mensaje en el editor y vuelve con el texto | haiku | M | 1.3 | 13 |
-| [F8.23-exportar-sesion](../tareas/F8.23-exportar-sesion.md) | Exportar y compartir una sesión (Markdown y HTML autocontenido) | haiku | S | 1.3 | 7 |
+| [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | 6 |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
-| [F8.24-tui-selectores](../tareas/F8.24-tui-selectores.md) | TUI: selectores de sesiones y de modelos | haiku | S | 1.3 | 2 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | 1 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
-| [F10.34-tui-historial](../tareas/F10.34-tui-historial.md) | TUI: historial de entradas persistente con ↑/↓ y búsqueda con Ctrl+R | haiku | S | 1.3 | 0 |
 | [F11.03a-desglose-nucleo](../tareas/F11.03a-desglose-nucleo.md) | Flujos: prompt de desglose, lectura de bloques y validación de subtareas (lógica pura) | haiku | M | 1.4 | 57 |
 | [F5.04c-api-flujo-servidor](../tareas/F5.04c-api-flujo-servidor.md) | Demonio: métodos `flow.status`, `flow.run` y `flow.stop` y evento `TaskUpdated` | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
@@ -190,8 +188,10 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
+| [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | 2 |
+| [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 
-…y 52 más.
+…y 50 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -575,11 +575,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.21b-imagenes-gemini-openai](../tareas/F8.21b-imagenes-gemini-openai.md) | Imágenes en Gemini (`inline_data`) y en OpenAI-compatible (`image_url` con data URL) | haiku | S | 1.3 | F8.21a | hecha |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | F8.21a | lista |
 | [F8.22-modelos-locales](../tareas/F8.22-modelos-locales.md) | Modelos locales: sin clave, usar Ollama o LM Studio si están en marcha | haiku | S | 1.7 | F1.26 | lista |
-| [F8.23-exportar-sesion](../tareas/F8.23-exportar-sesion.md) | Exportar y compartir una sesión (Markdown y HTML autocontenido) | haiku | S | 1.3 | F5.29, F8.23a, F8.23b, F8.23c | lista |
+| [F8.23-exportar-sesion](../tareas/F8.23-exportar-sesion.md) | Exportar y compartir una sesión (Markdown y HTML autocontenido) | haiku | S | 1.3 | F5.29, F8.23a, F8.23b, F8.23c | hecha |
 | [F8.23a-exportar-markdown](../tareas/F8.23a-exportar-markdown.md) | Exportar: conversación a Markdown y enmascarado de claves y rutas (lógica pura) | haiku | M | 1.3 | F5.29, F5.06 | hecha |
 | [F8.23b-exportar-html](../tareas/F8.23b-exportar-html.md) | Exportar: conversación a HTML autocontenido (lógica pura) | haiku | S | 1.3 | F8.23a | hecha |
 | [F8.23c-exportar-orden](../tareas/F8.23c-exportar-orden.md) | CLI: `pcode exportar [sesión] --formato md|html [--salida archivo]` | haiku | M | 1.3 | F8.23b | hecha |
-| [F8.24-tui-selectores](../tareas/F8.24-tui-selectores.md) | TUI: selectores de sesiones y de modelos | haiku | S | 1.3 | F5.34, F5.10, F5.11, F8.24a, F8.24b, F8.24c | lista |
+| [F8.24-tui-selectores](../tareas/F8.24-tui-selectores.md) | TUI: selectores de sesiones y de modelos | haiku | S | 1.3 | F5.34, F5.10, F5.11, F8.24a, F8.24b, F8.24c | hecha |
 | [F8.24a-tui-selector-nucleo](../tareas/F8.24a-tui-selector-nucleo.md) | TUI: lista seleccionable con búsqueda difusa (lógica pura) | haiku | S | 1.3 | F5.34 | hecha |
 | [F8.24b-tui-selector-ordenes](../tareas/F8.24b-tui-selector-ordenes.md) | TUI: `/sesiones` y `/modelos` abren un selector (y Ctrl+X l / Ctrl+X m) | haiku | M | 1.3 | F8.24a, F5.10b, F5.11c | hecha |
 | [F8.24c-tui-selector-datos](../tareas/F8.24c-tui-selector-datos.md) | TUI: lista real de modelos y retomar una conversación guardada | haiku | M | 1.3 | F8.24b | hecha |
@@ -788,9 +788,9 @@ El estado se calcula solo (ver «Estados»).
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
 | [F10.31-tui-ordenes-externas](../tareas/F10.31-tui-ordenes-externas.md) | TUI: órdenes `/` que resuelve quien arranca la TUI (`Command::Extra`) | haiku | M | 1.3 | F8.26 | hecha |
-| [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | F8.23, F10.31 | bloqueada |
+| [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | F8.23, F10.31 | lista |
 | [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | F8.23, F10.32 | bloqueada |
-| [F10.34-tui-historial](../tareas/F10.34-tui-historial.md) | TUI: historial de entradas persistente con ↑/↓ y búsqueda con Ctrl+R | haiku | S | 1.3 | F5.30, F10.34a, F10.34b | lista |
+| [F10.34-tui-historial](../tareas/F10.34-tui-historial.md) | TUI: historial de entradas persistente con ↑/↓ y búsqueda con Ctrl+R | haiku | S | 1.3 | F5.30, F10.34a, F10.34b | hecha |
 | [F10.34a-tui-historial-archivo](../tareas/F10.34a-tui-historial-archivo.md) | TUI: archivo de historial de entradas y búsqueda hacia atrás (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.34b-tui-historial-busqueda](../tareas/F10.34b-tui-historial-busqueda.md) | TUI: el historial se guarda en `.pcode/historial.jsonl` y Ctrl+R busca en él | haiku | M | 1.3 | F10.31, F10.34a | hecha |
 | [F10.35-tui-editor-externo](../tareas/F10.35-tui-editor-externo.md) | TUI: editar el mensaje en `$EDITOR` con Ctrl+G | haiku | S | 1.3 | F5.30, F10.35a, F10.35b | bloqueada |
