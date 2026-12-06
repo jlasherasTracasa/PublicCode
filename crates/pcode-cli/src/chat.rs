@@ -391,6 +391,21 @@ fn saved_sessions(store: &Store, current: Option<i64>) -> Vec<pcode_tui::tree::S
 pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
     let p = prepare(&a).await?;
     let sessions = saved_sessions(&p.persist.store, p.resumed.map(|r| r.0));
+    let root = std::env::current_dir()?;
+    let mut notices = p.notices;
+    let mut rutas = vec![root.join(".pcode/keybindings.toml")];
+    if let Some(ruta) = pcode_config::user_config_path()
+        .and_then(|u| u.parent().map(|c| c.join("keybindings.toml")))
+    {
+        rutas.push(ruta);
+    }
+    let keymap = match pcode_tui::keys::load_keymap(&rutas) {
+        Ok(mapa) => mapa,
+        Err(e) => {
+            notices.push(format!("keybindings.toml: {e}"));
+            pcode_tui::KeyMap::default_map()
+        }
+    };
     let mut persist = p.persist;
     let on_turn: pcode_tui::OnTurn = Box::new(move |turn| match turn {
         Some((user, transcript)) => persist.save(user, transcript),
@@ -418,9 +433,10 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
                     })
                 })
                 .unwrap_or_else(pcode_tui::Theme::from_env),
-            notices: p.notices,
-            root: std::env::current_dir()?,
+            notices,
+            root,
             sessions,
+            keymap,
         },
         on_turn,
     )

@@ -1,5 +1,6 @@
 //! Estado de la TUI y su actualización pura: `update(Event) -> Vec<Command>`, sin E/S.
 use crate::i18n::{Lang, t};
+use crate::keys::Action;
 use crate::theme::Theme;
 use pcode_core::AgentEvent;
 use pcode_models::Usage;
@@ -171,6 +172,8 @@ pub struct App {
     pub show_side: bool,
     /// Conversaciones guardadas del proyecto.
     pub sessions: Vec<crate::tree::SessionItem>,
+    /// Atajos.
+    pub keymap: crate::keys::KeyMap,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -281,6 +284,7 @@ impl App {
             changes: vec![],
             show_side: false,
             sessions: vec![],
+            keymap: crate::keys::KeyMap::default_map(),
         }
     }
 
@@ -519,10 +523,10 @@ impl App {
         cmds
     }
 
-    fn key_main(&mut self, k: KeyEvent, ctrl: bool) -> Vec<Command> {
-        match k.code {
-            KeyCode::BackTab => self.toggle_plan(),
-            KeyCode::Char('c') if ctrl => {
+    /// Ejecuta una acción del mapa de atajos. `None` si no aplica ahora: la tecla se trata como normal.
+    fn act(&mut self, a: Action) -> Option<Vec<Command>> {
+        Some(match a {
+            Action::Interrupt => {
                 if self.busy {
                     vec![Command::Cancel]
                 } else if !self.input.is_empty() {
@@ -532,24 +536,55 @@ impl App {
                     vec![Command::Quit]
                 }
             }
-            KeyCode::Char('d') if ctrl && self.input.is_empty() => vec![Command::Quit],
-            KeyCode::Char('o') if ctrl => {
+            Action::Quit => {
+                if self.input.is_empty() {
+                    vec![Command::Quit]
+                } else {
+                    return None;
+                }
+            }
+            Action::ToggleOutputs => {
                 self.expand_tools = !self.expand_tools;
                 vec![]
             }
-            KeyCode::Char('u') if ctrl => {
+            Action::ClearInput => {
                 self.input.clear();
                 vec![]
             }
-            KeyCode::Char('x') if ctrl => {
+            Action::TogglePlan => self.toggle_plan(),
+            Action::ScrollUp => {
+                self.scroll = self.scroll.saturating_add(10);
+                vec![]
+            }
+            Action::ScrollDown => {
+                self.scroll = self.scroll.saturating_sub(10);
+                vec![]
+            }
+            Action::NewLine => {
+                self.input.push('\n');
+                vec![]
+            }
+            Action::Leader => {
                 self.leader = true;
                 vec![]
             }
+            Action::ToggleSide => {
+                self.show_side = !self.show_side;
+                vec![]
+            }
+            Action::Help => return None,
+        })
+    }
+
+    fn key_main(&mut self, k: KeyEvent, ctrl: bool) -> Vec<Command> {
+        if let Some(a) = self.keymap.action(&k)
+            && let Some(cmds) = self.act(a)
+        {
+            return cmds;
+        }
+        match k.code {
             KeyCode::Esc if self.busy => vec![Command::Cancel],
-            KeyCode::Enter
-                if k.modifiers.contains(KeyModifiers::ALT)
-                    || k.modifiers.contains(KeyModifiers::SHIFT) =>
-            {
+            KeyCode::Enter if k.modifiers.contains(KeyModifiers::SHIFT) => {
                 self.input.push('\n');
                 vec![]
             }
@@ -569,14 +604,6 @@ impl App {
             }
             KeyCode::Down if !self.input.contains('\n') => {
                 self.browse(false);
-                vec![]
-            }
-            KeyCode::PageUp => {
-                self.scroll = self.scroll.saturating_add(10);
-                vec![]
-            }
-            KeyCode::PageDown => {
-                self.scroll = self.scroll.saturating_sub(10);
                 vec![]
             }
             KeyCode::Tab => {
@@ -790,6 +817,43 @@ mod tests {
         for c in s.chars() {
             a.update(key(KeyCode::Char(c)));
         }
+    }
+
+    #[test]
+    fn atajos_por_defecto_no_cambian_nada() {
+        let mut a = app();
+        a.update(ctrl('o'));
+        assert!(a.expand_tools);
+        a.update(key(KeyCode::PageUp));
+        assert_eq!(a.scroll, 10);
+        assert_eq!(a.update(ctrl('d')), vec![Command::Quit]);
+    }
+
+    #[test]
+    fn atajos_remapeados_mandan() {
+        let mut a = app();
+        a.keymap = crate::keys::KeyMap::from_toml("[atajos]\nsalir = \"ctrl+q\"\n").unwrap();
+        assert_eq!(a.update(ctrl('q')), vec![Command::Quit]);
+        assert_eq!(a.update(ctrl('d')), vec![]);
+        typed(&mut a, "hola");
+        assert_eq!(a.update(ctrl('q')), vec![]);
+        assert_eq!(a.input, "hola");
+    }
+
+    #[test]
+    fn atajos_salir_no_aplica_con_texto() {
+        let mut a = app();
+        a.keymap = crate::keys::KeyMap::from_toml("[atajos]\nsalir = \"ctrl+q\"\n").unwrap();
+        typed(&mut a, "hola");
+        assert_eq!(a.update(ctrl('q')), vec![]);
+        assert_eq!(a.input, "hola");
+    }
+
+    #[test]
+    fn atajos_lateral_con_ctrl_b() {
+        let mut a = app();
+        a.update(ctrl('b'));
+        assert!(a.show_side);
     }
 
     #[test]
