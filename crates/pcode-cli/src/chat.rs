@@ -240,14 +240,38 @@ impl Persist {
 /// Mensajes de la última sesión del directorio.
 fn load_last(store: &Store) -> Option<(i64, Vec<Message>)> {
     let row = store.sessions(1).ok()?.into_iter().next()?;
+    Some((row.id, load_session(store, row.id)?))
+}
+
+/// Mensajes de una sesión guardada; `None` si no tiene ninguno.
+fn load_session(store: &Store, id: i64) -> Option<Vec<Message>> {
     let msgs: Vec<Message> = store
-        .events(row.id)
+        .events(id)
         .ok()?
         .into_iter()
         .filter(|e| e.kind == "mensaje")
         .filter_map(|e| serde_json::from_value(e.payload).ok())
         .collect();
-    Some((row.id, msgs))
+    (!msgs.is_empty()).then_some(msgs)
+}
+
+/// Modelos para `/modelos`: el actual primero, luego los de las preferencias y los de cada
+/// proveedor, sin vacíos ni repetidos y en orden alfabético.
+fn model_choices(cfg: &Config, current: &str) -> Vec<String> {
+    let mut rest: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let candidatos = std::iter::once(cfg.preferences.model.as_deref())
+        .chain(cfg.providers.values().map(|p| p.model.as_deref()));
+    for m in candidatos.flatten() {
+        if !m.is_empty() && m != current {
+            rest.insert(m.to_string());
+        }
+    }
+    let mut out = vec![];
+    if !current.is_empty() {
+        out.push(current.to_string());
+    }
+    out.extend(rest);
+    out
 }
 
 /// Lo común a `pcode chat` y `pcode tui`: agente (sin observador ni aprobador), modelo,
@@ -406,15 +430,28 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
             pcode_tui::KeyMap::default_map()
         }
     };
-    let mut persist = p.persist;
-    let on_turn: pcode_tui::OnTurn = Box::new(move |turn| match turn {
-        Some((user, transcript)) => persist.save(user, transcript),
-        None => {
-            if let Some(sid) = persist.session.take() {
-                let _ = persist.store.finish_session(sid, "chat");
+    let (cfg, _) = Config::load_layered(&a.config)?;
+    let models = model_choices(&cfg, &p.model);
+    let persist = Arc::new(std::sync::Mutex::new(p.persist));
+    let persist_turno = persist.clone();
+    let on_turn: pcode_tui::OnTurn = Box::new(move |turn| {
+        let mut persist = persist_turno.lock().unwrap();
+        match turn {
+            Some((user, transcript)) => persist.save(user, transcript),
+            None => {
+                if let Some(sid) = persist.session.take() {
+                    let _ = persist.store.finish_session(sid, "chat");
+                }
+                persist.saved = 0;
             }
-            persist.saved = 0;
         }
+    });
+    let load_cb: pcode_tui::run::LoadSession = Box::new(move |id| {
+        let mut persist = persist.lock().unwrap();
+        let msgs = load_session(&persist.store, id)?;
+        persist.session = Some(id);
+        persist.saved = msgs.len();
+        Some(msgs)
     });
     pcode_tui::run_tui(
         p.agent,
@@ -437,6 +474,8 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
             root,
             sessions,
             keymap,
+            models,
+            load_session: load_cb,
         },
         on_turn,
     )
@@ -968,5 +1007,30 @@ mod tests {
     fn custom_help_lista_las_ordenes() {
         let texto = custom_help(&[orden("revisar", "Revisa")]);
         assert!(texto.contains("/revisar  Revisa"), "{texto}");
+    }
+
+    #[test]
+    fn selector_modelos_sin_repetidos_y_actual_primero() {
+        let cfg: Config = toml::from_str(
+            "[preferencias]\nmodelo = \"p\"\n[proveedores.a]\ntipo = \"openai\"\nurl = \"http://x\"\nmodelo = \"m1\"\n[proveedores.b]\ntipo = \"openai\"\nurl = \"http://x\"\nmodelo = \"m0\"\n",
+        )
+        .unwrap();
+        assert_eq!(model_choices(&cfg, "actual"), ["actual", "m0", "m1", "p"]);
+        assert_eq!(model_choices(&cfg, "m1"), ["m1", "m0", "p"]);
+    }
+
+    #[test]
+    fn selector_carga_una_sesion_guardada() {
+        let store = Store::open_in_memory().unwrap();
+        let sid = store.create_session("m", "tarea").unwrap();
+        let v1 = serde_json::to_value(Message::user("hola")).unwrap();
+        let v2 = serde_json::to_value(Message::assistant("qué tal")).unwrap();
+        store.append_event(sid, "mensaje", &v1).unwrap();
+        store.append_event(sid, "mensaje", &v2).unwrap();
+        store
+            .append_event(sid, "otro", &serde_json::json!({"x": 1}))
+            .unwrap();
+        assert_eq!(load_session(&store, sid).unwrap().len(), 2);
+        assert!(load_session(&store, 9999).is_none());
     }
 }

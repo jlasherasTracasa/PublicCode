@@ -32,6 +32,10 @@ pub struct TuiOptions {
     pub sessions: Vec<crate::tree::SessionItem>,
     /// Atajos.
     pub keymap: crate::keys::KeyMap,
+    /// Modelos para `/modelos`.
+    pub models: Vec<String>,
+    /// Carga una conversación guardada (para `/sesiones`).
+    pub load_session: LoadSession,
 }
 
 /// Archivos del proyecto: con git, los versionados y los nuevos no ignorados; si no, un recorrido
@@ -215,6 +219,26 @@ pub fn expand_message(root: &std::path::Path, text: &str, shell: &[String]) -> S
 /// (para guardarla). Con `None` se empieza una conversación nueva.
 pub type OnTurn = Box<dyn FnMut(Option<(&str, &[Message])>) + Send>;
 
+/// Carga los mensajes de una conversación guardada (y la deja como conversación en curso).
+pub type LoadSession = Box<dyn FnMut(i64) -> Option<Vec<Message>> + Send>;
+
+/// Entradas de la transcripción para un historial ya guardado.
+pub fn entries_of(history: &[Message]) -> Vec<crate::Entry> {
+    history
+        .iter()
+        .filter_map(|m| match m.role {
+            pcode_models::Role::User => Some(crate::Entry::User(m.content.clone())),
+            pcode_models::Role::Assistant if !m.content.is_empty() => {
+                Some(crate::Entry::Assistant {
+                    text: m.content.clone(),
+                    done: true,
+                })
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 enum Msg {
     Ui(Event),
     Turn(String, RunReport),
@@ -277,6 +301,8 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     app.context_limit = context_limit;
     app.sessions = opts.sessions;
     app.keymap = opts.keymap;
+    app.models = opts.models;
+    let mut load_session = opts.load_session;
     for n in opts.notices {
         app.entries.push(crate::Entry::Info(format!("· {n}")));
     }
@@ -290,18 +316,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
         });
     }
     if history.len() > 1 {
-        for m in &history {
-            match m.role {
-                pcode_models::Role::User => app.entries.push(crate::Entry::User(m.content.clone())),
-                pcode_models::Role::Assistant if !m.content.is_empty() => {
-                    app.entries.push(crate::Entry::Assistant {
-                        text: m.content.clone(),
-                        done: true,
-                    })
-                }
-                _ => {}
-            }
-        }
+        app.entries.extend(entries_of(&history));
     }
 
     // Teclado y ticks en un hilo: `poll` con tiempo máximo y una bandera para parar.
@@ -395,8 +410,25 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
             for cmd in app.update(ev) {
                 match cmd {
                     Command::Quit => break 'outer,
-                    // Provisional (coordinador): F8.24c cablea la reanudación real.
-                    Command::Resume(_) => {}
+                    Command::Resume(id) => {
+                        if turn.is_some() {
+                            app.entries.push(crate::Entry::Info(t(lang, "wait").into()));
+                        } else {
+                            match load_session(id) {
+                                Some(msgs) => {
+                                    history = msgs;
+                                    app.entries = entries_of(&history);
+                                    app.title.clear();
+                                    for s in app.sessions.iter_mut() {
+                                        s.current = s.id == id;
+                                    }
+                                }
+                                None => app
+                                    .entries
+                                    .push(crate::Entry::Info(t(lang, "unknown").into())),
+                            }
+                        }
+                    }
                     Command::Send(text) => {
                         let full = expand_message(&root, &text, &shell_context);
                         shell_context.clear();
@@ -499,6 +531,26 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selector_retomar_carga_historial() {
+        let h = [
+            Message::system("s"),
+            Message::user("hola"),
+            Message::assistant(""),
+            Message::assistant("qué tal"),
+        ];
+        assert_eq!(
+            entries_of(&h),
+            vec![
+                crate::Entry::User("hola".into()),
+                crate::Entry::Assistant {
+                    text: "qué tal".into(),
+                    done: true,
+                },
+            ]
+        );
+    }
 
     #[test]
     fn memoria_recuerda_lista_y_olvida() {
