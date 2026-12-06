@@ -138,20 +138,20 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 20 | 11 | 1 | 10 | 26 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 34 | 0 | 0 | 35 | 149 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 35 | 0 | 0 | 35 | 148 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 7 | 0 | 0 | 0 | 22 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 3 | 0 | 0 | 1 | 31 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 2 | 0 | 0 | 2 | 1 | 0 | 5 |
-| **Total** | 179 | 11 | 1 | 85 | 344 | 7 | 627 |
+| **Total** | 180 | 11 | 1 | 85 | 343 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 13 | 39 | 0 | 52 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 13 | 38 | 0 | 51 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 60 | 0 | 64 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 31 | 139 | 1 | 171 | 0 |
@@ -166,7 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F8.26c-tui-raton-rueda](../tareas/F8.26c-tui-raton-rueda.md) | TUI: `[preferencias] raton = true` activa el ratón y la rueda desplaza la conversación | haiku | M | 1.3 | 24 |
+| [F8.26d-tui-raton-clic](../tareas/F8.26d-tui-raton-clic.md) | TUI: clic en una tool despliega o pliega su salida | haiku | M | 1.3 | 23 |
 | [F5.06-cli-maquinas](../tareas/F5.06-cli-maquinas.md) | CLI: `--formato json|stream-json`, autocompletado y `pcode` sin argumentos abre la TUI | haiku | S | 1.3 | 11 |
 | [F8.18a-coste-calculo](../tareas/F8.18a-coste-calculo.md) | `pcode-models`: precio por millón de tokens con caché y estado del presupuesto (lógica pura) | haiku | S | 1.3 | 4 |
 | [F5.10-tui-multiagente](../tareas/F5.10-tui-multiagente.md) | TUI: árbol de agentes y subagentes, aprobaciones en línea y revisión de cambios | haiku | S | 1.3 | 3 |
@@ -590,8 +590,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.26-tui-raton](../tareas/F8.26-tui-raton.md) | TUI: ratón opcional, enlaces y copiar al portapapeles | haiku | S | 1.3 | F5.30, F8.26a, F8.26b, F8.26c, F8.26d | bloqueada |
 | [F8.26a-tui-osc52](../tareas/F8.26a-tui-osc52.md) | TUI: secuencia OSC 52 para copiar al portapapeles (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
 | [F8.26b-tui-copiar](../tareas/F8.26b-tui-copiar.md) | TUI: `/copiar` copia la última respuesta al portapapeles | haiku | S | 1.3 | F8.26a, F8.25c | hecha |
-| [F8.26c-tui-raton-rueda](../tareas/F8.26c-tui-raton-rueda.md) | TUI: `[preferencias] raton = true` activa el ratón y la rueda desplaza la conversación | haiku | M | 1.3 | F8.26b | lista |
-| [F8.26d-tui-raton-clic](../tareas/F8.26d-tui-raton-clic.md) | TUI: clic en una tool despliega o pliega su salida | haiku | M | 1.3 | F8.26c | bloqueada |
+| [F8.26c-tui-raton-rueda](../tareas/F8.26c-tui-raton-rueda.md) | TUI: `[preferencias] raton = true` activa el ratón y la rueda desplaza la conversación | haiku | M | 1.3 | F8.26b | hecha |
+| [F8.26d-tui-raton-clic](../tareas/F8.26d-tui-raton-clic.md) | TUI: clic en una tool despliega o pliega su salida | haiku | M | 1.3 | F8.26c | lista |
 | [F8.27-instaladores-nativos](../tareas/F8.27-instaladores-nativos.md) | Instaladores nativos: winget, .msi, .deb y .rpm (cierre) | haiku | S | 1.8 | F7.03, F8.27a, F8.27b, F8.27c, F8.27d | bloqueada |
 | [F8.27a-paquetes-deb-rpm](../tareas/F8.27a-paquetes-deb-rpm.md) | Linux: generador del paquete .deb y de la especificación .rpm a partir de los binarios compilados | haiku | M | 1.8 | F7.03 | lista |
 | [F8.27b-manifiesto-winget](../tareas/F8.27b-manifiesto-winget.md) | Windows: generador de los manifiestos de winget (PublicCode.pcode) a partir de la versión y la suma SHA-256 | haiku | S | 1.8 | F7.03 | lista |
