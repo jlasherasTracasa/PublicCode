@@ -108,6 +108,11 @@ enum Cmd {
     /// Mini sandboxes (overlay copy-on-write sin privilegios).
     #[command(subcommand)]
     Sandbox(backend_run::SandboxCmd),
+    /// Imprime el script de autocompletado para tu shell (p. ej. `pcode completions bash > ~/.bash_completion.d/pcode`).
+    Completions {
+        /// Shell: bash, zsh, fish, powershell o elvish.
+        shell: clap_complete::Shell,
+    },
 }
 
 #[tokio::main]
@@ -269,6 +274,11 @@ async fn main() -> anyhow::Result<()> {
         Some(Cmd::Flow(c)) => std::process::exit(flow_cmd::flow_cmd(c).await?),
         Some(Cmd::Spec { cmd }) => std::process::exit(spec_cmd::spec_cmd(cmd).await?),
         Some(Cmd::Sandbox(c)) => std::process::exit(backend_run::sandbox_cmd(c).await?),
+        Some(Cmd::Completions { shell }) => {
+            use clap::CommandFactory;
+            clap_complete::generate(shell, &mut Cli::command(), "pcode", &mut std::io::stdout());
+            Ok(())
+        }
         None => {
             use std::io::IsTerminal;
             if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() {
