@@ -681,7 +681,7 @@
       <div id="actividad" class="scroll"></div>
     </section>
     <section id="p-git" class="panel oculto">
-      <header>Cambios <div class="acciones"><button id="b-git" title="Refrescar">⟳</button></div></header>
+      <header>Cambios <div class="acciones"><button id="b-stash" title="Guardar los cambios aparte (stash)">⇩</button><button id="b-stash-lista" title="Recuperar cambios guardados">⇧</button><button id="b-git" title="Refrescar">⟳</button></div></header>
       <div class="commit">
         <textarea id="msg-commit" placeholder="Mensaje del commit (Ctrl+Intro)" aria-label="Mensaje del commit"></textarea>
         <div class="fila"><button id="b-generar" class="chispa" title="Genera el mensaje a partir del diff preparado">✦ Generar mensaje</button><button id="b-revisar" class="tonal" title="El asistente revisa los cambios antes del commit">✦ Revisar</button></div>
@@ -1229,12 +1229,27 @@ ta.addEventListener("keydown", (e) => {
 ta.addEventListener("mousedown", (e) => { if (e.ctrlKey || e.metaKey) { const p = posRaton(e); if (p) { e.preventDefault(); irADefinicion(p); } } });
 
 /* ───────── Diff ───────── */
+/** Descarta los cambios sin preparar de un archivo (o de un trozo, si se da `hunk`), con confirmación. */
+async function descarta(path, hunk) {
+  if (!confirm("Se perderán los cambios sin preparar de " + path + (hunk === undefined ? "" : " (solo este trozo)") + ". No se puede deshacer. ¿Descartar?")) return;
+  try { await rpc("git.discard", hunk === undefined ? { path } : { path, hunk }); aviso("Cambios descartados", "ok"); } catch (e) { fallo(e); }
+}
 function pintaDiff(t) {
   const box = $("vista-diff"); box.replaceChildren();
   if (!t.text.trim()) { box.appendChild(el("div", "meta", "Sin diferencias.")); return; }
+  let n = -1;
   for (const l of t.text.split("\n")) {
     const c = l.startsWith("@@") ? "hunk" : l.startsWith("+++") || l.startsWith("---") || l.startsWith("diff ") || l.startsWith("index ") ? "meta" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "";
-    box.appendChild(el("div", c, l || " "));
+    const linea = el("div", c, l || " ");
+    if (l.startsWith("@@")) {
+      n++;
+      if (!t.staged && !t.fijo) {
+        const k = n; const b = el("button", "mini", "↶ Descartar trozo");
+        b.onclick = () => descarta(t.path, k);
+        linea.appendChild(b);
+      }
+    }
+    box.appendChild(linea);
   }
 }
 
@@ -1357,7 +1372,13 @@ async function refrescaGit() {
         const nom = el("span", "nombre"); nom.append(document.createTextNode(base(f.path)), el("span", "dir", dir(f.path)));
         const btn = el("button", "mini", staged ? "−" : "+"); btn.title = staged ? "Quitar de lo preparado" : "Preparar";
         btn.onclick = async (e) => { e.stopPropagation(); try { await rpc(staged ? "git.unstage" : "git.stage", { paths: [f.path] }); } catch (er) { fallo(er); } };
-        c.append(nom, btn, el("span", "letra " + letra, letra));
+        const extra = [];
+        if (!staged && f.index !== "?") {
+          const dsc = el("button", "mini", "↶"); dsc.title = "Descartar los cambios";
+          dsc.onclick = (e) => { e.stopPropagation(); descarta(f.path); };
+          extra.push(dsc);
+        }
+        c.append(nom, ...extra, btn, el("span", "letra " + letra, letra));
         c.onclick = () => (letra === "D" ? abreDiff(f.path, staged) : f.index === "?" ? abre(f.path) : abreDiff(f.path, staged));
         g.appendChild(c);
       }
@@ -1369,6 +1390,21 @@ async function refrescaGit() {
   } catch (e) { S.gitFiles = []; box.replaceChildren(el("div", "vacio", e.message)); }
 }
 $("b-git").onclick = refrescaGit;
+$("b-stash").onclick = async () => {
+  const message = prompt("Nombre para los cambios guardados (opcional)"); if (message === null) return;
+  try { await rpc("git.stash", { message }); aviso("Cambios guardados aparte", "ok"); } catch (e) { fallo(e); }
+};
+$("b-stash-lista").onclick = async (e) => {
+  const boton = e.currentTarget;
+  try {
+    const lista = await rpc("git.stashList");
+    if (!lista.length) { aviso("No hay cambios guardados"); return; }
+    const r = boton.getBoundingClientRect();
+    menu(r.left, r.bottom + 4, lista.map((s) => [s.message, async () => {
+      try { await rpc("git.stashPop", { index: s.index }); aviso("Cambios recuperados", "ok"); } catch (er) { fallo(er); }
+    }]));
+  } catch (er) { fallo(er); }
+};
 async function commit() {
   const msg = $("msg-commit").value.trim(); if (!msg) { $("msg-commit").focus(); return; }
   try { await rpc("git.commit", { message: msg }); $("msg-commit").value = ""; aviso("Commit hecho"); }
@@ -1554,6 +1590,9 @@ const ORDENES = [
   ["Buscar en el proyecto", "Ctrl Mayús F", () => panel("buscar")],
   ["Explorador", "Ctrl Mayús E", () => panel("archivos")],
   ["Git: ver cambios", "Ctrl Mayús G", () => panel("git")],
+  ["Git: guardar los cambios aparte (stash)", "", () => $("b-stash").click()],
+  ["Git: recuperar cambios guardados", "", () => { panel("git"); $("b-stash-lista").click(); }],
+  ["Git: descartar los cambios del archivo abierto", "", () => { const t = tabActiva(); if (t && t.kind === "file") descarta(t.path); }],
   ["Git: preparar todo", "", async () => { await refrescaGit(); const p = S.gitFiles.map((f) => f.path); if (p.length) rpc("git.stage", { paths: p }).then(() => aviso("Preparado")).catch((e) => fallo(e)); }],
   ["Problemas", "Ctrl Mayús M", () => { pintaProblemas(); panel("problemas"); }],
   ["Terminal", "Ctrl `", () => terminal()],
