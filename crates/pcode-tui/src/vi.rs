@@ -9,7 +9,9 @@ use crate::edit;
 /// Modo de vi.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ViMode {
+    /// Inserción: las teclas escriben en la entrada.
     Insert,
+    /// Normal: las teclas son órdenes de movimiento y edición.
     Normal,
 }
 
