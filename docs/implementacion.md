@@ -134,7 +134,7 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 22 | 0 | 0 | 3 | 19 | 0 | 44 |
+| F4 Contexto, memoria y router | 23 | 0 | 0 | 2 | 19 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 5 | 0 | 0 | 1 | 10 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 290 | 11 | 1 | 59 | 259 | 7 | 627 |
+| **Total** | 291 | 11 | 1 | 58 | 259 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,7 +155,7 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 126 | 1 | 153 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 5 | 26 | 0 | 31 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 4 | 26 | 0 | 30 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 34 más.
+…y 33 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -354,7 +354,7 @@ El estado se calcula solo (ver «Estados»).
 | [F4.07b-router-en-el-flujo](../tareas/F4.07b-router-en-el-flujo.md) | Router en `pcode flow run --router <carpeta>`: elegir backend por el histórico del banco | haiku | M | 1.7 | F4.07a | bloqueada |
 | [F4.08-parada-temprana](../tareas/F4.08-parada-temprana.md) | Parada temprana guiada por experiencia y puerta de incertidumbre antes de acciones caras | haiku | S | 1.7 | F4.07, F1.21, F4.08a, F4.08b | bloqueada |
 | [F4.08a-parada-temprana-nucleo](../tareas/F4.08a-parada-temprana-nucleo.md) | Parada temprana y puerta de incertidumbre (lógica pura en `early_stop.rs`) | haiku | S | 1.7 | F1.21 | hecha |
-| [F4.08b-parada-temprana-agente](../tareas/F4.08b-parada-temprana-agente.md) | Agente: parar pronto con `with_experience` y pedir aprobación ante la duda con `with_uncertainty_gate` | haiku | M | 1.7 | F4.08a | lista |
+| [F4.08b-parada-temprana-agente](../tareas/F4.08b-parada-temprana-agente.md) | Agente: parar pronto con `with_experience` y pedir aprobación ante la duda con `with_uncertainty_gate` | haiku | M | 1.7 | F4.08a | hecha |
 | [F4.09-memoria-episodica](../tareas/F4.09-memoria-episodica.md) | Memoria episódica verificada: experiencia de tareas anteriores solo si pasó `acepta` | haiku | S | 1.7 | F4.09a, F4.09b | bloqueada |
 | [F4.09a-episodio-de-informe](../tareas/F4.09a-episodio-de-informe.md) | `episodic.rs`: convertir un informe de tarea en un `Episode` y pintarlo compacto (lógica pura) | haiku | S | 1.7 | F4.03a | bloqueada |
 | [F4.09b-memoria-episodica-recall](../tareas/F4.09b-memoria-episodica-recall.md) | `EpisodicMemory`: cargar los informes y recordar solo episodios verificados (BM25) | haiku | S | 1.7 | F4.09a, F4.05a | bloqueada |
