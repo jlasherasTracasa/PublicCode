@@ -138,21 +138,21 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 49 | 0 | 0 | 31 | 138 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 50 | 0 | 0 | 31 | 137 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 16 | 0 | 0 | 3 | 10 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 11 | 0 | 0 | 1 | 23 | 0 | 35 |
+| F10 Agente al nivel de los mejores | 17 | 0 | 0 | 3 | 9 | 0 | 29 |
+| F11 Planificación y flujos para modelos pequeños | 12 | 0 | 0 | 1 | 22 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 229 | 11 | 1 | 74 | 305 | 7 | 627 |
+| **Total** | 232 | 11 | 1 | 74 | 302 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 15 | 0 | 22 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 47 | 0 | 48 | 3 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 13 | 0 | 20 | 0 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 46 | 0 | 47 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
@@ -166,14 +166,14 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F10.37b-tui-vi-entrada](../tareas/F10.37b-tui-vi-entrada.md) | TUI: usar el modo vi en la entrada y mostrar el modo | haiku | S | 1.3 | 8 |
 | [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | 7 |
+| [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | 7 |
 | [F10.40b-cli-sesiones-orden](../tareas/F10.40b-cli-sesiones-orden.md) | CLI: `pcode sesiones [listar | buscar <texto> | bifurcar <id>]` | haiku | M | 1.3 | 4 |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
-| [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | 1 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
-| [F11.04b-toca-en-el-runner](../tareas/F11.04b-toca-en-el-runner.md) | Flujos: el `Runner` rechaza un intento que cambia archivos fuera de `toca` | haiku | M | 1.4 | 53 |
+| [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | 0 |
+| [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | 52 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
@@ -561,11 +561,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.17a-agentes-propios-definiciones](../tareas/F8.17a-agentes-propios-definiciones.md) | `pcode-skills`: leer agentes propios (`*.md` con prompt, modelo, tools y solo lectura) | haiku | S | 1.3 | F8.16a | hecha |
 | [F8.17b-subagente-delegar](../tareas/F8.17b-subagente-delegar.md) | `pcode-core`: tool `delegar` que lanza un subagente con capacidades atenuadas y devuelve su informe | haiku | M | 1.3 | F8.17a | hecha |
 | [F8.17c-agentes-propios-chat](../tareas/F8.17c-agentes-propios-chat.md) | Chat y TUI: registrar `delegar` con los agentes de `.pcode/agentes` y `@agente tarea` | haiku | S | 1.3 | F8.17b, F8.16b | hecha |
-| [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | F1.26, F8.18a, F8.18b, F8.18c, F8.18d | bloqueada |
+| [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | F1.26, F8.18a, F8.18b, F8.18c, F8.18d | lista |
 | [F8.18a-coste-calculo](../tareas/F8.18a-coste-calculo.md) | `pcode-models`: precio por millón de tokens con caché y estado del presupuesto (lógica pura) | haiku | S | 1.3 | F1.26 | hecha |
 | [F8.18b-coste-config](../tareas/F8.18b-coste-config.md) | Configuración: `[precios.<modelo>]` y `[preferencias] presupuesto` (dólares por sesión) | haiku | S | 1.3 | F8.18a | hecha |
 | [F8.18c-coste-corte-agente](../tareas/F8.18c-coste-corte-agente.md) | Agente: `Budget` con precio y tope en dólares; para con `BudgetExhausted` al superarlo | haiku | S | 1.3 | F8.18a | hecha |
-| [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | F8.18b, F8.18c | lista |
+| [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | F8.18b, F8.18c | hecha |
 | [F8.19-memoria-proyecto](../tareas/F8.19-memoria-proyecto.md) | Memoria del proyecto: `/recuerda` y `.pcode/memoria.md` en el prompt | haiku | — | — | F5.34 | hecha |
 | [F8.20-web-fetch](../tareas/F8.20-web-fetch.md) | Tool `web`: leer una URL como texto, con dominios permitidos o aprobación | haiku | S | 1.3 | F1.13, F8.20a, F8.20b | hecha |
 | [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | F1.13 | hecha |
@@ -802,8 +802,8 @@ El estado se calcula solo (ver «Estados»).
 | [F10.36c-tui-pegado-multilinea](../tareas/F10.36c-tui-pegado-multilinea.md) | TUI: pegar varias líneas no envía, y un pegado grande se muestra resumido | haiku | M | 1.3 | F10.36b | hecha |
 | [F10.37-tui-modo-vi](../tareas/F10.37-tui-modo-vi.md) | TUI: modo vi opcional en la entrada | haiku | S | 1.3 | F10.36, F10.37a, F10.37b, F10.37c | bloqueada |
 | [F10.37a-tui-vi-nucleo](../tareas/F10.37a-tui-vi-nucleo.md) | TUI: modo vi de la entrada (modos normal e inserción), lógica pura | haiku | M | 1.3 | F10.36a | hecha |
-| [F10.37b-tui-vi-entrada](../tareas/F10.37b-tui-vi-entrada.md) | TUI: usar el modo vi en la entrada y mostrar el modo | haiku | S | 1.3 | F10.36c, F10.37a | lista |
-| [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | F10.37b | bloqueada |
+| [F10.37b-tui-vi-entrada](../tareas/F10.37b-tui-vi-entrada.md) | TUI: usar el modo vi en la entrada y mostrar el modo | haiku | S | 1.3 | F10.36c, F10.37a | hecha |
+| [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | F10.37b | lista |
 | [F10.38-tui-cola-mensajes](../tareas/F10.38-tui-cola-mensajes.md) | TUI: escribir el siguiente mensaje mientras el agente trabaja (cola) | haiku | M | 1.3 | F10.37 | bloqueada |
 | [F10.39-tui-linea-estado](../tareas/F10.39-tui-linea-estado.md) | TUI: línea de estado configurable (modelo, tokens, contexto, coste, rama, modo) | haiku | S | 1.3 | F10.38, F10.39a, F10.39b, F10.39c | bloqueada |
 | [F10.39a-tui-estado-nucleo](../tareas/F10.39a-tui-estado-nucleo.md) | TUI: elementos de la línea de estado y su texto (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
@@ -831,9 +831,9 @@ El estado se calcula solo (ver «Estados»).
 | [F11.03-flow-desglosar](../tareas/F11.03-flow-desglosar.md) | `pcode flow desglosar <tarea>`: partir en subtareas una tarea que no pasa el lint | haiku | S | 1.4 | F11.02, F11.03a, F11.03b | hecha |
 | [F11.03a-desglose-nucleo](../tareas/F11.03a-desglose-nucleo.md) | Flujos: prompt de desglose, lectura de bloques y validación de subtareas (lógica pura) | haiku | M | 1.4 | F11.02 | hecha |
 | [F11.03b-flow-desglosar-cli](../tareas/F11.03b-flow-desglosar-cli.md) | CLI: `pcode flow desglosar <tarea>` escribe las subtareas como borrador | haiku | M | 1.4 | F11.03a | hecha |
-| [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | F11.03, F11.04a, F11.04b | bloqueada |
+| [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | F11.03, F11.04a, F11.04b | lista |
 | [F11.04a-toca-alcance](../tareas/F11.04a-toca-alcance.md) | Flujos: rutas permitidas de una tarea y cambios fuera de alcance (lógica pura) | haiku | S | 1.4 | F11.03 | hecha |
-| [F11.04b-toca-en-el-runner](../tareas/F11.04b-toca-en-el-runner.md) | Flujos: el `Runner` rechaza un intento que cambia archivos fuera de `toca` | haiku | M | 1.4 | F11.04a | lista |
+| [F11.04b-toca-en-el-runner](../tareas/F11.04b-toca-en-el-runner.md) | Flujos: el `Runner` rechaza un intento que cambia archivos fuera de `toca` | haiku | M | 1.4 | F11.04a | hecha |
 | [F11.05-flow-reanudar](../tareas/F11.05-flow-reanudar.md) | Flujos: reanudar un flujo interrumpido y `pcode flow parar` | haiku | S | 1.4 | F11.04, F11.05a, F11.05b | bloqueada |
 | [F11.05a-reanudar-eventos](../tareas/F11.05a-reanudar-eventos.md) | Flujos: eventos `Interrumpida` y `Reanudada` y `Runner::recover` | haiku | M | 1.4 | F11.04 | bloqueada |
 | [F11.05b-reanudar-cli](../tareas/F11.05b-reanudar-cli.md) | CLI: `pcode flow run` retoma lo interrumpido, `--nuevo` y `pcode flow parar` | haiku | S | 1.4 | F11.05a | bloqueada |
