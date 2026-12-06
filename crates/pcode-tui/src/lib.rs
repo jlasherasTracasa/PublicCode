@@ -6,6 +6,7 @@
 pub mod app;
 pub mod commands;
 pub mod i18n;
+pub mod keys;
 pub mod markdown;
 pub mod picker;
 pub mod render;
@@ -16,6 +17,7 @@ pub mod tree;
 
 pub use app::{App, Command, Entry, Event, ToolState};
 pub use i18n::{Lang, t};
+pub use keys::{Action, KeyMap};
 pub use render::render;
 pub use run::{OnTurn, TuiOptions, run_tui};
 pub use theme::Theme;
