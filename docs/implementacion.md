@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 8 | 19 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 78 | 0 | 0 | 50 | 90 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 80 | 0 | 0 | 49 | 89 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 307 | 11 | 1 | 88 | 213 | 7 | 627 |
+| **Total** | 309 | 11 | 1 | 87 | 212 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 53 | 94 | 1 | 148 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 52 | 93 | 1 | 146 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 24 | 0 | 27 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -188,10 +188,10 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
-| [F8.10d-git-historial-js](../tareas/F8.10d-git-historial-js.md) | Studio: módulo `historial.js` (texto del blame y fechas relativas, puro) | haiku | S | 1.6 | 6 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
+| [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 63 más.
+…y 62 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -527,14 +527,14 @@ El estado se calcula solo (ver «Estados»).
 | [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | hecha |
 | [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | F8.10b | hecha |
-| [F8.10d-git-historial-js](../tareas/F8.10d-git-historial-js.md) | Studio: módulo `historial.js` (texto del blame y fechas relativas, puro) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | bloqueada |
+| [F8.10d-git-historial-js](../tareas/F8.10d-git-historial-js.md) | Studio: módulo `historial.js` (texto del blame y fechas relativas, puro) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | lista |
 | [F8.11-git-ramas](../tareas/F8.11-git-ramas.md) | Git: ramas, pull y push con aprobación | haiku | S | 1.6 | F8.10, F8.01, F8.11a, F8.11b, F8.11c, F8.11d, F8.11e, F8.11f | bloqueada |
 | [F8.11a-git-ramas-nucleo](../tareas/F8.11a-git-ramas-nucleo.md) | Git: parsear la lista de ramas y validar nombres (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | F8.11a | hecha |
 | [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | hecha |
 | [F8.11d-git-ramas-api](../tareas/F8.11d-git-ramas-api.md) | API: `git.branches`, `git.checkout`, `git.pull` y `git.push` (los dos últimos piden aprobación) | haiku | M | 1.6 | F8.11c | lista |
-| [F8.11e-git-ramas-js](../tareas/F8.11e-git-ramas-js.md) | Studio: módulo `ramas.js` (opciones del selector de ramas, puro) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.11e-git-ramas-js](../tareas/F8.11e-git-ramas-js.md) | Studio: módulo `ramas.js` (opciones del selector de ramas, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.11f-git-ramas-studio](../tareas/F8.11f-git-ramas-studio.md) | Studio: selector de ramas, rama nueva, pull y push en el panel de git | haiku | M | 1.6 | F8.11d, F8.11e | bloqueada |
 | [F8.12-git-conflictos](../tareas/F8.12-git-conflictos.md) | Git: resolver conflictos de merge en tres paneles | haiku | S | 1.6 | F8.11, F8.01, F8.12a, F8.12b, F8.12c, F8.12d | bloqueada |
 | [F8.12a-git-conflictos-nucleo](../tareas/F8.12a-git-conflictos-nucleo.md) | Git: parsear y resolver bloques de conflicto (lógica pura) | haiku | M | 1.6 | F5.32 | hecha |
