@@ -22,4 +22,4 @@ pub use dag::Dag;
 pub use events::{FlowEvent, FlowState, TaskState};
 pub use pairs::{Candidate, distill_candidates};
 pub use task::{Mode, TaskDef};
-pub use trajectory::{TqsParts, tqs};
+pub use trajectory::{EXPORT_VERSION, TqsParts, export_jsonl, tqs};
