@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 98 | 1 | 0 | 45 | 79 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 99 | 1 | 0 | 44 | 79 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 328 | 12 | 1 | 83 | 201 | 7 | 632 |
+| **Total** | 329 | 12 | 1 | 82 | 201 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 48 | 81 | 1 | 130 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 47 | 81 | 1 | 129 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 31 | 0 | 37 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 58 más.
+…y 57 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -688,7 +688,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.62d-git-commit-studio](../tareas/F8.62d-git-commit-studio.md) | Studio: abrir un commit completo en una pestaña (desde el historial, el blame o la paleta) | haiku | M | 1.6 | F8.62b, F8.62c, F8.10e | bloqueada |
 | [F8.63-terminal-pestanas](../tareas/F8.63-terminal-pestanas.md) | Terminal: varias pestañas y entrada para procesos en marcha | haiku | S | 1.6 | F5.32, F8.01, F8.63a, F8.63b, F8.63c | bloqueada |
 | [F8.63a-terminal-entrada-api](../tareas/F8.63a-terminal-entrada-api.md) | API: `terminal.run {interactive}` y `terminal.input` (escribir en la entrada de una orden en marcha) | haiku | M | 1.6 | F5.32 | lista |
-| [F8.63b-terminal-pestanas-js](../tareas/F8.63b-terminal-pestanas-js.md) | Studio: módulo `terminales.js` (estado de las pestañas de terminal, puro) | haiku | M | 1.6 | F8.01 | lista |
+| [F8.63b-terminal-pestanas-js](../tareas/F8.63b-terminal-pestanas-js.md) | Studio: módulo `terminales.js` (estado de las pestañas de terminal, puro) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.63c-terminal-pestanas-studio](../tareas/F8.63c-terminal-pestanas-studio.md) | Studio: pestañas en la terminal, una orden por pestaña y entrada a la orden en marcha | haiku | M | 1.6 | F8.63a, F8.63b | bloqueada |
 | [F8.64-completado-modelo](../tareas/F8.64-completado-modelo.md) | Completado en línea con el modelo (texto fantasma), opcional y desactivado en el perfil ligero | haiku | S | 1.6 | F5.32, F8.01, F8.64a, F8.64b, F8.64c, F8.64d | bloqueada |
 | [F8.64a-completado-modelo-nucleo](../tareas/F8.64a-completado-modelo-nucleo.md) | Completado con el modelo: construir el prompt y limpiar la respuesta (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
