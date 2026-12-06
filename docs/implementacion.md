@@ -138,20 +138,20 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 20 | 11 | 1 | 10 | 26 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 31 | 0 | 0 | 34 | 153 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 33 | 0 | 0 | 34 | 151 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 7 | 0 | 0 | 0 | 22 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 3 | 0 | 0 | 1 | 31 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 1 | 0 | 0 | 2 | 2 | 0 | 5 |
-| **Total** | 175 | 11 | 1 | 84 | 349 | 7 | 627 |
+| **Total** | 177 | 11 | 1 | 84 | 347 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 12 | 43 | 0 | 55 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 12 | 41 | 0 | 53 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 60 | 0 | 64 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 31 | 140 | 1 | 172 | 0 |
@@ -166,16 +166,16 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F8.26b-tui-copiar](../tareas/F8.26b-tui-copiar.md) | TUI: `/copiar` copia la última respuesta al portapapeles | haiku | S | 1.3 | 25 |
+| [F8.26c-tui-raton-rueda](../tareas/F8.26c-tui-raton-rueda.md) | TUI: `[preferencias] raton = true` activa el ratón y la rueda desplaza la conversación | haiku | M | 1.3 | 24 |
 | [F5.06-cli-maquinas](../tareas/F5.06-cli-maquinas.md) | CLI: `--formato json|stream-json`, autocompletado y `pcode` sin argumentos abre la TUI | haiku | S | 1.3 | 11 |
 | [F8.18a-coste-calculo](../tareas/F8.18a-coste-calculo.md) | `pcode-models`: precio por millón de tokens con caché y estado del presupuesto (lógica pura) | haiku | S | 1.3 | 4 |
 | [F5.10-tui-multiagente](../tareas/F5.10-tui-multiagente.md) | TUI: árbol de agentes y subagentes, aprobaciones en línea y revisión de cambios | haiku | S | 1.3 | 3 |
 | [F5.11-tui-atajos-temas](../tareas/F5.11-tui-atajos-temas.md) | TUI: atajos configurables, temas claro, oscuro y alto contraste | haiku | S | 1.3 | 3 |
 | [F8.21a-imagenes-tipo](../tareas/F8.21a-imagenes-tipo.md) | `Message` con imágenes (base64 propio, sin dependencias) y su envío a Anthropic | haiku | M | 1.3 | 3 |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
-| [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | 2 |
 | [F4.12c-guion-cableado](../tareas/F4.12c-guion-cableado.md) | Bucle del agente: ofrecer e interceptar la tool `guion` | haiku | M | 1.3 | 1 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
+| [F8.20b-web-politica](../tareas/F8.20b-web-politica.md) | Agente: la tool `web` pide aprobación fuera de `red_permitir`; el chat la registra | haiku | S | 1.3 | 1 |
 | [F4.10-busqueda-tools](../tareas/F4.10-busqueda-tools.md) | Búsqueda y deduplicación de tools: anunciar solo las relevantes | haiku | S | 1.3 | 0 |
 | [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | 0 |
 | [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | 61 |
@@ -568,8 +568,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | F8.18b, F8.18c | bloqueada |
 | [F8.19-memoria-proyecto](../tareas/F8.19-memoria-proyecto.md) | Memoria del proyecto: `/recuerda` y `.pcode/memoria.md` en el prompt | haiku | — | — | F5.34 | hecha |
 | [F8.20-web-fetch](../tareas/F8.20-web-fetch.md) | Tool `web`: leer una URL como texto, con dominios permitidos o aprobación | haiku | S | 1.3 | F1.13, F8.20a, F8.20b | bloqueada |
-| [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | F1.13 | lista |
-| [F8.20b-web-politica](../tareas/F8.20b-web-politica.md) | Agente: la tool `web` pide aprobación fuera de `red_permitir`; el chat la registra | haiku | S | 1.3 | F8.20a | bloqueada |
+| [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | F1.13 | hecha |
+| [F8.20b-web-politica](../tareas/F8.20b-web-politica.md) | Agente: la tool `web` pide aprobación fuera de `red_permitir`; el chat la registra | haiku | S | 1.3 | F8.20a | lista |
 | [F8.21-imagenes](../tareas/F8.21-imagenes.md) | Imágenes en el chat para modelos con visión (`@captura.png`) | haiku | S | 1.3 | F1.25, F8.21a, F8.21b, F8.21c | bloqueada |
 | [F8.21a-imagenes-tipo](../tareas/F8.21a-imagenes-tipo.md) | `Message` con imágenes (base64 propio, sin dependencias) y su envío a Anthropic | haiku | M | 1.3 | F1.25 | lista |
 | [F8.21b-imagenes-gemini-openai](../tareas/F8.21b-imagenes-gemini-openai.md) | Imágenes en Gemini (`inline_data`) y en OpenAI-compatible (`image_url` con data URL) | haiku | S | 1.3 | F8.21a | bloqueada |
@@ -589,8 +589,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.25c-tui-diff-cableado](../tareas/F8.25c-tui-diff-cableado.md) | TUI: `/cambios` abre la revisión del último turno y `r` revierte un archivo | haiku | M | 1.3 | F8.25b, F8.24c | hecha |
 | [F8.26-tui-raton](../tareas/F8.26-tui-raton.md) | TUI: ratón opcional, enlaces y copiar al portapapeles | haiku | S | 1.3 | F5.30, F8.26a, F8.26b, F8.26c, F8.26d | bloqueada |
 | [F8.26a-tui-osc52](../tareas/F8.26a-tui-osc52.md) | TUI: secuencia OSC 52 para copiar al portapapeles (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
-| [F8.26b-tui-copiar](../tareas/F8.26b-tui-copiar.md) | TUI: `/copiar` copia la última respuesta al portapapeles | haiku | S | 1.3 | F8.26a, F8.25c | lista |
-| [F8.26c-tui-raton-rueda](../tareas/F8.26c-tui-raton-rueda.md) | TUI: `[preferencias] raton = true` activa el ratón y la rueda desplaza la conversación | haiku | M | 1.3 | F8.26b | bloqueada |
+| [F8.26b-tui-copiar](../tareas/F8.26b-tui-copiar.md) | TUI: `/copiar` copia la última respuesta al portapapeles | haiku | S | 1.3 | F8.26a, F8.25c | hecha |
+| [F8.26c-tui-raton-rueda](../tareas/F8.26c-tui-raton-rueda.md) | TUI: `[preferencias] raton = true` activa el ratón y la rueda desplaza la conversación | haiku | M | 1.3 | F8.26b | lista |
 | [F8.26d-tui-raton-clic](../tareas/F8.26d-tui-raton-clic.md) | TUI: clic en una tool despliega o pliega su salida | haiku | M | 1.3 | F8.26c | bloqueada |
 | [F8.27-instaladores-nativos](../tareas/F8.27-instaladores-nativos.md) | Instaladores nativos: winget, .msi, .deb y .rpm (cierre) | haiku | S | 1.8 | F7.03, F8.27a, F8.27b, F8.27c, F8.27d | bloqueada |
 | [F8.27a-paquetes-deb-rpm](../tareas/F8.27a-paquetes-deb-rpm.md) | Linux: generador del paquete .deb y de la especificación .rpm a partir de los binarios compilados | haiku | M | 1.8 | F7.03 | lista |
