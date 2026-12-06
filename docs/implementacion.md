@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 85 | 1 | 0 | 48 | 89 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 86 | 1 | 0 | 47 | 89 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 315 | 12 | 1 | 86 | 211 | 7 | 632 |
+| **Total** | 316 | 12 | 1 | 85 | 211 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 51 | 89 | 1 | 141 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 89 | 1 | 140 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 33 | 0 | 39 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 61 más.
+…y 60 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -491,7 +491,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | lista |
 | [F8.03c-multicursor-columna](../tareas/F8.03c-multicursor-columna.md) | Multicursor: Alt+clic añade un cursor y Ctrl+Alt+↑/↓ apila cursores en columna | haiku | S | 1.6 | F8.03b | bloqueada |
 | [F8.04-editor-dividido](../tareas/F8.04-editor-dividido.md) | Editor: vista dividida y comparar dos archivos | haiku | S | 1.6 | F8.01, F8.04a, F8.04b, F8.04c, F8.04d, F8.04e | bloqueada |
-| [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | lista |
+| [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.04b-git-show](../tareas/F8.04b-git-show.md) | Comparar: `git_show` en `workspace.rs` y método `git.show` de la API | haiku | S | 1.6 | F5.35 | lista |
 | [F8.04c-comparar-cableado](../tareas/F8.04c-comparar-cableado.md) | Comparar: «Comparar con el archivo abierto» y «Comparar con HEAD» en el explorador, en dos columnas | haiku | M | 1.6 | F8.04a, F8.04b | bloqueada |
 | [F8.04d-division-nucleo](../tareas/F8.04d-division-nucleo.md) | Vista dividida: estado de dos paneles (módulo puro `division.js`) | haiku | S | 1.6 | F8.01 | lista |
