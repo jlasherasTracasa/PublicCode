@@ -5,7 +5,10 @@ pub const JS_MIME: &str = "text/javascript; charset=utf-8";
 
 /// Módulos de Studio embebidos en el binario: (nombre, contenido). Una línea por módulo:
 /// `("difusa.js", include_str!("../web/studio/difusa.js")),`
-pub const ASSETS: &[(&str, &str)] = &[("difusa.js", include_str!("../web/studio/difusa.js"))];
+pub const ASSETS: &[(&str, &str)] = &[
+    ("difusa.js", include_str!("../web/studio/difusa.js")),
+    ("tablero.js", include_str!("../web/studio/tablero.js")),
+];
 
 /// Comprueba que `name` es un nombre de módulo válido: acaba en `.js` y lo anterior son
 /// minúsculas, cifras o `_` (sin barras, `..`, mayúsculas ni cadena vacía).
