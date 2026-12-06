@@ -1340,6 +1340,37 @@ async fn rpc(
                 ),
             }
         }
+        methods::ASSIST_INLINE => {
+            if st.lsp.limits().light {
+                rpc_err(
+                    id,
+                    -32000,
+                    "el completado con el modelo está desactivado en el perfil ligero",
+                )
+            } else {
+                let rel = str_param(&p, "path");
+                match crate::workspace::safe_path(&st.repo, &rel) {
+                    Err(e) => rpc_err(id, -32000, e),
+                    Ok(_) => {
+                        let content = str_param(&p, "content");
+                        let offset = p.get("offset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                        match crate::inline::split_at_utf16(&content, offset) {
+                            None => rpc_err(id, -32602, "posición fuera del texto"),
+                            Some((before, after)) => {
+                                let prompt = crate::inline::inline_prompt(&rel, before, after);
+                                let r = crate::assist::ask(&st.pcode_bin, &st.repo, &prompt).await;
+                                ws_reply(
+                                    id,
+                                    r.map(|t| {
+                                        serde_json::json!({"text": crate::inline::clean_completion(&t, before)})
+                                    }),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
         methods::SPEC_LIST => {
             let repo = st.repo.clone();
             ws_reply(
@@ -2067,6 +2098,56 @@ mod tests {
         let p = serde_json::json!({"program": "../../etc/passwd"});
         let (_, v) = call(&a, "debug.start", p, None).await;
         assert_eq!(v["error"]["code"], -32000);
+    }
+    #[tokio::test]
+    async fn rpc_fantasma_desactivado_en_perfil_ligero() {
+        let (st, a) = app(None, "/bin/true");
+        st.lsp.set_limits(pcode_lsp::LspLimits {
+            light: true,
+            ..Default::default()
+        });
+        let (_, v) = call(
+            &a,
+            methods::ASSIST_INLINE,
+            serde_json::json!({"path": "x.rs", "content": "ab", "offset": 1}),
+            None,
+        )
+        .await;
+        assert!(
+            v["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("perfil ligero")
+        );
+    }
+    #[tokio::test]
+    async fn rpc_fantasma_posicion_fuera_del_texto() {
+        let (_s, a) = app(None, "/bin/true");
+        let (_, v) = call(
+            &a,
+            methods::ASSIST_INLINE,
+            serde_json::json!({"path": "x.rs", "content": "ab", "offset": 9}),
+            None,
+        )
+        .await;
+        assert!(
+            v["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("fuera del texto")
+        );
+    }
+    #[tokio::test]
+    async fn rpc_fantasma_ruta_fuera_de_la_raiz() {
+        let (_s, a) = app(None, "/bin/true");
+        let (_, v) = call(
+            &a,
+            methods::ASSIST_INLINE,
+            serde_json::json!({"path": "../x.rs", "content": "ab", "offset": 1}),
+            None,
+        )
+        .await;
+        assert!(v["error"]["message"].as_str().unwrap().contains("fuera"));
     }
     #[tokio::test]
     async fn rpc_parametros_invalidos() {

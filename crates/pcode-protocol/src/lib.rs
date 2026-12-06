@@ -496,6 +496,8 @@ pub mod methods {
     pub const ASSIST_PROMPT: &str = "assist.prompt";
     /// Respuesta directa del modelo (sin tools): mismos parámetros → `{text}`.
     pub const ASSIST_RUN: &str = "assist.run";
+    /// Propuesta del modelo para continuar el código en el cursor: `{path, content, offset}` → `{text}` (desactivado en el perfil ligero).
+    pub const ASSIST_INLINE: &str = "assist.inline";
     /// Ajustes de modelos: `{}` → proveedores, predeterminado, plantillas y variables definidas.
     pub const SETTINGS_GET: &str = "settings.get";
     /// Crea o cambia un proveedor: `{scope, provider: {name, kind, url, keyEnv, model}, makeDefault?}`.
