@@ -997,11 +997,15 @@ impl App {
         self.input.clear();
         self.cursor = self.input.len();
         self.history_pos = None;
-        if self.history.last() != Some(&text) {
-            self.history.push(text.clone());
+        // El historial y las órdenes reciben el texto con los pegados ya expandidos: los
+        // marcadores solo valen mientras `pastes` los guarda, y se vacía aquí.
+        let full = expand_pastes(&text, self.lang, &self.pastes);
+        self.pastes.clear();
+        if self.history.last() != Some(&full) {
+            self.history.push(full.clone());
         }
         self.scroll = 0;
-        if let Some(cmd) = text.strip_prefix('/') {
+        if let Some(cmd) = full.strip_prefix('/') {
             let (name, arg) = cmd.split_once(' ').unwrap_or((cmd, ""));
             let arg = arg.trim();
             return match name {
@@ -1158,7 +1162,7 @@ impl App {
             self.entries.push(Entry::Info(t(self.lang, "wait").into()));
             return vec![];
         }
-        if let Some(cmd) = text.strip_prefix('!') {
+        if let Some(cmd) = full.strip_prefix('!') {
             let cmd = cmd.trim().to_string();
             if cmd.is_empty() {
                 return vec![];
@@ -1176,9 +1180,7 @@ impl App {
         }
         self.entries.push(Entry::User(text.clone()));
         self.busy = true;
-        let envio = expand_pastes(&text, self.lang, &self.pastes);
-        self.pastes.clear();
-        vec![Command::Send(envio)]
+        vec![Command::Send(full)]
     }
 }
 
@@ -2050,6 +2052,10 @@ mod tests {
             vec![Command::Send(format!("{} explica", diez_lineas()))]
         );
         assert!(a.pastes.is_empty());
+        assert_eq!(
+            a.history.last(),
+            Some(&format!("{} explica", diez_lineas()))
+        );
     }
 
     #[test]
