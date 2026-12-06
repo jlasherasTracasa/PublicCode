@@ -361,6 +361,15 @@ pub fn render(app: &App, f: &mut Frame) {
         block =
             block.title_top(Line::from(Span::styled(t(app.lang, clave), estilo)).right_aligned());
     }
+    if !app.queue.is_empty() {
+        block = block.title_bottom(
+            Line::from(Span::styled(
+                format!(" ⧗ {} {} ", app.queue.len(), t(app.lang, "queued")),
+                th.warning(),
+            ))
+            .right_aligned(),
+        );
+    }
     let visible = (input_area.height - 2) as usize;
     let skip = input_lines.len().saturating_sub(visible);
     // Líneas ajustadas del texto antes del cursor; con la búsqueda abierta, el cursor va al final.
@@ -620,6 +629,18 @@ mod tests {
                     .to_string()
             })
             .collect()
+    }
+
+    #[test]
+    fn cola_render_80x24_muestra_cuantos_hay() {
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "m");
+        a.busy = true;
+        a.queue = vec!["a".into(), "b".into()];
+        let pantalla = screen(&a, 80, 24);
+        assert!(pantalla[22].contains("⧗ 2 en cola"), "{pantalla:#?}");
+        a.queue.clear();
+        let pantalla = screen(&a, 80, 24);
+        assert!(!pantalla[22].contains('⧗'), "{pantalla:#?}");
     }
 
     fn sample() -> App {

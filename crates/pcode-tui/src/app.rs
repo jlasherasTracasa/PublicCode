@@ -236,6 +236,8 @@ pub struct App {
     pub scroll: u16,
     /// El agente está trabajando.
     pub busy: bool,
+    /// Mensajes en cola mientras el agente trabaja.
+    pub queue: Vec<String>,
     /// Aprobación pendiente (acción, motivo).
     pub approval: Option<(String, String)>,
     /// Mostrar entera la salida de las tools.
@@ -382,6 +384,7 @@ impl App {
             history_pos: None,
             scroll: 0,
             busy: false,
+            queue: vec![],
             approval: None,
             expand_tools: false,
             expanded: std::collections::BTreeSet::new(),
@@ -496,6 +499,15 @@ impl App {
                 self.finish_streaming();
                 if let Some(p) = problem {
                     self.entries.push(Entry::Error(p));
+                    self.unqueue();
+                    return vec![];
+                }
+                if !self.queue.is_empty() {
+                    let texto = self.queue.remove(0);
+                    self.entries.push(Entry::User(texto.clone()));
+                    self.busy = true;
+                    self.scroll = 0;
+                    return vec![Command::Send(texto)];
                 }
                 vec![]
             }
@@ -505,6 +517,7 @@ impl App {
                 self.finish_streaming();
                 self.entries
                     .push(Entry::Error(t(self.lang, "interrupted").into()));
+                self.unqueue();
                 vec![]
             }
             Event::Tick => {
@@ -1022,6 +1035,19 @@ impl App {
         self.cursor = self.input.len();
     }
 
+    /// Devuelve a la entrada los mensajes en cola, para que el usuario decida qué hacer con ellos.
+    fn unqueue(&mut self) {
+        if self.queue.is_empty() {
+            return;
+        }
+        let mut partes = std::mem::take(&mut self.queue);
+        if !self.input.is_empty() {
+            partes.push(std::mem::take(&mut self.input));
+        }
+        self.input = partes.join("\n");
+        self.cursor = self.input.len();
+    }
+
     fn submit(&mut self) -> Vec<Command> {
         let text = self.input.trim().to_string();
         if text.is_empty() {
@@ -1061,6 +1087,7 @@ impl App {
                 },
                 "nuevo" | "new" => {
                     self.entries = vec![Entry::Info(t(self.lang, "new").into())];
+                    self.queue.clear();
                     self.pastes.clear();
                     self.expanded.clear();
                     self.usage = Usage::default();
@@ -1205,7 +1232,12 @@ impl App {
             };
         }
         if self.busy {
-            self.entries.push(Entry::Info(t(self.lang, "wait").into()));
+            // Los mensajes normales esperan en la cola; las órdenes de shell avisan como antes.
+            if full.starts_with('!') {
+                self.entries.push(Entry::Info(t(self.lang, "wait").into()));
+            } else {
+                self.queue.push(full);
+            }
             return vec![];
         }
         if let Some(cmd) = full.strip_prefix('!') {
@@ -1452,6 +1484,84 @@ mod tests {
         let mut a = app();
         a.update(ctrl('b'));
         assert!(a.show_side);
+    }
+
+    #[test]
+    fn cola_guarda_el_mensaje_mientras_trabaja() {
+        let mut a = app();
+        a.busy = true;
+        typed(&mut a, "siguiente");
+        assert!(a.update(key(KeyCode::Enter)).is_empty());
+        assert_eq!(a.queue, vec!["siguiente".to_string()]);
+        assert!(a.input.is_empty());
+        // No aparece en la conversación hasta que se envía.
+        assert_eq!(a.entries.len(), 1);
+        // `/nuevo` vacía la cola.
+        typed(&mut a, "/nuevo");
+        a.update(key(KeyCode::Enter));
+        assert!(a.queue.is_empty());
+    }
+
+    #[test]
+    fn cola_envia_al_terminar_el_turno() {
+        let mut a = app();
+        a.busy = true;
+        a.queue = vec!["a".into(), "b".into()];
+        let cmds = a.update(Event::TurnDone {
+            problem: None,
+            usage: Usage::default(),
+        });
+        assert_eq!(cmds, vec![Command::Send("a".into())]);
+        assert_eq!(a.queue, vec!["b".to_string()]);
+        assert_eq!(a.entries.last(), Some(&Entry::User("a".into())));
+        assert!(a.busy);
+        let cmds = a.update(Event::TurnDone {
+            problem: None,
+            usage: Usage::default(),
+        });
+        assert_eq!(cmds, vec![Command::Send("b".into())]);
+        assert!(a.queue.is_empty());
+    }
+
+    #[test]
+    fn cola_vuelve_a_la_entrada_al_cancelar() {
+        let mut a = app();
+        a.busy = true;
+        a.queue = vec!["a".into(), "b".into()];
+        typed(&mut a, "c");
+        assert!(a.update(Event::Cancelled).is_empty());
+        assert!(a.queue.is_empty());
+        assert_eq!(a.input, "a\nb\nc");
+        assert_eq!(a.cursor, a.input.len());
+        assert!(!a.busy);
+    }
+
+    #[test]
+    fn cola_vuelve_a_la_entrada_si_el_turno_falla() {
+        let mut a = app();
+        a.busy = true;
+        a.queue = vec!["a".into()];
+        let cmds = a.update(Event::TurnDone {
+            problem: Some("✗ fallo".into()),
+            usage: Usage::default(),
+        });
+        assert!(cmds.is_empty());
+        assert_eq!(a.input, "a");
+        assert!(a.queue.is_empty());
+        assert!(!a.busy);
+    }
+
+    #[test]
+    fn cola_no_acepta_ordenes_de_shell() {
+        let mut a = app();
+        a.busy = true;
+        typed(&mut a, "!ls");
+        assert!(a.update(key(KeyCode::Enter)).is_empty());
+        assert!(a.queue.is_empty());
+        assert_eq!(
+            a.entries.last(),
+            Some(&Entry::Info(t(Lang::Es, "wait").into()))
+        );
     }
 
     #[test]
