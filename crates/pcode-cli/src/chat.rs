@@ -321,6 +321,9 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         history = msgs;
     }
     let mut tools = pcode_tools::native_registry();
+    tools
+        .register(std::sync::Arc::new(pcode_tools::web::WebTool::default()))
+        .expect("nombre de tool `web` único");
     let (extra, mut notices) = crate::provider::mcp_tools(&cfg).await;
     let n_mcp = extra.len();
     let mcp_tokens: usize = extra

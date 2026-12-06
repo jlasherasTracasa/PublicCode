@@ -345,6 +345,21 @@ impl Agent {
         {
             decision = self.policy.check_command(&c);
         }
+        if matches!(decision, Decision::Allow)
+            && effects.contains(&Effect::Network)
+            && let Some(u) = arg("url")
+        {
+            // Dominio fuera de `red_permitir`: se pide aprobación en vez de denegarlo sin más.
+            decision = match pcode_tools::web::host_of(&u) {
+                None => Decision::Deny("URL no válida".into()),
+                Some(h) => match self.policy.check_domain(&h) {
+                    Decision::Deny(_) => {
+                        Decision::Ask(format!("dominio fuera de red_permitir: {h}"))
+                    }
+                    otra => otra,
+                },
+            };
+        }
         match decision {
             Decision::Deny(why) => {
                 self.audit(call, "deny");
@@ -1347,5 +1362,113 @@ mod tests {
         let (a, _) = agent(&d, vec![text("ok")], caps, None);
         let a = a.with_approver(Arc::new(Yes));
         assert!(a.approver.is_some());
+    }
+
+    /// Tool falsa `web` (efecto `Network`) que no toca la red y devuelve `ok`.
+    struct WebFalsa;
+    #[async_trait::async_trait]
+    impl pcode_tools::Tool for WebFalsa {
+        fn spec(&self) -> pcode_models::ToolSpec {
+            pcode_models::ToolSpec {
+                name: "web".into(),
+                description: "Lee una página web (falsa)".into(),
+                parameters: json!({"type": "object"}),
+            }
+        }
+        fn effects(&self) -> &'static [Effect] {
+            &[Effect::Network]
+        }
+        async fn call(&self, _: serde_json::Value, _: &ToolContext) -> ToolOutput {
+            ToolOutput::ok("web-ok")
+        }
+    }
+
+    /// Agente con la tool falsa `web` registrada.
+    fn agent_web(d: &tempfile::TempDir, script: Vec<ChatResponse>, caps: Capabilities) -> Agent {
+        let mut tools = pcode_tools::native_registry();
+        tools.register(Arc::new(WebFalsa)).expect("tool web única");
+        Agent::new(
+            Arc::new(MockProvider::new(script)),
+            tools,
+            Policy::new(caps),
+            None,
+            AgentConfig {
+                agent_id: "t".into(),
+                model: "m".into(),
+                system_prompt: "s".into(),
+                budget: Budget {
+                    max_steps: 5,
+                    ..Default::default()
+                },
+                stop_hook: None,
+            },
+            ToolContext {
+                root: d.path().to_path_buf(),
+                timeout: std::time::Duration::from_secs(10),
+            },
+        )
+    }
+
+    #[tokio::test]
+    async fn web_domain_permitido_se_ejecuta() {
+        let d = tempfile::tempdir().unwrap();
+        let caps = Capabilities {
+            net_allow: vec!["ejemplo.com".into()],
+            ..Default::default()
+        };
+        let mut a = agent_web(
+            &d,
+            vec![
+                tool("web", json!({"url": "https://ejemplo.com/x"})),
+                text("ok"),
+            ],
+            caps,
+        );
+        let r = a.run("t").await;
+        assert!(r.transcript.iter().any(|m| m.content.contains("web-ok")));
+    }
+
+    #[tokio::test]
+    async fn web_domain_no_permitido_pide_aprobacion() {
+        let script = || {
+            vec![
+                tool("web", json!({"url": "https://ejemplo.org/x"})),
+                text("ok"),
+            ]
+        };
+        // Sin aprobador: se deniega como cualquier `Ask`.
+        let d = tempfile::tempdir().unwrap();
+        let mut sin = agent_web(&d, script(), Capabilities::default());
+        let r = sin.run("t").await;
+        assert!(
+            r.transcript
+                .iter()
+                .any(|m| m.content.contains("requiere aprobación humana"))
+        );
+        // Con aprobador `Yes`: se ejecuta.
+        let d2 = tempfile::tempdir().unwrap();
+        let mut con =
+            agent_web(&d2, script(), Capabilities::default()).with_approver(Arc::new(Yes));
+        let r2 = con.run("t").await;
+        assert!(r2.transcript.iter().any(|m| m.content.contains("web-ok")));
+    }
+
+    #[tokio::test]
+    async fn web_domain_url_invalida() {
+        let d = tempfile::tempdir().unwrap();
+        let mut a = agent_web(
+            &d,
+            vec![
+                tool("web", json!({"url": "file:///etc/passwd"})),
+                text("ok"),
+            ],
+            Capabilities::default(),
+        );
+        let r = a.run("t").await;
+        assert!(
+            r.transcript
+                .iter()
+                .any(|m| m.content.contains("denegado por la política"))
+        );
     }
 }
