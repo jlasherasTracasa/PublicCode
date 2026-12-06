@@ -349,6 +349,16 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
     tools
         .register(std::sync::Arc::new(pcode_tools::web::WebTool::default()))
         .expect("nombre de tool `web` único");
+    // Las tools del LSP: los servidores arrancan la primera vez que se usan, no aquí.
+    let lsp_overrides: std::collections::HashMap<String, Vec<String>> = cfg
+        .lsp
+        .iter()
+        .filter(|(_, l)| !l.command.is_empty())
+        .map(|(k, l)| (k.clone(), l.command.clone()))
+        .collect();
+    for t in pcode_tools::lsp_tools::lsp_tools_for(&root, lsp_overrides) {
+        tools.register(t).expect("nombre único");
+    }
     let (extra, mut notices) = crate::provider::mcp_tools(&cfg).await;
     let n_mcp = extra.len();
     let mcp_tokens: usize = extra
