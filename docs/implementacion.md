@@ -134,17 +134,17 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 19 | 0 | 0 | 8 | 16 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 23 | 0 | 0 | 2 | 19 | 0 | 44 |
+| F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 75 | 0 | 0 | 24 | 119 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 76 | 0 | 0 | 24 | 118 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 302 | 11 | 1 | 58 | 248 | 7 | 627 |
+| **Total** | 305 | 11 | 1 | 58 | 245 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,10 +152,10 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 37 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 124 | 1 | 151 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 25 | 0 | 28 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 123 | 1 | 150 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 24 | 0 | 27 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -166,7 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | 44 |
+| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | 43 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
@@ -183,7 +183,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
-| [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | 107 |
+| [F8.01-studio-modulos](../tareas/F8.01-studio-modulos.md) | Studio: módulos JS servidos por el demonio y tests con el runner nativo de Node | haiku | S | 1.6 | 106 |
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
@@ -337,8 +337,8 @@ El estado se calcula solo (ver «Estados»).
 | [F4.03d-memoria-archivo-chat](../tareas/F4.03d-memoria-archivo-chat.md) | Registrar la tool `memoria_archivo` en el agente del chat y de la TUI | haiku | S | 1.7 | F4.03c | bloqueada |
 | [F4.04-tree-sitter](../tareas/F4.04-tree-sitter.md) | Mapa del repo con tree-sitter y tool `editar_simbolo` | haiku | S | 1.7 | F1.10, F4.04a, F4.04b, F4.04c | bloqueada |
 | [F4.04a-simbolos-rango](../tareas/F4.04a-simbolos-rango.md) | `symbols.rs`: rango de líneas y nombre cualificado de cada símbolo (sobre `outline`, sin tree-sitter) | haiku | M | 1.7 | F1.10 | hecha |
-| [F4.04b-editar-simbolo](../tareas/F4.04b-editar-simbolo.md) | Tool `editar_simbolo`: reemplazar una función, método o tipo entero por su nombre | haiku | M | 1.7 | F4.04a | lista |
-| [F4.04c-simbolos-tree-sitter](../tareas/F4.04c-simbolos-tree-sitter.md) | Rangos exactos de símbolos con tree-sitter para Rust y Python | haiku | M | 1.7 | F4.04b | bloqueada |
+| [F4.04b-editar-simbolo](../tareas/F4.04b-editar-simbolo.md) | Tool `editar_simbolo`: reemplazar una función, método o tipo entero por su nombre | haiku | M | 1.7 | F4.04a | hecha |
+| [F4.04c-simbolos-tree-sitter](../tareas/F4.04c-simbolos-tree-sitter.md) | Rangos exactos de símbolos con tree-sitter para Rust y Python | haiku | M | 1.7 | F4.04b | lista |
 | [F4.05-busqueda-hibrida](../tareas/F4.05-busqueda-hibrida.md) | Búsqueda híbrida (BM25 + símbolos, RRF), compresión de código y subagente bibliotecario | haiku | S | 1.7 | F4.04, F4.03, F4.05a, F4.05b, F4.05c, F4.05d, F4.05e, F4.05f | bloqueada |
 | [F4.05a-bm25](../tareas/F4.05a-bm25.md) | `bm25.rs`: tokenizador de código y ranking BM25 (lógica pura, en `pcode-tools`) | haiku | S | 1.3 | F1.11 | hecha |
 | [F4.05b-busqueda-fragmentos-rrf](../tareas/F4.05b-busqueda-fragmentos-rrf.md) | `search.rs`: fragmentos de un archivo por símbolos y fusión de listas con RRF (lógica pura) | haiku | S | 1.7 | F4.03a, F4.04a | bloqueada |
@@ -477,10 +477,10 @@ El estado se calcula solo (ver «Estados»).
 
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
-| [F8.01-studio-modulos](../tareas/F8.01-studio-modulos.md) | Studio: módulos JS servidos por el demonio y tests con el runner nativo de Node | haiku | S | 1.6 | F5.35, F8.01a, F8.01b, F8.01c | bloqueada |
+| [F8.01-studio-modulos](../tareas/F8.01-studio-modulos.md) | Studio: módulos JS servidos por el demonio y tests con el runner nativo de Node | haiku | S | 1.6 | F5.35, F8.01a, F8.01b, F8.01c | lista |
 | [F8.01a-studio-assets](../tareas/F8.01a-studio-assets.md) | Studio: tabla de módulos `web_assets.rs`, ruta `/studio/<x>.js` y `window.Studio` | haiku | M | 1.6 | F5.35 | hecha |
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | F5.35 | hecha |
-| [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | lista |
+| [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | hecha |
 | [F8.02-editor-plegado-minimapa](../tareas/F8.02-editor-plegado-minimapa.md) | Editor: plegado de código por sangría y minimapa | haiku | S | 1.6 | F8.01, F8.02a, F8.02b, F8.02c, F8.02d | bloqueada |
 | [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | bloqueada |
 | [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | bloqueada |
@@ -842,8 +842,8 @@ El estado se calcula solo (ver «Estados»).
 | [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | F11.06a | hecha |
 | [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | hecha |
 | [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | bloqueada |
-| [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | lista |
-| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | bloqueada |
+| [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | hecha |
+| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | lista |
 | [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | bloqueada |
 | [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | F11.08 | bloqueada |
 | [F11.10-accion-github](../tareas/F11.10-accion-github.md) | Acción de GitHub (`action.yml`) para ejecutar `pcode run` o `pcode flow` en CI | haiku | S | 1.4 | F11.09 | bloqueada |
