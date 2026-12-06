@@ -6,6 +6,7 @@ mod doctor;
 mod ext_remote;
 mod flow_cmd;
 mod launcher;
+mod output;
 mod provider;
 mod recent;
 mod remote;
