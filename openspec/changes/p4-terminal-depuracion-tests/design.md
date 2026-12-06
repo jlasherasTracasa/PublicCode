@@ -27,7 +27,7 @@ el demonio; el cliente solo pinta.
 - ConPTY tiene rarezas (redimensionado, secuencias) → pruebas de humo en el trabajo de Windows de la CI.
 - Los adaptadores DAP varían → fixtures con guiones grabados por adaptador y un adaptador falso para tests.
 - La persona puede ejecutar en la terminal lo que la política prohíbe al agente → es intencionado; se documenta, y la auditoría distingue origen `persona` de `agente`.
-- Dos dependencias nuevas (`portable-pty`, `vte`) → ADR-0013.
+- Dos dependencias nuevas (`portable-pty`, `vte`) → ADR-0014.
 
 ## Open Questions
 

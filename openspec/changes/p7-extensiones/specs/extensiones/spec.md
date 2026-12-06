@@ -15,7 +15,7 @@ El sistema SHALL instalar desde un `.vsix` los temas, iconos, gramáticas, fragm
 Cada extensión instalada SHALL quedar registrada con su versión y su SHA-256, y la auditoría SHALL detectar cualquier diferencia.
 
 #### Scenario: Archivo alterado
-- **WHEN** se modifica un archivo de una extensión instalada y se ejecuta `pcode ext auditar`
+- **WHEN** se modifica un archivo de una extensión instalada y se ejecuta `pcode extensiones auditar`
 - **THEN** la orden sale con código distinto de 0 y nombra la extensión
 
 ### Requirement: Permisos declarados y aplicados

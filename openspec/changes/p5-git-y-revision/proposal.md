@@ -35,4 +35,4 @@ Ninguna.
 - `crates/pcode-server` (módulo `git.rs` separado de `workspace.rs`), `pcode-protocol`.
 - `crates/pcode-ide/src/git.rs` y vistas nuevas; Studio y TUI reutilizan los métodos.
 - Se sigue invocando al binario `git` (y `gh`): sin dependencias nuevas. Toda operación que publica pasa por la cola de aprobaciones.
-- Cierra F8.10, F8.11, F8.12, F8.25 y F8.33.
+- Cierra F8.10, F8.11, F8.12, F8.25, F8.33, F8.61 y F8.62.

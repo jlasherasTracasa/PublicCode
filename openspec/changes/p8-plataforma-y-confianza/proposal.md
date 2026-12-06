@@ -45,4 +45,4 @@ Ninguna.
 - `pcode-ide` (características `wayland`, `accesskit`), `pcode-cli/src/remote.rs`, `pcode-server` (TLS, espacios de trabajo, sesión).
 - `.github/workflows/{ci,release}.yml`, `packaging/`, `install.sh`, `install.ps1`.
 - Dependencias ya permitidas «cuando la tarea lo diga»: `landlock`, `seccompiler`. TLS: `rustls` ya llega con `reqwest`; generar certificados requiere decidir en ADR.
-- Cierra F2.04, F2.05, F2.19, F2.20, F7.01, F8.01, F8.27–F8.31, F8.35, F8.36, F9.18, F9.22–F9.26.
+- Cierra F2.04, F2.05, F2.19, F2.20, F7.01, F8.01, F8.27–F8.31, F8.35, F8.36, F9.22, F9.25 y F9.49 (F9.18, F9.23, F9.24 y F9.26 ya están hechas).

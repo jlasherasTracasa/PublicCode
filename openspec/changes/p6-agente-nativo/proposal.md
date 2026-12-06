@@ -47,4 +47,4 @@ Ninguna.
 - `pcode-server` y `pcode-protocol`: `edit.inline`, `suggest.*`, `turn.hunks`, `sessions.board`, `cost.*`.
 - `pcode-ide`: diff pendiente en el widget, texto fantasma, tablero. TUI y Studio reutilizan los métodos.
 - Cada mecanismo entra tras una ablación en PublicBench; si no mejora, no se activa (principio 7 del plan).
-- Cierra F4.01–F4.10, F8.16–F8.18, F8.20–F8.22 y F3.12.
+- Cierra F4.02–F4.09 (F4.01 y F4.10 ya están hechas), F8.16–F8.18, F8.20–F8.22, F8.64 y F3.12.

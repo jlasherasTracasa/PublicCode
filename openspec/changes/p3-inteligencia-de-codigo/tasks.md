@@ -1,3 +1,5 @@
+Entre paréntesis, la tarea de `tareas/plan/` que la cubre o lo que ya hay en main.
+
 ## 1. Base de `pcode-lsp`
 
 - [ ] 1.1 Dividir `lib.rs` en `transport`, `client`, `manager`, `types` sin cambiar comportamiento
@@ -8,10 +10,10 @@
 
 ## 2. Funciones (demonio + protocolo)
 
-- [ ] 2.1 `lsp.completion` y `lsp.completionResolve` con fragmentos y ediciones adicionales (cierra F8.07)
+- [ ] 2.1 (F8.07, F9.32) `lsp.completion` y `lsp.completionResolve` con fragmentos y ediciones adicionales
 - [ ] 2.2 `lsp.signatureHelp` y `lsp.documentHighlight`
-- [ ] 2.3 `lsp.rename` (con `prepareRename`) y `lsp.codeAction`, aplicando `WorkspaceEdit` con punto de control (cierra F8.08)
-- [ ] 2.4 `lsp.format` y `lsp.rangeFormat`; formato al guardar configurable (cierra F8.06)
+- [ ] 2.3 (F8.08, F9.34) `lsp.rename` (con `prepareRename`) y `lsp.codeAction`, aplicando `WorkspaceEdit` con punto de control
+- [ ] 2.4 (F8.06, F9.33) `lsp.format` y `lsp.rangeFormat`; formato al guardar configurable
 - [ ] 2.5 `lsp.documentSymbols` y `lsp.workspaceSymbols`; alternativa con tree-sitter si no hay servidor
 - [ ] 2.6 `lsp.semanticTokens` (completo y por diferencias) y `lsp.inlayHints` por rango visible
 - [ ] 2.7 `lsp.implementation`, `lsp.typeDefinition` y `lsp.callHierarchy`
@@ -20,7 +22,7 @@
 ## 3. IDE nativo
 
 - [ ] 3.1 Lista de completado con filtro difuso local, documentación al lado y aceptación con Tab/Intro
-- [ ] 3.2 Fragmentos con paradas de tabulación y marcadores enlazados (usa el multicursor de p2)
+- [ ] 3.2 (los fragmentos de extensiones ya se insertan, F9.20; faltan las paradas) Fragmentos con paradas de tabulación y marcadores enlazados (usa el multicursor de p2)
 - [ ] 3.3 Subrayados de diagnóstico, hover con Markdown sin HTML y bombilla de acciones
 - [ ] 3.4 Renombrar en línea con vista previa de los archivos afectados
 - [ ] 3.5 Panel de referencias y vista previa de definición sin salir del archivo
@@ -30,7 +32,8 @@
 
 ## 4. Agente
 
-- [ ] 4.1 Tools `diagnosticos`, `definicion`, `referencias`, `simbolos` (solo lectura) y `renombrar` (con aprobación según política)
+- [x] 4.0 Tools `diagnosticos`, `definicion` y `referencias` sobre `LspManager` (F8.09a, F8.09b en `pcode-tools/src/lsp_tools.rs`)
+- [ ] 4.1 (cierre de F8.09: F8.09c) Tools `simbolos` (solo lectura) y `renombrar` (con aprobación según política)
 - [ ] 4.2 Tras cada turno que cambie archivos: diagnósticos nuevos frente a los de antes, en la tarjeta de cambios y como contexto del turno siguiente
 - [ ] 4.3 Ablación en PublicBench `smoke` con y sin las tools; el resultado decide si van activas por defecto
 

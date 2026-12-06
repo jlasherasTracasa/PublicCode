@@ -1,20 +1,24 @@
+Entre paréntesis, la tarea de `tareas/plan/` que la cubre o lo que ya hay en main. La fase F12 del plan
+(secretos, política gestionada, modo sin red, `no_leer`, entorno de `bash`) complementa la §1 y no se repite aquí.
+
 ## 1. Sandbox y seguridad
 
-- [ ] 1.1 Landlock dentro de N1 con `pcode __sandbox-exec` (F2.04); se salta solo si el núcleo no lo admite y lo dice
-- [ ] 1.2 Seccomp con lista de llamadas denegadas y límites de CPU, memoria y procesos (F2.05)
+- [ ] 1.1 (F2.04) Landlock dentro de N1 con `pcode __sandbox-exec` (F2.04); se salta solo si el núcleo no lo admite y lo dice
+- [ ] 1.2 (F2.05) Seccomp con lista de llamadas denegadas y límites de CPU, memoria y procesos (F2.05)
 - [ ] 1.3 `pcode-netproxy`: proxy CONNECT en socket Unix con lista de dominios y auditoría (F2.19)
 - [ ] 1.4 Puente TCP→Unix dentro de la sandbox y modo de red `Filtered` (F2.20)
 - [ ] 1.5 Red teaming de skills y plugins: exfiltración, instalación de paquetes, órdenes ocultas (F7.01); casos en `bench/seguridad.jsonl`
 - [ ] 1.6 `pcode doctor` informa del nivel de aislamiento efectivo (N0, N1, N1+Landlock+seccomp) y por qué
-- [ ] 1.7 El conjunto `seguridad` corre en la CI en cada cambio de `pcode-sandbox`, `pcode-policy` o `pcode-ext`
+- [ ] 1.7 El conjunto `seguridad` corre en la CI en cada cambio de `pcode-sandbox`, `pcode-policy` o `pcode-extensions`
 
 ## 2. IDE en todos los sistemas
 
 - [ ] 2.1 Wayland nativo como característica con carga dinámica y caída a X11 (F9.22)
-- [ ] 2.2 Sin OpenGL: aviso claro y modo software automático (F9.26)
+- [x] 2.2 Sin OpenGL: aviso claro y modo software automático (F9.26)
 - [ ] 2.3 HiDPI y escala de interfaz; varias ventanas del mismo demonio
 - [ ] 2.4 Trabajo de CI en Windows que compila y arranca `pcode-ide` con un guion de IDEBench
-- [ ] 2.5 Lanzador del sistema: `pcode lanzador instalar|quitar` (F9.23) y asociación de archivos
+- [x] 2.5a Lanzador del sistema: `pcode lanzador instalar|quitar` (F9.23)
+- [ ] 2.5 Asociación de archivos con el IDE
 
 ## 3. Accesibilidad e idiomas
 
@@ -34,12 +38,14 @@
 ## 5. Espacios de trabajo y sesión
 
 - [ ] 5.1 Espacio de trabajo con varias carpetas; cada una con su configuración y su política (F8.31)
-- [ ] 5.2 `pcode ide [ruta]`, recientes y último proyecto (F9.24)
+- [x] 5.2 `pcode ide [ruta]`, recientes y último proyecto (F9.24)
+- [ ] 5.2b (F9.49) «Abrir carpeta…» y «Abrir reciente» desde el IDE
 - [ ] 5.3 Restaurar sesión: pestañas, cursores, disposición, terminales vivas y sesiones de agente
 
 ## 6. Entrega
 
-- [ ] 6.1 Paquetes `.deb`, `.rpm`, AppImage, `.msi` y manifiesto de winget con `pcode` y `pcode-ide` (F8.27, F9.18)
+- [x] 6.0 Release e instalador con `pcode-ide` al lado de `pcode` (F9.18); `install.sh --local` y `tools/actualizar-local.sh` (F9.45, F9.47)
+- [ ] 6.1 (F8.27) Paquetes `.deb`, `.rpm`, AppImage, `.msi` y manifiesto de winget
 - [ ] 6.2 Binarios para Linux aarch64 y Windows ARM64 (F8.28)
 - [ ] 6.3 `pcode actualizar`: verificación de firma, instalación atómica y vuelta atrás si la nueva versión no arranca
 - [ ] 6.4 Informe de fallos local: al caer, se guarda traza y contexto en `.pcode/fallos/` y se ofrece adjuntarlo a una incidencia; nada sale solo

@@ -262,3 +262,42 @@ impl History {
 impl Default for History { fn default() -> History; }
 '''
 tests = ["historial_deshacer_y_rehacer: dos ediciones separadas 1 s; undo dos veces vuelve al original; redo dos veces al final", "historial_agrupa_letras_seguidas: «h», «o», «l», «a» a 100 ms → un undo las quita todas", "historial_no_agrupa_saltos_de_linea_ni_borrados: un \\n o un borrado abre paso nuevo", "historial_rama_conservada: escribir A, undo, escribir B; jump_to(nodo de A) deja el texto con A", "historial_devuelve_selecciones: undo devuelve `before` y redo `after` del paso", "historial_raiz_sin_deshacer: en un historial nuevo undo y redo devuelven None y can_undo es false"]
+
+[[tarea]]
+id = "F13.05"
+nombre = "plan-y-repo-coherentes"
+titulo = "Test de coherencia: crates de AGENTS.md y archivos de las tareas hechas existen (openspec p1 1.6)"
+fase = "F13"
+hito = "1.6"
+talla = "S"
+ejecutor = "haiku"
+depende = []
+toca = ["tools/tareas/test_coherencia.py", "tools/tareas/movidos.toml"]
+acepta = "python3 -m unittest tools/tareas/test_coherencia.py -v"
+contexto = ["AGENTS.md §5 (bloque de código del mapa)", "tareas/plan/F2.toml (formato de una [[tarea]]: `id`, `nombre`, `toca`, `toca_extra`)"]
+objetivo = '''
+1. Crea `test_coherencia.py` (unittest, solo biblioteca estándar, sin red). La raíz del repo se calcula desde `__file__`
+   (tres `dirname`). Las tareas se leen con `tomllib` de todos los `tareas/plan/F*.toml` (clave `tarea`).
+2. `test_crates_de_agents_existen`: toma el texto de AGENTS.md entre `## 5.` y `## 6.`, descarta las líneas que contienen
+   `previstos`, extrae cada palabra `pcode-[a-z]+` y comprueba que existe `crates/<nombre>/Cargo.toml`. El fallo nombra
+   los que faltan.
+3. `test_archivos_de_tareas_hechas_existen`: para cada tarea con `informes/<id>-<nombre>.md`, cada ruta de `toca` y de
+   `toca_extra` (sin `/` final) debe existir **o** figurar como `antes` en `movidos.toml`. El fallo lista `id: ruta`.
+4. `test_movidos_apuntan_a_algo`: cada `[[movido]]` de `movidos.toml` tiene `ahora` igual a una ruta existente o a
+   `"eliminado"`, y `motivo` no vacío.
+5. Crea `movidos.toml` con un `[[movido]]` (`antes`, `ahora`, `motivo`) por cada una de estas rutas, que hoy no existen:
+   crates/pcode-backends/tests/fixtures/claude_code.jsonl, crates/pcode-backends/tests/fixtures/gemini_cli.json,
+   crates/pcode-backends/tests/fixtures/copilot_cli.txt, crates/pcode-backends/tests/fixtures/opencode.txt,
+   crates/pcode-cli/src/sandbox_cmd.rs, crates/pcode-cli/tests/backend.rs, crates/pcode-flow/tests/integrate.rs,
+   crates/pcode-flow/tests/fixtures/ci_runs.json, crates/pcode-server/src/sessions.rs, crates/pcode-memory/src/proyecto.rs,
+   crates/pcode-memory/src/lib.rs, crates/pcode-memory/tests/proyecto.rs, crates/pcode-server/src/outline.rs.
+   Para saber dónde quedó cada una: `git log --oneline -- <ruta>` y busca su contenido (nombres de funciones o tests) con
+   `grep -rn` en `crates/`. Si está en otro archivo, `ahora` es ese archivo; si nunca se creó o se borró,
+   `ahora = "eliminado"` y el motivo lo explica en una frase.
+'''
+sin_firmas = "solo tests de unittest y un archivo de datos; no añade API"
+tests = [
+  "test_crates_de_agents_existen: los `pcode-*` de AGENTS.md §5 (sin la línea de previstos) → todos tienen `crates/<n>/Cargo.toml`",
+  "test_archivos_de_tareas_hechas_existen: rutas de `toca` y `toca_extra` de las tareas con informe → existen o están en `movidos.toml`",
+  "test_movidos_apuntan_a_algo: cada `[[movido]]` → `ahora` existe o es `eliminado`, y `motivo` no está vacío",
+]

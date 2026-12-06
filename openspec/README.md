@@ -4,22 +4,39 @@ Plan en formato OpenSpec. Cada carpeta de `changes/` es un cambio con `proposal.
 `design.md` (cómo, si hay decisiones), `tasks.md` (pasos) y `specs/<capacidad>/spec.md` (requisitos
 con escenarios comprobables). Se valida con `openspec validate --all --strict`.
 
-## 1. Punto de partida (analizado el 2026-12-06, versión 1.1.0)
+## 1. Punto de partida (`main` el 2026-12-06, versión 1.1.0)
 
 | Área | Lo que hay | Lo que falta para competir |
 |---|---|---|
-| Núcleo | 17 crates, ~33 600 líneas de Rust, ~495 tests; demonio en reposo 7,6 MB | `pcode-store` es mínimo (201 líneas); no hay vigilancia de archivos |
-| Agente | bucle con política, auditoría, puntos de control, memoria, preguntas, 3 proveedores, 4 agentes externos, flujos con DAG | casi toda la F4 (contexto, búsqueda híbrida, router) y toda la F6 sin hacer |
-| IDE nativo (`pcode-ide`) | 2 632 líneas: explorador, pestañas, buscar, git básico, terminal por órdenes, agente | el editor es un `egui::TextEdit` sobre un `String`: resalta y maqueta **el archivo entero en cada fotograma**; sin multicursor, plegado, vista dividida ni archivos grandes |
-| Lenguajes (`pcode-lsp`) | definición, referencias, hover y diagnósticos | completado, firma, renombrar, acciones, formato, tokens semánticos, pistas |
+| Núcleo | 20 crates, ~43 000 líneas de Rust; demonio en reposo 7,6 MB | `pcode-store` es mínimo; no hay vigilancia de archivos |
+| Agente | bucle con política, auditoría, puntos de control, memoria, preguntas, 3 proveedores, 4 agentes externos, flujos con DAG; tool `contexto` (F4.01), BM25 (F4.05a), catálogo de tools (F4.10), tools de LSP (F8.09a-b) | compactación, memoria por facetas, búsqueda híbrida, router (resto de F4); edición en línea y sugerencias |
+| IDE nativo (`pcode-ide`) | ~6 900 líneas: explorador, pestañas, buscar, ir a línea, números, problemas, LSP, git básico, terminal por órdenes, depurador, temas y fragmentos de extensiones, remoto, abrir carpeta | el editor es un `egui::TextEdit` sobre un `String`: resalta y maqueta **el archivo entero en cada fotograma**; sin multicursor, plegado, vista dividida ni archivos grandes |
+| Lenguajes (`pcode-lsp`) | definición, referencias, hover y diagnósticos | completado, firma, renombrar, acciones, formato, tokens semánticos, pistas (F8.06–F8.08, F9.32–F9.34) |
 | Terminal | `terminal.run` (una orden, salida por eventos) | no es un terminal: sin PTY, sin programas interactivos |
-| Depurar y tests | nada | DAP, explorador de tests, tareas |
-| Git | estado, preparar, diff, commit | blame, ramas, conflictos, preparar por trozos, PR |
-| Extensiones | nada | temas, gramáticas, fragmentos, plugins con permisos |
+| Depurar y tests | `pcode-dap` con debugpy: pasos y variables (F9.21) | más adaptadores, pila, evaluación, explorador de tests (F8.13, F8.14, F9.41) |
+| Git | estado, preparar, diff, commit, marcas de cambios en el margen, mensaje generado (F8.37) | blame, ramas, conflictos, preparar por trozos, PR |
+| Extensiones | `pcode-extensions`: temas, fragmentos y lenguajes de `.vsix` y de Open VSX (F9.19, F9.20, F9.40; ADR-0012) | sintaxis con los temas, plugins con permisos (MCP, WASM), migración |
 | Studio web | un único `index.html` de 2 467 líneas | módulos y tests (F8.01); `apps/ui` solo tiene los tipos generados |
-| Seguridad | N1 (namespaces + overlay), política, auditoría encadenada | Landlock, seccomp y proxy de red (F2.04, F2.05, F2.19, F2.20) |
-| Medición | `tools/bench/rendimiento.py`, eval de reglas e inyección | **la línea base de PublicBench nunca se midió** (F0.03 y F0.04 sin informe); el presupuesto de rendimiento no está en la CI |
-| Plan | 199 tareas en `plan.toml`, 85 informes | ningún informe de F9 aunque su código está en `main`; `AGENTS.md §5` lista crates y apps que no existen (`pcode-memory`, `pcode-mcp`, `pcode-client`, `pcode-acp`, `apps/desktop`, `apps/vscode`); `docs/PLAN.md §2` dice que un IDE propio es no-objetivo y ADR-0011 dice lo contrario |
+| Seguridad | N1 (namespaces + overlay), política, auditoría encadenada | Landlock, seccomp y proxy de red (F2.04, F2.05, F2.19, F2.20); secretos y política gestionada (F12) |
+| Medición | presupuesto de rendimiento en la CI (F8.34, F9.17), memoria del IDE (F9.27) | **la línea base de PublicBench nunca se midió** (F0.03, F0.04); sin latencia por tecla ni comparación con VS Code |
+| Plan | 626 tareas en `tareas/plan/F<n>.toml`, 144 hechas, con estados `sustituida`, `descartada` y `esbozo` | fases F10 (TUI y CLI del agente), F11 (flujos), F12 (seguridad) y F13 (este plan, p2) pendientes |
+
+### Cómo encaja con el plan de `tareas/`
+
+OpenSpec dice **qué** y **por qué**; `tareas/plan/` dice **cómo**, en tareas de un agente pequeño. Cada línea de
+`tasks.md` cita entre paréntesis la tarea del plan que la cubre; las que no citan ninguna se convierten en
+tareas nuevas de la fase F13 en adelante. Lo que ya está hecho en `main` aparece marcado `[x]`.
+
+| Cambio | Tareas del plan que ya lo cubren en parte |
+|---|---|
+| p1 | F0.03, F0.04, F3.13 |
+| p2 | F13.01–F13.04, F8.02–F8.04, F8.51, F8.55, F8.56, F9.30, F9.37, F9.39, F9.42, F9.43 |
+| p3 | F8.06–F8.09, F9.32–F9.34 |
+| p4 | F8.13, F8.14, F8.63, F9.41 |
+| p5 | F5.14, F8.10–F8.12, F8.25, F8.33, F8.61, F8.62 |
+| p6 | F3.12, F4.02–F4.09, F8.16–F8.18, F8.20–F8.22, F8.64, F9.35 |
+| p7 | F8.32, F9.44 |
+| p8 | F2.04, F2.05, F2.19, F2.20, F7.01, F8.01, F8.27–F8.31, F8.35, F8.36, F9.22, F9.25, F9.49 |
 
 ## 2. Qué significa «mejor que VS Code»
 
@@ -65,11 +82,14 @@ El hito «uso diario sin VS Code» llega con p2 a p5; el hito «mejor que VS Cod
 3. Los agentes hacen las tareas según `AGENTS.md`; cada una termina con su `acepta` en verde.
 4. Al acabar el cambio: `openspec archive <cambio>`, que mueve sus requisitos a `openspec/specs/`.
 
-## 5. Decisiones que necesita el propietario
+## 5. Decisiones
 
-| Decisión | Propuesta |
+| Decisión | Estado |
 |---|---|
-| Dependencias nuevas (hoy fuera de AGENTS.md §7) | `ropey` (buffer), `portable-pty` (terminal), `notify` (vigilar archivos), `wasmi` (plugins); un ADR por cada una |
+| `ropey` y `notify` | aceptadas en ADR-0013 |
+| `portable-pty` y `vte` (terminal, p4) | ADR-0014, pendiente |
+| `wasmi` y motor TextMate (p7) | ADR-0015, pendiente |
 | macOS | fuera por ahora: AGENTS.md §8 solo contempla Linux y Windows |
 | Studio web | se mantiene como cliente remoto y móvil; la inversión de editor va al IDE nativo |
-| App Tauri y `apps/ui` en React (F5.12–F5.21) | cancelarlas: el IDE nativo las sustituye (ADR-0011) |
+| App Tauri y `apps/ui` en React (F5.12–F5.21) | sustituidas en main por Studio y el IDE nativo (ADR-0011) |
+| Extensiones de VS Code | solo lo declarativo (ADR-0012); lo demás por LSP, DAP, MCP y plugins propios |

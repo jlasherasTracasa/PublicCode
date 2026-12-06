@@ -143,8 +143,8 @@ tools/tareas/generar.py --comprobar
 | F10 Agente al nivel de los mejores | 0 | 0 | 0 | 6 | 23 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 0 | 0 | 0 | 1 | 34 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
-| F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 0 | 0 | 0 | 2 | 2 | 0 | 4 |
-| **Total** | 144 | 11 | 1 | 92 | 371 | 7 | 626 |
+| F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 0 | 0 | 0 | 3 | 2 | 0 | 5 |
+| **Total** | 144 | 11 | 1 | 93 | 371 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 19 | 61 | 0 | 80 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 64 | 0 | 68 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 32 | 140 | 1 | 173 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 33 | 140 | 1 | 174 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
 | [F0.04a-bench-conjunto-validador](../tareas/F0.04a-bench-conjunto-validador.md) | Banco: formato de `bench/*.jsonl` y validador `tools/bench/conjunto.py` | haiku | S | 1.4 | 3 |
 
-…y 67 más.
+…y 68 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -894,4 +894,5 @@ El estado se calcula solo (ver «Estados»).
 | [F13.02-texto-selecciones](../tareas/F13.02-texto-selecciones.md) | `pcode-text`: `Range` y `Selections` (varios cursores, ordenados, sin solapes) (openspec p2 2.2) | haiku | M | 1.6 | — | lista |
 | [F13.03-texto-transacciones](../tareas/F13.03-texto-transacciones.md) | `pcode-text`: `Transaction` (cambios a la vez, inversa, mapear posiciones y selecciones) (openspec p2 2.3) | haiku | M | 1.6 | F13.01, F13.02 | bloqueada |
 | [F13.04-texto-historial](../tareas/F13.04-texto-historial.md) | `pcode-text`: `History`, deshacer en árbol con agrupación por tiempo (openspec p2 2.4) | haiku | M | 1.6 | F13.03 | bloqueada |
+| [F13.05-plan-y-repo-coherentes](../tareas/F13.05-plan-y-repo-coherentes.md) | Test de coherencia: crates de AGENTS.md y archivos de las tareas hechas existen (openspec p1 1.6) | haiku | S | 1.6 | — | lista |
 <!-- tabla:fin -->
