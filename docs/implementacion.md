@@ -143,8 +143,8 @@ tools/tareas/generar.py --comprobar
 | F10 Agente al nivel de los mejores | 7 | 0 | 0 | 0 | 22 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 3 | 0 | 0 | 1 | 31 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
-| F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 2 | 0 | 0 | 2 | 1 | 0 | 5 |
-| **Total** | 182 | 11 | 1 | 84 | 342 | 7 | 627 |
+| F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 3 | 0 | 0 | 2 | 0 | 0 | 5 |
+| **Total** | 183 | 11 | 1 | 84 | 341 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 12 | 37 | 0 | 49 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 60 | 0 | 64 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 31 | 139 | 1 | 171 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 31 | 138 | 1 | 170 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -892,7 +892,7 @@ El estado se calcula solo (ver «Estados»).
 |---|---|---|---|---|---|---|
 | [F13.01-texto-buffer](../tareas/F13.01-texto-buffer.md) | `pcode-text`: `Buffer` en cuerda con versión e índices carácter, byte, línea y UTF-16 (openspec p2 2.1) | haiku | M | 1.6 | — | hecha |
 | [F13.02-texto-selecciones](../tareas/F13.02-texto-selecciones.md) | `pcode-text`: `Range` y `Selections` (varios cursores, ordenados, sin solapes) (openspec p2 2.2) | haiku | M | 1.6 | — | hecha |
-| [F13.03-texto-transacciones](../tareas/F13.03-texto-transacciones.md) | `pcode-text`: `Transaction` (cambios a la vez, inversa, mapear posiciones y selecciones) (openspec p2 2.3) | haiku | M | 1.6 | F13.01, F13.02 | lista |
-| [F13.04-texto-historial](../tareas/F13.04-texto-historial.md) | `pcode-text`: `History`, deshacer en árbol con agrupación por tiempo (openspec p2 2.4) | haiku | M | 1.6 | F13.03 | bloqueada |
+| [F13.03-texto-transacciones](../tareas/F13.03-texto-transacciones.md) | `pcode-text`: `Transaction` (cambios a la vez, inversa, mapear posiciones y selecciones) (openspec p2 2.3) | haiku | M | 1.6 | F13.01, F13.02 | hecha |
+| [F13.04-texto-historial](../tareas/F13.04-texto-historial.md) | `pcode-text`: `History`, deshacer en árbol con agrupación por tiempo (openspec p2 2.4) | haiku | M | 1.6 | F13.03 | lista |
 | [F13.05-plan-y-repo-coherentes](../tareas/F13.05-plan-y-repo-coherentes.md) | Test de coherencia: crates de AGENTS.md y archivos de las tareas hechas existen (openspec p1 1.6) | haiku | S | 1.6 | — | lista |
 <!-- tabla:fin -->
