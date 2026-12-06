@@ -226,7 +226,13 @@ pub fn export(a: ExportArgs) -> anyhow::Result<i32> {
         otro => anyhow::bail!("formato desconocido «{otro}»: usa md o html"),
     };
     let home = std::env::var("HOME").ok();
-    let texto = mask(&texto, home.as_deref(), &env_secrets(std::env::vars()));
+    let mut secretos = env_secrets(std::env::vars());
+    if a.format == "html" {
+        // En HTML el texto ya va escapado: se ocultan también las claves en su forma escapada.
+        let escapados: Vec<String> = secretos.iter().map(|s| escape_html(s)).collect();
+        secretos.extend(escapados);
+    }
+    let texto = mask(&texto, home.as_deref(), &secretos);
     match a.output {
         Some(ruta) => {
             std::fs::write(&ruta, texto)?;
