@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 4 | 0 | 0 | 0 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 119 | 1 | 0 | 40 | 63 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 122 | 1 | 0 | 38 | 62 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 24 | 0 | 0 | 1 | 10 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 359 | 12 | 1 | 76 | 177 | 7 | 632 |
+| **Total** | 363 | 12 | 1 | 74 | 175 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,9 +152,9 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 26 | 0 | 29 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 30 | 0 | 42 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 44 | 66 | 1 | 111 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 42 | 65 | 1 | 108 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -166,7 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | 41 |
+| [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | 40 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
 | [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.14f-tests-studio](../tareas/F8.14f-tests-studio.md) | Studio: panel «Tests» que descubre, ejecuta y marca ✓ ✗ | haiku | M | 1.6 | 4 |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 
-…y 51 más.
+…y 49 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -675,15 +675,15 @@ El estado se calcula solo (ver «Estados»).
 | [F8.57a-atajos-nucleo](../tareas/F8.57a-atajos-nucleo.md) | Atajos: nombre canónico de una combinación, resolución y conflictos (módulo puro `atajos.js`) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | lista |
 | [F8.58-modo-zen](../tareas/F8.58-modo-zen.md) | Studio: modo zen (solo el editor) y pantalla completa | haiku | S | 1.6 | F8.01 | lista |
-| [F8.61-git-descartar-stash](../tareas/F8.61-git-descartar-stash.md) | Git: descartar cambios por archivo o por trozo y guardar cambios aparte (stash) | haiku | S | 1.6 | F5.32, F8.01, F8.61a, F8.61b, F8.61c, F8.61d, F8.61e | bloqueada |
+| [F8.61-git-descartar-stash](../tareas/F8.61-git-descartar-stash.md) | Git: descartar cambios por archivo o por trozo y guardar cambios aparte (stash) | haiku | S | 1.6 | F5.32, F8.01, F8.61a, F8.61b, F8.61c, F8.61d, F8.61e | hecha |
 | [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | hecha |
 | [F8.61c-git-stash-nucleo](../tareas/F8.61c-git-stash-nucleo.md) | Git: guardar, listar y recuperar cambios aparte (stash) en el demonio | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | hecha |
-| [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | lista |
+| [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | hecha |
 | [F8.62-git-ver-commit](../tareas/F8.62-git-ver-commit.md) | Git: ver un commit completo (autor, mensaje, archivos y diff) | haiku | S | 1.6 | F8.10, F8.01, F8.62a, F8.62b, F8.62c, F8.62d | bloqueada |
 | [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | hecha |
-| [F8.62b-git-commit-api](../tareas/F8.62b-git-commit-api.md) | API: método `git.commitInfo` | haiku | S | 1.6 | F8.62a, F8.10c | lista |
+| [F8.62b-git-commit-api](../tareas/F8.62b-git-commit-api.md) | API: método `git.commitInfo` | haiku | S | 1.6 | F8.62a, F8.10c | hecha |
 | [F8.62c-git-commit-js](../tareas/F8.62c-git-commit-js.md) | Studio: módulo `commit.js` (cabecera y resumen de archivos de un commit, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.62d-git-commit-studio](../tareas/F8.62d-git-commit-studio.md) | Studio: abrir un commit completo en una pestaña (desde el historial, el blame o la paleta) | haiku | M | 1.6 | F8.62b, F8.62c, F8.10e | bloqueada |
 | [F8.63-terminal-pestanas](../tareas/F8.63-terminal-pestanas.md) | Terminal: varias pestañas y entrada para procesos en marcha | haiku | S | 1.6 | F5.32, F8.01, F8.63a, F8.63b, F8.63c | bloqueada |
@@ -849,8 +849,8 @@ El estado se calcula solo (ver «Estados»).
 | [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | hecha |
 | [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | hecha |
 | [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | hecha |
-| [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | lista |
-| [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | F11.08 | bloqueada |
+| [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | hecha |
+| [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | F11.08 | lista |
 | [F11.10-accion-github](../tareas/F11.10-accion-github.md) | Acción de GitHub (`action.yml`) para ejecutar `pcode run` o `pcode flow` en CI | haiku | S | 1.4 | F11.09 | bloqueada |
 | [F11.11-flow-nueva](../tareas/F11.11-flow-nueva.md) | `pcode flow nueva <id>`: plantilla de una tarea con todas sus secciones | haiku | S | 1.4 | F11.10, F11.11a, F11.11b | bloqueada |
 | [F11.11a-plantilla-tarea](../tareas/F11.11a-plantilla-tarea.md) | Flujos: `task_template`, el esqueleto de una tarea (lógica pura) | haiku | S | 1.4 | F11.10 | bloqueada |
