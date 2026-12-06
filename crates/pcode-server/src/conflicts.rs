@@ -113,7 +113,9 @@ pub fn parse_conflicts(text: &str) -> Vec<Segment> {
                 o.base = Some(String::new());
                 o.phase = Phase::Base;
             }
-            Phase::Ours | Phase::Base if line.starts_with(SEP_MARK) => o.phase = Phase::Theirs,
+            Phase::Ours | Phase::Base if line.trim_end_matches(['\r', '\n']) == SEP_MARK => {
+                o.phase = Phase::Theirs
+            }
             Phase::Ours => o.ours.push_str(line),
             Phase::Base => {
                 if let Some(b) = o.base.as_mut() {
@@ -189,6 +191,18 @@ pub fn is_conflicted(index: &str, worktree: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn subrayado_markdown_no_es_separador() {
+        let texto = "<<<<<<< HEAD\nTítulo\n==========\n=======\notro\n>>>>>>> rama\n";
+        let segs = parse_conflicts(texto);
+        assert_eq!(count_conflicts(&segs), 1);
+        let Segment::Conflict { ours, theirs, .. } = &segs[0] else {
+            panic!("{segs:?}");
+        };
+        assert_eq!(ours, "Título\n==========\n");
+        assert_eq!(theirs, "otro\n");
+    }
 
     #[test]
     fn parsea_tres_bloques() {
