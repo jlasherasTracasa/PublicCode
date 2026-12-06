@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 91 | 1 | 0 | 47 | 84 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 92 | 1 | 0 | 46 | 84 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 321 | 12 | 1 | 85 | 206 | 7 | 632 |
+| **Total** | 322 | 12 | 1 | 84 | 206 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 85 | 1 | 136 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 49 | 85 | 1 | 135 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 32 | 0 | 38 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 60 más.
+…y 59 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -658,7 +658,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.52a-pestanas-nucleo](../tareas/F8.52a-pestanas-nucleo.md) | Pestañas: mover, fijar y cerrar varias (módulo puro `pestanas.js`) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.52b-pestanas-cableado](../tareas/F8.52b-pestanas-cableado.md) | Pestañas: arrastrar y soltar, menú contextual (fijar, cerrar las demás) y atajos para moverlas | haiku | S | 1.6 | F8.52a | lista |
 | [F8.53-ajustes-editor](../tareas/F8.53-ajustes-editor.md) | Studio: ajustes del editor (tamaño de letra, espacios o tabuladores) y `.editorconfig` | haiku | S | 1.6 | F8.01, F8.53a, F8.53b, F8.53c | bloqueada |
-| [F8.53a-ajustes-editor-nucleo](../tareas/F8.53a-ajustes-editor-nucleo.md) | Ajustes del editor: valores válidos, unidad de sangría y limpieza al guardar (módulo puro `ajustes_editor.js`) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.53a-ajustes-editor-nucleo](../tareas/F8.53a-ajustes-editor-nucleo.md) | Ajustes del editor: valores válidos, unidad de sangría y limpieza al guardar (módulo puro `ajustes_editor.js`) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.53b-editorconfig-nucleo](../tareas/F8.53b-editorconfig-nucleo.md) | Ajustes del editor: leer `.editorconfig` y aplicarlo a una ruta (módulo puro `editorconfig.js`) | haiku | M | 1.6 | F8.01 | lista |
 | [F8.53c-ajustes-editor-cableado](../tareas/F8.53c-ajustes-editor-cableado.md) | Ajustes del editor: tamaño de letra, sangría con espacios o tabuladores y `.editorconfig` en Studio | haiku | M | 1.6 | F8.53a, F8.53b | bloqueada |
 | [F8.54-reemplazar-proyecto](../tareas/F8.54-reemplazar-proyecto.md) | Studio: buscar y reemplazar en todo el proyecto con vista previa | haiku | S | 1.6 | F8.01, F8.54a, F8.54b, F8.54c | bloqueada |
