@@ -141,10 +141,10 @@ tools/tareas/generar.py --comprobar
 | F8 1.x: editor, agente y plataforma | 106 | 1 | 0 | 41 | 75 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 22 | 0 | 0 | 1 | 12 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 339 | 12 | 1 | 79 | 194 | 7 | 632 |
+| **Total** | 340 | 12 | 1 | 79 | 193 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,7 +152,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 31 | 0 | 35 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 30 | 0 | 34 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 78 | 1 | 124 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
@@ -166,7 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | 43 |
+| [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | 42 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
@@ -846,9 +846,9 @@ El estado se calcula solo (ver «Estados»).
 | [F11.06a-presupuesto-nucleo](../tareas/F11.06a-presupuesto-nucleo.md) | Flujos: `FlowBudget` y `Spent` (lógica pura) | haiku | S | 1.4 | F11.05 | hecha |
 | [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | F11.06a | hecha |
 | [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | hecha |
-| [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | bloqueada |
+| [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | lista |
 | [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | hecha |
-| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | lista |
+| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | hecha |
 | [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | bloqueada |
 | [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | F11.08 | bloqueada |
 | [F11.10-accion-github](../tareas/F11.10-accion-github.md) | Acción de GitHub (`action.yml`) para ejecutar `pcode run` o `pcode flow` en CI | haiku | S | 1.4 | F11.09 | bloqueada |
