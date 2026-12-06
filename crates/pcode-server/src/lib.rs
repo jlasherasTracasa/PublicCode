@@ -21,6 +21,7 @@ pub mod test_discovery;
 pub mod test_results;
 pub mod test_runners;
 pub mod web_assets;
+pub mod web_session;
 pub mod workspace;
 
 pub use approvals::ApprovalBroker;
