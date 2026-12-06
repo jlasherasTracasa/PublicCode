@@ -114,6 +114,9 @@ fn chat_sin_modelo_configurado_explica_que_hacer() {
         .env_remove("GEMINI_API_KEY")
         .env_remove("GOOGLE_API_KEY")
         .env_remove("OPENAI_API_KEY")
+        // Aislado de la configuración global real del equipo (y el primer arranque, si guardase algo,
+        // escribiría aquí y no en ~/.config).
+        .env("PCODE_CONFIG", d.path().join("global.toml"))
         .args(["chat", "hola"])
         .assert()
         .failure()

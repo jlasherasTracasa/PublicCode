@@ -2,9 +2,6 @@
 //! cuál se guarda sin preguntar y cómo leer la respuesta del usuario. Lógica pura: no lee la
 //! entrada ni escribe en la terminal.
 
-// Lo usa F8.65d (primer arranque).
-#![allow(dead_code)]
-
 use pcode_config::edit::ProviderInput;
 use pcode_models::discover::LocalEngine;
 use pcode_server::settings::Preset;
