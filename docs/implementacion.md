@@ -134,17 +134,17 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 19 | 0 | 0 | 4 | 21 | 0 | 44 |
+| F4 Contexto, memoria y router | 22 | 0 | 0 | 3 | 19 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 2 | 0 | 0 | 2 | 12 | 0 | 16 |
+| F6 Aprendizaje | 5 | 0 | 0 | 1 | 10 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 71 | 0 | 0 | 25 | 122 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 73 | 0 | 0 | 24 | 121 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 282 | 11 | 1 | 62 | 264 | 7 | 627 |
+| **Total** | 290 | 11 | 1 | 59 | 259 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,8 +154,8 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 127 | 1 | 155 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 7 | 30 | 0 | 37 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 126 | 1 | 153 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 5 | 26 | 0 | 31 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -186,12 +186,12 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
-| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | 5 |
+| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | 4 |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 37 más.
+…y 34 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -346,15 +346,15 @@ El estado se calcula solo (ver «Estados»).
 | [F4.05d-comprimir-codigo](../tareas/F4.05d-comprimir-codigo.md) | `compress_code`: conservar firmas y cuerpos relevantes, omitir el resto (lógica pura) | haiku | M | 1.7 | F4.05a, F4.05b | bloqueada |
 | [F4.05e-buscar-codigo-tool](../tareas/F4.05e-buscar-codigo-tool.md) | Tool `buscar_codigo`: búsqueda aproximada en el código con `RepoIndex` | haiku | S | 1.7 | F4.05c | bloqueada |
 | [F4.05f-buscar-codigo-chat](../tareas/F4.05f-buscar-codigo-chat.md) | Registrar la tool `buscar_codigo` en el agente del chat y de la TUI | haiku | S | 1.7 | F4.05e, F4.03 | bloqueada |
-| [F4.06-contexto-por-rol](../tareas/F4.06-contexto-por-rol.md) | Contexto por rol para subagentes y tablero compartido acotado | haiku | S | 1.7 | F2.06, F4.06a, F4.06b | bloqueada |
+| [F4.06-contexto-por-rol](../tareas/F4.06-contexto-por-rol.md) | Contexto por rol para subagentes y tablero compartido acotado | haiku | S | 1.7 | F2.06, F4.06a, F4.06b | hecha |
 | [F4.06a-contexto-roles](../tareas/F4.06a-contexto-roles.md) | `roles.rs`: mensajes iniciales de un subagente según su rol y capacidades de cada rol | haiku | M | 1.7 | F2.06 | hecha |
-| [F4.06b-tablero-compartido](../tareas/F4.06b-tablero-compartido.md) | `Board`: tablero clave-valor acotado que comparten los subagentes de un flujo | haiku | S | 1.7 | F2.06 | lista |
+| [F4.06b-tablero-compartido](../tareas/F4.06b-tablero-compartido.md) | `Board`: tablero clave-valor acotado que comparten los subagentes de un flujo | haiku | S | 1.7 | F2.06 | hecha |
 | [F4.07-router-historico](../tareas/F4.07-router-historico.md) | Router por histórico del banco y rol crítico opcional | haiku | S | 1.7 | F3.13, F4.07a, F4.07b | bloqueada |
 | [F4.07a-router-nucleo](../tareas/F4.07a-router-nucleo.md) | Router: estadísticas por backend y rasgo de tarea, y elección (lógica pura) | haiku | M | 1.7 | F3.13, F6.04b | bloqueada |
 | [F4.07b-router-en-el-flujo](../tareas/F4.07b-router-en-el-flujo.md) | Router en `pcode flow run --router <carpeta>`: elegir backend por el histórico del banco | haiku | M | 1.7 | F4.07a | bloqueada |
 | [F4.08-parada-temprana](../tareas/F4.08-parada-temprana.md) | Parada temprana guiada por experiencia y puerta de incertidumbre antes de acciones caras | haiku | S | 1.7 | F4.07, F1.21, F4.08a, F4.08b | bloqueada |
-| [F4.08a-parada-temprana-nucleo](../tareas/F4.08a-parada-temprana-nucleo.md) | Parada temprana y puerta de incertidumbre (lógica pura en `early_stop.rs`) | haiku | S | 1.7 | F1.21 | lista |
-| [F4.08b-parada-temprana-agente](../tareas/F4.08b-parada-temprana-agente.md) | Agente: parar pronto con `with_experience` y pedir aprobación ante la duda con `with_uncertainty_gate` | haiku | M | 1.7 | F4.08a | bloqueada |
+| [F4.08a-parada-temprana-nucleo](../tareas/F4.08a-parada-temprana-nucleo.md) | Parada temprana y puerta de incertidumbre (lógica pura en `early_stop.rs`) | haiku | S | 1.7 | F1.21 | hecha |
+| [F4.08b-parada-temprana-agente](../tareas/F4.08b-parada-temprana-agente.md) | Agente: parar pronto con `with_experience` y pedir aprobación ante la duda con `with_uncertainty_gate` | haiku | M | 1.7 | F4.08a | lista |
 | [F4.09-memoria-episodica](../tareas/F4.09-memoria-episodica.md) | Memoria episódica verificada: experiencia de tareas anteriores solo si pasó `acepta` | haiku | S | 1.7 | F4.09a, F4.09b | bloqueada |
 | [F4.09a-episodio-de-informe](../tareas/F4.09a-episodio-de-informe.md) | `episodic.rs`: convertir un informe de tarea en un `Episode` y pintarlo compacto (lógica pura) | haiku | S | 1.7 | F4.03a | bloqueada |
 | [F4.09b-memoria-episodica-recall](../tareas/F4.09b-memoria-episodica-recall.md) | `EpisodicMemory`: cargar los informes y recordar solo episodios verificados (BM25) | haiku | S | 1.7 | F4.09a, F4.05a | bloqueada |
@@ -445,10 +445,10 @@ El estado se calcula solo (ver «Estados»).
 
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
-| [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | bloqueada |
+| [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | hecha |
 | [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | hecha |
 | [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | hecha |
-| [F6.01c-destilador-candidatas](../tareas/F6.01c-destilador-candidatas.md) | Destilador: tareas candidatas (aceptadas tras 2 o más intentos) desde los eventos del flujo | haiku | S | 1.7 | F3.06 | lista |
+| [F6.01c-destilador-candidatas](../tareas/F6.01c-destilador-candidatas.md) | Destilador: tareas candidatas (aceptadas tras 2 o más intentos) desde los eventos del flujo | haiku | S | 1.7 | F3.06 | hecha |
 | [F6.02-puerta-regresion](../tareas/F6.02-puerta-regresion.md) | Puerta de regresión: una skill sale de cuarentena solo si mejora sin romper nada | haiku | S | 1.7 | F6.02a, F6.02b | bloqueada |
 | [F6.02a-puerta-decision](../tareas/F6.02a-puerta-decision.md) | Puerta de regresión: decidir con los resultados del banco antes y después (lógica pura) | haiku | S | 1.7 | F6.01b, F3.13 | bloqueada |
 | [F6.02b-puerta-activar](../tareas/F6.02b-puerta-activar.md) | Puerta de regresión: activar una skill en cuarentena con su `EVIDENCIA.md` | haiku | S | 1.7 | F6.02a | bloqueada |
@@ -459,8 +459,8 @@ El estado se calcula solo (ver «Estados»).
 | [F6.04a-regresion-comparar-nucleo](../tareas/F6.04a-regresion-comparar-nucleo.md) | Banco: comparar dos ejecuciones y redactar el aviso de regresión (lógica pura) | haiku | S | 1.4 | F3.13 | bloqueada |
 | [F6.04b-regresion-comparar-cli](../tareas/F6.04b-regresion-comparar-cli.md) | CLI: `pcode bench comparar <anterior> <actual>` con umbral y cuerpo del issue | haiku | S | 1.4 | F6.04a | bloqueada |
 | [F6.05-trayectorias](../tareas/F6.05-trayectorias.md) | Puntuación estructural de trayectorias y exportación de trazas | haiku | S | 1.7 | F6.05a, F6.05b | bloqueada |
-| [F6.05a-trayectorias-tqs](../tareas/F6.05a-trayectorias-tqs.md) | Trayectorias: puntuación estructural `tqs` en tiempo lineal y sin LLM | haiku | M | 1.7 | F3.03 | lista |
-| [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | bloqueada |
+| [F6.05a-trayectorias-tqs](../tareas/F6.05a-trayectorias-tqs.md) | Trayectorias: puntuación estructural `tqs` en tiempo lineal y sin LLM | haiku | M | 1.7 | F3.03 | hecha |
+| [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | lista |
 
 ### F7 — Endurecimiento
 
@@ -531,14 +531,14 @@ El estado se calcula solo (ver «Estados»).
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | bloqueada |
 | [F8.11-git-ramas](../tareas/F8.11-git-ramas.md) | Git: ramas, pull y push con aprobación | haiku | S | 1.6 | F8.10, F8.01, F8.11a, F8.11b, F8.11c, F8.11d, F8.11e, F8.11f | bloqueada |
 | [F8.11a-git-ramas-nucleo](../tareas/F8.11a-git-ramas-nucleo.md) | Git: parsear la lista de ramas y validar nombres (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
-| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | F8.11a | lista |
-| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | bloqueada |
+| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | F8.11a | hecha |
+| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | lista |
 | [F8.11d-git-ramas-api](../tareas/F8.11d-git-ramas-api.md) | API: `git.branches`, `git.checkout`, `git.pull` y `git.push` (los dos últimos piden aprobación) | haiku | M | 1.6 | F8.11c | bloqueada |
 | [F8.11e-git-ramas-js](../tareas/F8.11e-git-ramas-js.md) | Studio: módulo `ramas.js` (opciones del selector de ramas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.11f-git-ramas-studio](../tareas/F8.11f-git-ramas-studio.md) | Studio: selector de ramas, rama nueva, pull y push en el panel de git | haiku | M | 1.6 | F8.11d, F8.11e | bloqueada |
 | [F8.12-git-conflictos](../tareas/F8.12-git-conflictos.md) | Git: resolver conflictos de merge en tres paneles | haiku | S | 1.6 | F8.11, F8.01, F8.12a, F8.12b, F8.12c, F8.12d | bloqueada |
 | [F8.12a-git-conflictos-nucleo](../tareas/F8.12a-git-conflictos-nucleo.md) | Git: parsear y resolver bloques de conflicto (lógica pura) | haiku | M | 1.6 | F5.32 | hecha |
-| [F8.12b-git-conflictos-api](../tareas/F8.12b-git-conflictos-api.md) | API: `git.conflict` (bloques de un archivo) y `git.resolveConflict` (escribe y hace `git add`) | haiku | S | 1.6 | F8.12a | lista |
+| [F8.12b-git-conflictos-api](../tareas/F8.12b-git-conflictos-api.md) | API: `git.conflict` (bloques de un archivo) y `git.resolveConflict` (escribe y hace `git add`) | haiku | S | 1.6 | F8.12a | hecha |
 | [F8.12c-git-conflictos-js](../tareas/F8.12c-git-conflictos-js.md) | Studio: módulo `conflictos.js` (elecciones y vista previa, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.12d-git-conflictos-studio](../tareas/F8.12d-git-conflictos-studio.md) | Studio: vista de conflictos en tres columnas (nuestro, suyo, resultado) | haiku | M | 1.6 | F8.12b, F8.12c | bloqueada |
 | [F8.13-depurador-dap](../tareas/F8.13-depurador-dap.md) | Depurador (DAP): puntos de ruptura, pila y variables | haiku | S | 1.6 | F8.01, F9.21, F8.13a, F8.13b, F8.13c | bloqueada |

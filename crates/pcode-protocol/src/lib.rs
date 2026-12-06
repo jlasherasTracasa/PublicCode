@@ -440,6 +440,10 @@ pub mod methods {
     pub const GIT_UNSTAGE: &str = "git.unstage";
     /// Commit de lo preparado: `{message}` → texto de git.
     pub const GIT_COMMIT: &str = "git.commit";
+    /// Bloques de conflicto de un archivo: `{path}` → `{segments, conflicts}`.
+    pub const GIT_CONFLICT: &str = "git.conflict";
+    /// Escribe el archivo resuelto y lo prepara: `{path, choices}` → `true`.
+    pub const GIT_RESOLVE_CONFLICT: &str = "git.resolveConflict";
     /// Abre o actualiza un documento en el servidor de lenguaje: `{path, content}`.
     pub const LSP_SYNC: &str = "lsp.sync";
     /// Avisa de que se guardó: `{path}`.

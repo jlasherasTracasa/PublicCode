@@ -2,6 +2,9 @@
 //! No lanza `git` ni toca el disco; los argumentos que devuelve se pasan a `std::process::Command`
 //! como argumentos separados.
 
+use crate::workspace::WsResult;
+use std::path::Path;
+
 /// Formato de `git branch` que entiende `parse_branches`.
 pub const BRANCH_FORMAT: &str = "%(refname:short)%09%(HEAD)%09%(upstream:short)";
 
@@ -77,6 +80,34 @@ pub fn push_args(branch: &str, upstream: Option<&str>) -> Vec<String> {
     }
 }
 
+/// Ramas locales del repositorio.
+pub fn git_branches(root: &Path) -> WsResult<Vec<Branch>> {
+    let formato = format!("--format={BRANCH_FORMAT}");
+    let raw = crate::workspace::git(root, &["branch", formato.as_str()])?;
+    Ok(parse_branches(&raw))
+}
+
+/// Cambia a la rama `name`; con `create` la crea desde la actual.
+/// Los cambios sin confirmar se conservan al crear; al cambiar de rama se rechaza si hay cambios
+/// en archivos versionados.
+pub fn git_checkout(root: &Path, name: &str, create: bool) -> WsResult<()> {
+    valid_branch_name(name)?;
+    if create {
+        crate::workspace::git(root, &["checkout", "-b", name])?;
+        return Ok(());
+    }
+    let sucio = crate::workspace::git(root, &["status", "--porcelain", "--untracked-files=no"])?;
+    if !sucio.trim().is_empty() {
+        return Err(
+            "hay cambios sin confirmar: haz commit o guárdalos (stash) antes de cambiar de rama"
+                .into(),
+        );
+    }
+    // `--` final: `name` es siempre una rama, nunca una ruta de archivo.
+    crate::workspace::git(root, &["checkout", name, "--"])?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod puro {
     use super::*;
@@ -135,5 +166,75 @@ mod puro {
             push_args("feature/x", Some("origin/feature/x")),
             vec!["push"]
         );
+    }
+}
+
+#[cfg(test)]
+mod locales {
+    use super::*;
+    use std::process::Command;
+
+    /// Repositorio git temporal con una rama `main` y un commit; usa identidad local de prueba.
+    fn repo() -> tempfile::TempDir {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let g = |a: &[&str]| {
+            assert!(
+                Command::new("git")
+                    .arg("-C")
+                    .arg(r)
+                    .args(a)
+                    .output()
+                    .unwrap()
+                    .status
+                    .success(),
+                "{a:?}"
+            );
+        };
+        g(&["init", "-q", "-b", "main"]);
+        g(&["config", "user.email", "t@t"]);
+        g(&["config", "user.name", "t"]);
+        std::fs::write(r.join("a.txt"), "uno\n").unwrap();
+        g(&["add", "."]);
+        g(&["commit", "-qm", "inicio"]);
+        d
+    }
+
+    #[test]
+    fn crear_y_cambiar_de_rama() {
+        let d = repo();
+        let r = d.path();
+        git_checkout(r, "feature/x", true).unwrap();
+        let ramas = git_branches(r).unwrap();
+        assert!(ramas.iter().any(|b| b.name == "feature/x" && b.current));
+        git_checkout(r, "main", false).unwrap();
+        let ramas = git_branches(r).unwrap();
+        assert!(ramas.iter().any(|b| b.name == "main" && b.current));
+        assert!(!ramas.iter().any(|b| b.name == "feature/x" && b.current));
+    }
+
+    #[test]
+    fn checkout_con_cambios_avisa() {
+        let d = repo();
+        let r = d.path();
+        git_checkout(r, "feature/x", true).unwrap();
+        std::fs::write(r.join("a.txt"), "dos\n").unwrap();
+        let err = git_checkout(r, "main", false).unwrap_err();
+        assert!(err.contains("cambios sin confirmar"), "{err}");
+    }
+
+    #[test]
+    fn nombre_no_valido_no_llega_a_git() {
+        let d = repo();
+        let err = git_checkout(d.path(), "-f", true).unwrap_err();
+        assert!(err.contains("nombre de rama no válido"), "{err}");
+    }
+
+    #[test]
+    fn checkout_de_un_archivo_no_es_una_rama() {
+        let d = repo();
+        let r = d.path();
+        // `a.txt` existe como archivo pero no como rama: debe fallar, no restaurar el archivo.
+        assert!(git_checkout(r, "a.txt", false).is_err());
     }
 }
