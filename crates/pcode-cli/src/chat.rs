@@ -653,6 +653,30 @@ fn changes_json(c: &[pcode_core::FileChange]) -> serde_json::Value {
         .collect()
 }
 
+/// Carpetas de órdenes propias: la global y la del proyecto (la del proyecto manda).
+fn command_dirs(root: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(cfg) = pcode_config::user_config_path()
+        && let Some(dir) = cfg.parent()
+    {
+        dirs.push(dir.join("ordenes"));
+    }
+    dirs.push(root.join(".pcode").join("ordenes"));
+    dirs
+}
+
+/// Texto de `/ayuda` con las órdenes propias.
+fn custom_help(custom: &[pcode_skills::CustomCommand]) -> String {
+    if custom.is_empty() {
+        return String::new();
+    }
+    let lineas: Vec<String> = custom
+        .iter()
+        .map(|c| format!("  /{}  {}", c.name, c.description))
+        .collect();
+    format!("Órdenes del proyecto:\n{}", lineas.join("\n"))
+}
+
 /// Ejecuta el chat y devuelve el código de salida.
 pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
     if a.format == "jsonl" {
@@ -711,6 +735,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
     };
     let mut exit_code = 0;
     let root = std::env::current_dir()?;
+    let custom = pcode_skills::load_commands(&command_dirs(&root));
     let mut shell_context: Vec<String> = vec![];
     loop {
         let input = match first.take() {
@@ -762,11 +787,21 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
             shell_context.push(format!("$ {cmd}\n```\n{cut}\n```"));
             continue;
         }
+        // Texto que va al agente si el comando es una orden propia.
+        let mut texto_orden: Option<String> = None;
+        // Si la orden fija un modelo, solo vale para esta vuelta.
+        let mut modelo_orden = false;
         if let Some(cmd) = input.strip_prefix('/') {
             let (name, arg) = cmd.split_once(' ').unwrap_or((cmd, ""));
             match name {
                 "salir" | "exit" | "quit" => break,
-                "ayuda" | "help" => println!("{AYUDA}"),
+                "ayuda" | "help" => {
+                    println!("{AYUDA}");
+                    let propias = custom_help(&custom);
+                    if !propias.is_empty() {
+                        println!("{propias}");
+                    }
+                }
                 "nuevo" | "new" => {
                     history.clear();
                     persist.session = None;
@@ -825,20 +860,47 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
                     "{}",
                     pcode_tui::run::undo_redo(&root, true, pcode_tui::i18n::Lang::Es)
                 ),
-                _ => println!("Comando desconocido: /{name}. Prueba /ayuda."),
+                _ => match custom.iter().find(|c| c.name == name) {
+                    Some(c) => {
+                        if c.plan {
+                            agent.set_read_only(true);
+                            println!(
+                                "{}",
+                                style.bold(
+                                    "◆ Modo plan: el agente solo lee y propone. /construir para volver."
+                                )
+                            );
+                        }
+                        if let Some(m) = &c.model {
+                            agent.set_model(m.clone());
+                            modelo_orden = true;
+                        }
+                        texto_orden = Some(c.expand(arg));
+                    }
+                    None => println!("Comando desconocido: /{name}. Prueba /ayuda."),
+                },
             }
-            continue;
+            if texto_orden.is_none() {
+                continue;
+            }
         }
-        let full = pcode_tui::run::expand_message(&root, &input, &shell_context);
+        let texto = texto_orden.as_deref().unwrap_or(input.as_str());
+        let full = pcode_tui::run::expand_message(&root, texto, &shell_context);
         shell_context.clear();
         let turn = agent.run_turn(history.clone(), &full);
         let report = tokio::select! {
             r = turn => r,
             _ = tokio::signal::ctrl_c() => {
+                if modelo_orden {
+                    agent.set_model(current_model.clone());
+                }
                 println!("{}", style.red("\n✗ interrumpido"));
                 continue;
             }
         };
+        if modelo_orden {
+            agent.set_model(current_model.clone());
+        }
         total.add(&report.usage);
         match &report.outcome {
             Outcome::Done { .. } => {}
@@ -881,4 +943,30 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
         let _ = persist.store.finish_session(sid, "chat");
     }
     Ok(exit_code)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn orden(name: &str, description: &str) -> pcode_skills::CustomCommand {
+        pcode_skills::CustomCommand {
+            name: name.to_string(),
+            description: description.to_string(),
+            model: None,
+            plan: false,
+            template: "plantilla".to_string(),
+        }
+    }
+
+    #[test]
+    fn custom_help_vacia_sin_ordenes() {
+        assert_eq!(custom_help(&[]), "");
+    }
+
+    #[test]
+    fn custom_help_lista_las_ordenes() {
+        let texto = custom_help(&[orden("revisar", "Revisa")]);
+        assert!(texto.contains("/revisar  Revisa"), "{texto}");
+    }
 }
