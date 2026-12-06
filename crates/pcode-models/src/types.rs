@@ -39,6 +39,9 @@ pub struct Message {
     /// Id de la llamada a la que responde (tool).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tool_call_id: Option<String>,
+    /// Imágenes adjuntas (solo en mensajes de usuario).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<crate::image::ImagePart>,
 }
 
 impl Message {
@@ -48,7 +51,14 @@ impl Message {
             content: text.into(),
             tool_calls: vec![],
             tool_call_id: None,
+            images: vec![],
         }
+    }
+    /// Mensaje de usuario con imágenes.
+    pub fn user_with_images(text: impl Into<String>, images: Vec<crate::image::ImagePart>) -> Self {
+        let mut m = Self::new(Role::User, text);
+        m.images = images;
+        m
     }
     /// Mensaje de sistema.
     pub fn system(text: impl Into<String>) -> Self {
@@ -154,6 +164,11 @@ mod tests {
     fn message_serializa_sin_campos_vacios() {
         let j = serde_json::to_string(&Message::user("hola")).unwrap();
         assert!(!j.contains("tool_calls") && !j.contains("tool_call_id"));
+    }
+    #[test]
+    fn image_mensaje_sin_imagenes_no_cambia() {
+        let j = serde_json::to_string(&Message::user("a")).unwrap();
+        assert!(!j.contains("images"));
     }
     #[test]
     fn tool_result_lleva_id() {

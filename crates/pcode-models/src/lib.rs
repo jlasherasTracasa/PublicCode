@@ -2,6 +2,7 @@
 pub mod anthropic;
 pub mod discover;
 pub mod gemini;
+pub mod image;
 pub mod mock;
 pub mod openai;
 pub mod openai_http;
@@ -14,6 +15,7 @@ pub mod types;
 
 pub use anthropic::AnthropicProvider;
 pub use gemini::GeminiProvider;
+pub use image::ImagePart;
 pub use mock::MockProvider;
 pub use openai_http::OpenAiCompatProvider;
 pub use provider::{ModelError, Provider};

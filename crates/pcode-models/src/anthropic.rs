@@ -21,7 +21,22 @@ pub fn to_request_body(req: &ChatRequest) -> Value {
     let mut msgs: Vec<Value> = vec![];
     for m in req.messages.iter().filter(|m| m.role != Role::System) {
         match m.role {
-            Role::User => msgs.push(json!({"role": "user", "content": m.content})),
+            Role::User if m.images.is_empty() => {
+                msgs.push(json!({"role": "user", "content": m.content}))
+            }
+            Role::User => {
+                // Con imágenes: primero un bloque por imagen y después el texto.
+                let mut blocks: Vec<Value> = m
+                    .images
+                    .iter()
+                    .map(|img| {
+                        json!({"type": "image", "source": {"type": "base64",
+                            "media_type": img.media_type, "data": img.data_base64}})
+                    })
+                    .collect();
+                blocks.push(json!({"type": "text", "text": m.content}));
+                msgs.push(json!({"role": "user", "content": blocks}));
+            }
             Role::Assistant => {
                 let mut blocks = vec![];
                 if !m.content.is_empty() {
@@ -404,6 +419,25 @@ mod tests {
         };
         let b = to_request_body(&r);
         assert_eq!(b["messages"][1]["content"][0]["text"], ".");
+    }
+
+    #[test]
+    fn image_anthropic_con_imagen() {
+        let img = crate::image::ImagePart {
+            media_type: "image/png".into(),
+            data_base64: "Zm9v".into(),
+        };
+        let r = ChatRequest {
+            model: "m".into(),
+            messages: vec![Message::user_with_images("mira", vec![img])],
+            ..Default::default()
+        };
+        let body = to_request_body(&r);
+        let content = &body["messages"][0]["content"];
+        assert_eq!(content[0]["type"], "image");
+        assert_eq!(content[0]["source"]["data"], "Zm9v");
+        assert_eq!(content[1]["type"], "text");
+        assert_eq!(content[1]["text"], "mira");
     }
 
     fn sse(data: Value) -> String {
