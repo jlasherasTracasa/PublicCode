@@ -16,7 +16,19 @@ pub fn to_request_body(req: &ChatRequest) -> Value {
                 Role::Assistant => "assistant",
                 Role::Tool => "tool",
             };
-            let mut o = json!({"role": role, "content": m.content});
+            // Con imágenes en un mensaje de usuario, `content` es una lista: texto y después
+            // un `image_url` con data URL por imagen. Sin imágenes sigue siendo una cadena.
+            let content = if m.role == Role::User && !m.images.is_empty() {
+                let mut partes = vec![json!({"type": "text", "text": m.content})];
+                for img in &m.images {
+                    partes.push(json!({"type": "image_url", "image_url": {
+                        "url": format!("data:{};base64,{}", img.media_type, img.data_base64)}}));
+                }
+                Value::Array(partes)
+            } else {
+                json!(m.content)
+            };
+            let mut o = json!({"role": role, "content": content});
             if let Some(id) = &m.tool_call_id {
                 o["tool_call_id"] = json!(id);
             }
@@ -145,6 +157,37 @@ mod tests {
             "leer"
         );
         assert_eq!(b["messages"][1]["tool_call_id"], "1");
+    }
+    #[test]
+    fn image_openai_image_url_base64() {
+        let img = crate::image::ImagePart {
+            media_type: "image/png".into(),
+            data_base64: "Zm9v".into(),
+        };
+        let b = to_request_body(&ChatRequest {
+            model: "m".into(),
+            messages: vec![Message::user_with_images("mira", vec![img])],
+            ..Default::default()
+        });
+        let content = &b["messages"][0]["content"];
+        assert_eq!(content[0]["type"], "text");
+        assert_eq!(content[0]["text"], "mira");
+        assert_eq!(content[1]["type"], "image_url");
+        assert!(
+            content[1]["image_url"]["url"]
+                .as_str()
+                .unwrap()
+                .starts_with("data:image/png;base64,")
+        );
+    }
+    #[test]
+    fn image_openai_sin_imagen_sigue_siendo_texto() {
+        let b = to_request_body(&ChatRequest {
+            model: "m".into(),
+            messages: vec![Message::user("a")],
+            ..Default::default()
+        });
+        assert_eq!(b["messages"][0]["content"], "a");
     }
     #[test]
     fn openai_respuesta_texto() {

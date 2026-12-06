@@ -41,7 +41,18 @@ pub fn to_request_body(req: &ChatRequest) -> Value {
     let mut contents: Vec<Value> = vec![];
     for m in req.messages.iter().filter(|m| m.role != Role::System) {
         match m.role {
-            Role::User => contents.push(json!({"role": "user", "parts": [{"text": m.content}]})),
+            Role::User => {
+                // Con imágenes: primero un `inline_data` por imagen y después el texto.
+                let mut parts: Vec<Value> = m
+                    .images
+                    .iter()
+                    .map(|img| {
+                        json!({"inline_data": {"mime_type": img.media_type, "data": img.data_base64}})
+                    })
+                    .collect();
+                parts.push(json!({"text": m.content}));
+                contents.push(json!({"role": "user", "parts": parts}));
+            }
             Role::Assistant => {
                 let mut parts = vec![];
                 if !m.content.is_empty() {
@@ -341,6 +352,23 @@ mod tests {
         assert!(params.get("additionalProperties").is_none());
         assert_eq!(params["properties"]["path"]["type"], "string");
         assert_eq!(b["generationConfig"]["maxOutputTokens"], 100);
+    }
+
+    #[test]
+    fn image_gemini_inline_data() {
+        let img = crate::image::ImagePart {
+            media_type: "image/png".into(),
+            data_base64: "Zm9v".into(),
+        };
+        let b = to_request_body(&ChatRequest {
+            model: "gemini-x".into(),
+            messages: vec![Message::user_with_images("mira", vec![img])],
+            ..Default::default()
+        });
+        let parts = &b["contents"][0]["parts"];
+        assert_eq!(parts[0]["inline_data"]["mime_type"], "image/png");
+        assert_eq!(parts[0]["inline_data"]["data"], "Zm9v");
+        assert_eq!(parts[1]["text"], "mira");
     }
 
     #[test]
