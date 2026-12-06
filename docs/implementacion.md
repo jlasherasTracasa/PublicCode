@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 50 | 0 | 0 | 31 | 137 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 52 | 0 | 0 | 32 | 134 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 17 | 0 | 0 | 3 | 9 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 12 | 0 | 0 | 1 | 22 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 232 | 11 | 1 | 74 | 302 | 7 | 627 |
+| **Total** | 234 | 11 | 1 | 75 | 299 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 13 | 0 | 20 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 46 | 0 | 47 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 30 | 135 | 1 | 166 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | 108 |
 
-…y 49 más.
+…y 50 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -503,8 +503,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.05d-imagen-api](../tareas/F8.05d-imagen-api.md) | Imágenes: método `fs.readImage` y `img-src data:` en la CSP | haiku | S | 1.6 | F8.05c | bloqueada |
 | [F8.05e-imagen-cableado](../tareas/F8.05e-imagen-cableado.md) | Imágenes: abrir png, jpg, gif, webp y svg como imagen en Studio | haiku | M | 1.6 | F8.05b, F8.05d | bloqueada |
 | [F8.06-lsp-formato](../tareas/F8.06-lsp-formato.md) | Formatear documento y formatear al guardar (LSP) | haiku | S | 1.6 | F5.35, F8.01, F8.06a, F8.06b, F8.06c, F8.06d | bloqueada |
-| [F8.06a-lsp-ediciones](../tareas/F8.06a-lsp-ediciones.md) | LSP: aplicar ediciones de texto con posiciones UTF-16 (lógica pura) | haiku | S | 1.6 | F5.35 | lista |
-| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | F8.06a | bloqueada |
+| [F8.06a-lsp-ediciones](../tareas/F8.06a-lsp-ediciones.md) | LSP: aplicar ediciones de texto con posiciones UTF-16 (lógica pura) | haiku | S | 1.6 | F5.35 | hecha |
+| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | F8.06a | lista |
 | [F8.06c-lsp-formato-api](../tareas/F8.06c-lsp-formato-api.md) | API: método `lsp.format` (devuelve el texto formateado) | haiku | S | 1.6 | F8.06b | bloqueada |
 | [F8.06d-lsp-formato-studio](../tareas/F8.06d-lsp-formato-studio.md) | Studio: formatear con Mayús+Alt+F y formatear al guardar | haiku | S | 1.6 | F8.06c, F8.01 | bloqueada |
 | [F8.07-lsp-completado](../tareas/F8.07-lsp-completado.md) | Autocompletado del LSP en Studio | haiku | S | 1.6 | F8.01, F5.35, F8.07a, F8.07b, F8.07c, F8.07d, F8.07e | bloqueada |
@@ -514,7 +514,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.07d-lsp-completado-js](../tareas/F8.07d-lsp-completado-js.md) | Studio: módulo `completado.js` (prefijo, filtro e inserción, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.07e-lsp-completado-studio](../tareas/F8.07e-lsp-completado-studio.md) | Studio: popup de autocompletado en el editor | haiku | M | 1.6 | F8.07c, F8.07d | bloqueada |
 | [F8.08-lsp-renombrar](../tareas/F8.08-lsp-renombrar.md) | Renombrar símbolo y acciones de código (LSP) | haiku | S | 1.6 | F8.06, F8.01, F8.08a, F8.08b, F8.08c, F8.08d, F8.08e | bloqueada |
-| [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | F8.06a | bloqueada |
+| [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | F8.06a | lista |
 | [F8.08b-lsp-renombrar-cliente](../tareas/F8.08b-lsp-renombrar-cliente.md) | LSP: `LspClient::rename` y `LspClient::code_actions` | haiku | M | 1.6 | F8.08a | bloqueada |
 | [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | bloqueada |
 | [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | bloqueada |
@@ -524,8 +524,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.09b-lsp-tools-agente](../tareas/F8.09b-lsp-tools-agente.md) | Tools `diagnosticos`, `definicion` y `referencias` sobre un `LspManager` compartido | haiku | M | 1.3 | F8.09a | hecha |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | lista |
 | [F8.10-git-blame-historial](../tareas/F8.10-git-blame-historial.md) | Git: blame en línea e historial de un archivo | haiku | S | 1.6 | F5.32, F8.01, F8.10a, F8.10b, F8.10c, F8.10d, F8.10e | bloqueada |
-| [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
-| [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | bloqueada |
+| [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | lista |
 | [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | F8.10b | bloqueada |
 | [F8.10d-git-historial-js](../tareas/F8.10d-git-historial-js.md) | Studio: módulo `historial.js` (texto del blame y fechas relativas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | bloqueada |

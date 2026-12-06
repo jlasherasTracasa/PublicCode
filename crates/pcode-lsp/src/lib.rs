@@ -1,6 +1,8 @@
 //! Cliente LSP (Language Server Protocol) para el editor: ir a la definición, referencias, hover y
 //! diagnósticos, con los servidores de cada lenguaje (rust-analyzer, typescript-language-server,
 //! pyright, gopls, clangd…). Las posiciones van en unidades UTF-16, como en el navegador.
+pub mod edits;
+
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
