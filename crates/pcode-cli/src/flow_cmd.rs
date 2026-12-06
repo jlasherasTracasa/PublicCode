@@ -49,7 +49,12 @@ pub enum FlowCmd {
         /// No rechazar los cambios fuera de la lista `toca` de cada tarea.
         #[arg(long)]
         sin_toca: bool,
+        /// Empieza un flujo nuevo en lugar de retomar el anterior.
+        #[arg(long)]
+        nuevo: bool,
     },
+    /// Pide parar el flujo: no se lanzan más tareas.
+    Parar,
     /// Muestra el estado del flujo.
     Estado {
         /// Directorio con las tareas `.md`.
@@ -131,8 +136,9 @@ pub fn load_flow(
     Ok((tasks, eventos))
 }
 
-fn session(store: &Store) -> anyhow::Result<i64> {
-    if let Some(s) = store.sessions(50)?.into_iter().find(|s| s.task == "flujo") {
+/// Sesión del flujo: reutiliza la más reciente con `task == "flujo"`, o crea una nueva si `fresh`.
+fn session(store: &Store, fresh: bool) -> anyhow::Result<i64> {
+    if !fresh && let Some(s) = store.sessions(50)?.into_iter().find(|s| s.task == "flujo") {
         return Ok(s.id);
     }
     Ok(store.create_session("flujo", "flujo")?)
@@ -142,11 +148,12 @@ fn runner(
     tareas: &Path,
     cfg: RunnerCfg,
     backends: HashMap<String, Arc<dyn Backend>>,
+    fresh: bool,
 ) -> anyhow::Result<Runner> {
     let dag = Dag::new(task::load_dir(tareas).map_err(anyhow::Error::msg)?)
         .map_err(anyhow::Error::msg)?;
     let store = Store::open(&std::env::current_dir()?.join(".pcode/flow.db"))?;
-    let sid = session(&store)?;
+    let sid = session(&store, fresh)?;
     Ok(Runner::new(dag, store, sid, backends, cfg))
 }
 
@@ -170,6 +177,7 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             ciclos,
             config,
             sin_toca,
+            nuevo,
         } => {
             let conf = Config::load(&config)?;
             let mut backends: HashMap<String, Arc<dyn Backend>> = HashMap::new();
@@ -195,7 +203,16 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                 },
                 enforce_scope: !sin_toca,
             };
-            let mut r = runner(&tareas, cfg, backends)?;
+            let mut r = runner(&tareas, cfg, backends, nuevo)?;
+            let _ = std::fs::remove_file(".pcode/STOP");
+            let retomadas = r.recover().map_err(anyhow::Error::msg)?;
+            if !retomadas.is_empty() {
+                eprintln!(
+                    "retomo {} tareas interrumpidas: {}",
+                    retomadas.len(),
+                    retomadas.join(", ")
+                );
+            }
             let s = r
                 .run_until_idle(ciclos)
                 .await
@@ -211,6 +228,12 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                 s.blocked.len()
             );
             Ok(if s.blocked.is_empty() { 0 } else { 3 })
+        }
+        FlowCmd::Parar => {
+            std::fs::create_dir_all(".pcode")?;
+            std::fs::write(".pcode/STOP", "")?;
+            println!("parada pedida: las tareas en marcha terminan y no se lanzan más");
+            Ok(0)
         }
         FlowCmd::Estado { tareas, format } => {
             comprobar_formato(&format)?;
@@ -364,5 +387,24 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             );
             Ok(0)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::session;
+    use pcode_store::Store;
+
+    /// Reutiliza la sesión del flujo y solo crea una nueva al pedirla con `fresh`.
+    #[test]
+    fn reanudar_sesion_existente_o_nueva() {
+        let store = Store::open_in_memory().unwrap();
+        let a = session(&store, false).unwrap();
+        let b = session(&store, false).unwrap();
+        assert_eq!(a, b);
+        let c = session(&store, true).unwrap();
+        assert_ne!(c, a);
+        let d = session(&store, false).unwrap();
+        assert_eq!(d, c);
     }
 }

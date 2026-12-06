@@ -231,3 +231,12 @@ fn desglosar_tarea_apta_no_llama_al_modelo() {
         .code(0)
         .stdout(predicate::str::contains("ya es apta"));
 }
+
+#[test]
+fn reanudar_parar_crea_stop() {
+    let d = tempfile::tempdir().unwrap();
+    flow(d.path(), "parar", &[])
+        .code(0)
+        .stdout(predicate::str::contains("parada pedida"));
+    assert!(d.path().join(".pcode/STOP").exists());
+}
