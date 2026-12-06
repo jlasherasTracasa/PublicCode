@@ -90,6 +90,8 @@ pub enum Event {
         /// Si salió con 0.
         ok: bool,
     },
+    /// Texto que devolvió el editor.
+    InputEdited(String),
 }
 
 /// Qué se está eligiendo en el selector abierto.
@@ -154,6 +156,8 @@ pub enum Command {
     Copy(String),
     /// Orden que resuelve quien arranca la TUI; `name` es el nombre en español.
     Extra { name: String, arg: String },
+    /// Abrir el mensaje en el editor externo.
+    EditInput,
     /// Salir.
     Quit,
 }
@@ -422,6 +426,11 @@ impl App {
             }
             Event::Tick => {
                 self.spinner = self.spinner.wrapping_add(1);
+                vec![]
+            }
+            Event::InputEdited(s) => {
+                self.input = s;
+                self.history_pos = None;
                 vec![]
             }
             Event::Scroll(n) => {
@@ -736,6 +745,7 @@ impl App {
                 self.search = Some((String::new(), None));
                 vec![]
             }
+            KeyCode::Char('g') if ctrl => vec![Command::EditInput],
             KeyCode::Char(c) if !ctrl => {
                 self.input.push(c);
                 self.history_pos = None;
@@ -1046,6 +1056,32 @@ mod tests {
         for c in s.chars() {
             a.update(key(KeyCode::Char(c)));
         }
+    }
+
+    #[test]
+    fn editor_ctrl_g_pide_abrir() {
+        let mut a = app();
+        typed(&mut a, "borrador");
+        assert_eq!(a.update(ctrl('g')), vec![Command::EditInput]);
+        assert_eq!(a.input, "borrador");
+    }
+
+    #[test]
+    fn editor_texto_editado_vuelve_a_la_entrada_sin_enviar() {
+        let mut a = app();
+        a.update(Event::InputEdited("texto\nlargo".into()));
+        assert_eq!(a.input, "texto\nlargo");
+        assert!(a.history.is_empty());
+    }
+
+    #[test]
+    fn editor_ctrl_g_con_aprobacion_pendiente_no_hace_nada() {
+        let mut a = app();
+        a.update(Event::Approval {
+            action: "ejecutar".into(),
+            reason: "motivo".into(),
+        });
+        assert!(a.update(ctrl('g')).is_empty());
     }
 
     #[test]

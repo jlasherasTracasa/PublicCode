@@ -379,9 +379,14 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
 
     // Teclado y ticks en un hilo: `poll` con tiempo máximo y una bandera para parar.
     let stop = Arc::new(AtomicBool::new(false));
-    let (key_tx, key_stop) = (tx.clone(), stop.clone());
+    let paused = Arc::new(AtomicBool::new(false));
+    let (key_tx, key_stop, key_paused) = (tx.clone(), stop.clone(), paused.clone());
     let input = std::thread::spawn(move || {
         while !key_stop.load(Ordering::Relaxed) {
+            if key_paused.load(Ordering::Relaxed) {
+                std::thread::sleep(Duration::from_millis(50));
+                continue;
+            }
             match event::poll(Duration::from_millis(120)) {
                 Ok(true) => match event::read() {
                     Ok(TermEvent::Key(k)) if k.kind != KeyEventKind::Release => {
@@ -503,6 +508,32 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
             for cmd in app.update(ev) {
                 match cmd {
                     Command::Quit => break 'outer,
+                    Command::EditInput => {
+                        // El hilo de teclado se calla antes de soltar la terminal.
+                        paused.store(true, Ordering::Relaxed);
+                        tokio::time::sleep(Duration::from_millis(150)).await;
+                        ratatui::restore();
+                        let argv = crate::editor::editor_argv(
+                            std::env::var("VISUAL").ok().as_deref(),
+                            std::env::var("EDITOR").ok().as_deref(),
+                        );
+                        let r = tokio::task::block_in_place(|| {
+                            crate::editor::edit_text(&argv, &root.join(".pcode"), &app.input)
+                        });
+                        term = ratatui::init();
+                        let _ = ratatui::crossterm::execute!(
+                            std::io::stdout(),
+                            event::EnableBracketedPaste
+                        );
+                        term.clear()?;
+                        paused.store(false, Ordering::Relaxed);
+                        match r {
+                            Ok(text) => {
+                                app.update(Event::InputEdited(text));
+                            }
+                            Err(e) => app.entries.push(crate::Entry::Info(format!("✗ {e}"))),
+                        }
+                    }
                     Command::Copy(text) => {
                         use std::io::Write;
                         let mut out = std::io::stdout();
