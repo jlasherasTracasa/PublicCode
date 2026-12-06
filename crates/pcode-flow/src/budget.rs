@@ -3,8 +3,11 @@
 /// Límites de un flujo entero (None = sin límite) y precios para estimar el coste.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct FlowBudget {
+    /// Tokens totales (entrada más salida) que puede gastar el flujo.
     pub max_tokens: Option<u64>,
+    /// Coste máximo estimado, en euros.
     pub max_eur: Option<f64>,
+    /// Duración máxima del flujo, en minutos.
     pub max_minutes: Option<u64>,
     /// Euros por millón de tokens de entrada.
     pub eur_per_mtok_in: f64,
@@ -15,8 +18,11 @@ pub struct FlowBudget {
 /// Lo gastado hasta ahora.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Spent {
+    /// Tokens de entrada gastados.
     pub tokens_in: u64,
+    /// Tokens de salida gastados.
     pub tokens_out: u64,
+    /// Segundos transcurridos.
     pub seconds: u64,
 }
 
