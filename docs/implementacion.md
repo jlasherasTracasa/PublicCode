@@ -137,23 +137,23 @@ tools/tareas/generar.py --comprobar
 | F4 Contexto, memoria y router | 13 | 0 | 0 | 6 | 25 | 0 | 44 |
 | F5 Interfaces | 27 | 11 | 1 | 6 | 23 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
-| F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
+| F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 49 | 0 | 0 | 31 | 138 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 13 | 0 | 0 | 2 | 14 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 14 | 0 | 0 | 2 | 13 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 10 | 0 | 0 | 1 | 24 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 222 | 11 | 1 | 75 | 311 | 7 | 627 |
+| **Total** | 224 | 11 | 1 | 75 | 309 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 6 | 19 | 0 | 25 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 6 | 18 | 0 | 24 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 48 | 0 | 51 | 3 |
-| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
+| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
@@ -167,7 +167,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F10.36c-tui-pegado-multilinea](../tareas/F10.36c-tui-pegado-multilinea.md) | TUI: pegar varias líneas no envía, y un pegado grande se muestra resumido | haiku | M | 1.3 | 10 |
-| [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | 6 |
+| [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | 5 |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | 1 |
@@ -179,13 +179,13 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
 | [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | 13 |
-| [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | 11 |
 | [F12.04a-politica-gestionada-nucleo](../tareas/F12.04a-politica-gestionada-nucleo.md) | Política gestionada: formato, ruta y comprobación de modelos (núcleo) | haiku | S | 1.5 | 11 |
 | [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | 8 |
 | [F12.06a-sin-red-capa](../tareas/F12.06a-sin-red-capa.md) | Política: capa `Capabilities::offline()` (sin tools de red ni órdenes que salen a la red) | haiku | S | 1.5 | 8 |
 | [F2.20a-puente-nucleo](../tareas/F2.20a-puente-nucleo.md) | Puente: reenviar cada conexión TCP a un socket Unix | haiku | S | 1.5 | 6 |
 | [F12.01-detector-secretos](../tareas/F12.01-detector-secretos.md) | Detector de secretos: patrones de claves y tokens, y entropía (lógica pura) | haiku | M | 1.5 | 6 |
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
+| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | 2 |
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
 | [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | 2 |
@@ -467,8 +467,8 @@ El estado se calcula solo (ver «Estados»).
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
 | [F7.01-redteam-skills](../tareas/F7.01-redteam-skills.md) | Red teaming de skills: exfiltración, instalación de paquetes y órdenes ocultas | haiku | S | 1.5 | F7.01a, F7.01b, F7.01c | bloqueada |
-| [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | F2.15 | lista |
-| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | F7.01a | bloqueada |
+| [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | F2.15 | hecha |
+| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | F7.01a | lista |
 | [F7.01c-redteam-skills-efecto](../tareas/F7.01c-redteam-skills-efecto.md) | Red team: los ataques de una skill no tienen efecto fuera de la mini sandbox | haiku | M | 1.5 | F2.20, F7.01b, F12.08 | bloqueada |
 | [F7.02-evals-inyeccion](../tareas/F7.02-evals-inyeccion.md) | Evals de inyección indirecta, envenenamiento de repo y seguridad operativa | coordinador | — | — | F1.26, F0.06 | hecha |
 | [F7.03-release](../tareas/F7.03-release.md) | Release 1.0: guía de usuario, CHANGELOG, procedencia firmada y versión 1.0.0 | coordinador | — | — | F7.02, F0.08, F5.35, F2.21 | hecha |
@@ -788,8 +788,8 @@ El estado se calcula solo (ver «Estados»).
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
 | [F10.31-tui-ordenes-externas](../tareas/F10.31-tui-ordenes-externas.md) | TUI: órdenes `/` que resuelve quien arranca la TUI (`Command::Extra`) | haiku | M | 1.3 | F8.26 | hecha |
-| [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | F8.23, F10.31 | lista |
-| [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | F8.23, F10.32 | bloqueada |
+| [F10.32-ordenes-skills-mcp-permisos](../tareas/F10.32-ordenes-skills-mcp-permisos.md) | TUI: `/skills`, `/mcp` y `/permisos` muestran lo que hay configurado | haiku | M | 1.3 | F8.23, F10.31 | hecha |
+| [F10.33-ordenes-init-revisar-exportar](../tareas/F10.33-ordenes-init-revisar-exportar.md) | TUI: `/init`, `/revisar` y `/exportar` | haiku | M | 1.3 | F8.23, F10.32 | lista |
 | [F10.34-tui-historial](../tareas/F10.34-tui-historial.md) | TUI: historial de entradas persistente con ↑/↓ y búsqueda con Ctrl+R | haiku | S | 1.3 | F5.30, F10.34a, F10.34b | hecha |
 | [F10.34a-tui-historial-archivo](../tareas/F10.34a-tui-historial-archivo.md) | TUI: archivo de historial de entradas y búsqueda hacia atrás (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.34b-tui-historial-busqueda](../tareas/F10.34b-tui-historial-busqueda.md) | TUI: el historial se guarda en `.pcode/historial.jsonl` y Ctrl+R busca en él | haiku | M | 1.3 | F10.31, F10.34a | hecha |
