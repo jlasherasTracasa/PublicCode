@@ -161,6 +161,27 @@ pub const COMMANDS: &[CommandSpec] = &[
         en: "permission rules in force",
         external: true,
     },
+    CommandSpec {
+        name: "init",
+        alias: "init",
+        es: "crea o actualiza AGENTS.md con el proyecto",
+        en: "create or update AGENTS.md from the project",
+        external: true,
+    },
+    CommandSpec {
+        name: "revisar",
+        alias: "review",
+        es: "revisa los cambios sin commit",
+        en: "review the uncommitted changes",
+        external: true,
+    },
+    CommandSpec {
+        name: "exportar",
+        alias: "export",
+        es: "guarda la conversación en Markdown o HTML",
+        en: "save the conversation as Markdown or HTML",
+        external: true,
+    },
 ];
 
 /// Orden por nombre o alias exactos.
@@ -257,6 +278,14 @@ mod tests {
         let por_nombre = find("copiar").expect("copiar existe");
         let por_alias = find("copy").expect("copy existe");
         assert_eq!(por_nombre, por_alias);
+    }
+
+    #[test]
+    fn catalogo_tiene_las_ordenes_nuevas() {
+        for nombre in ["init", "review", "export"] {
+            let spec = find(nombre).unwrap_or_else(|| panic!("falta la orden {nombre}"));
+            assert!(spec.external, "{nombre} debe ser externa");
+        }
     }
 
     #[test]
