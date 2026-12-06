@@ -282,6 +282,7 @@
 
   /* Diagnósticos, hover y problemas (LSP) */
   .capa-diag { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .mc { position: absolute; height: 21px; background: var(--ed-sel); border-right: 2px solid var(--primario); }
   .subr { position: absolute; height: 3px; border-radius: 2px; }
   .subr.s1 { background: repeating-linear-gradient(90deg, var(--error) 0 3px, transparent 3px 5px); }
   .subr.s2 { background: repeating-linear-gradient(90deg, #d97706 0 3px, transparent 3px 5px); }
@@ -747,6 +748,7 @@
         <div class="codigo">
           <div id="resalte-linea" class="resalte-linea"></div>
           <div id="capa-diag" class="capa-diag" aria-hidden="true"></div>
+          <div id="capa-multi" class="capa-diag" aria-hidden="true"></div>
           <pre id="hl" aria-hidden="true"><code id="hl-code"></code></pre>
           <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor"></textarea>
         </div>
@@ -937,7 +939,7 @@ function muestra() {
 }
 function activa(id) {
   const prev = tabActiva(); if (prev && prev.kind === "file" && !prev.binary) { prev.scroll = ta.scrollTop; prev.sel = ta.selectionStart; }
-  S.activa = id; pintaPestanas(); muestra();
+  S.activa = id; S.multi = []; pintaMulti(); pintaPestanas(); muestra();
 }
 function recuerda(path) {
   try {
@@ -997,6 +999,7 @@ function repinta() {
 function sincroniza() {
   hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; gutter.scrollTop = ta.scrollTop;
   $("capa-diag").style.transform = `translate(${-ta.scrollLeft}px, ${-ta.scrollTop}px)`;
+  $("capa-multi").style.transform = `translate(${-ta.scrollLeft}px, ${-ta.scrollTop}px)`;
   const l = ta.value.slice(0, ta.selectionStart).split("\n").length;
   $("resalte-linea").style.top = (10 + (l - 1) * 21 - ta.scrollTop) + "px";
 }
@@ -1019,9 +1022,59 @@ ta.addEventListener("input", () => {
 });
 ta.addEventListener("scroll", sincroniza);
 ["click", "keyup", "select"].forEach((ev) => ta.addEventListener(ev, posicion));
+/* ───────── Multicursor: la selección nativa es la principal; S.multi son las demás ───────── */
+S.multi = [];
+function pintaMulti() {
+  const capa = $("capa-multi"); capa.replaceChildren();
+  if (S.multi.length) {
+    const cw = medirCaracter(), lineas = ta.value.split("\n");
+    for (const s of S.multi) {
+      const la = ta.value.slice(0, s.a).split("\n"), lb = ta.value.slice(0, s.b).split("\n");
+      const fa = la.length - 1, fb = lb.length - 1, m = el("div", "mc");
+      if (fa !== fb) {
+        m.style.width = "2px"; m.style.top = (10 + fb * 21) + "px";
+        m.style.left = (16 + colVisual(lineas[fb] || "", lb[fb].length) * cw) + "px";
+      } else {
+        const l = lineas[fa] || "", x1 = colVisual(l, la[fa].length), x2 = colVisual(l, lb[fb].length);
+        m.style.top = (10 + fa * 21) + "px"; m.style.left = (16 + x1 * cw) + "px"; m.style.width = Math.max(2, (x2 - x1) * cw) + "px";
+      }
+      capa.append(m);
+    }
+  }
+  sincroniza();
+}
+function limpiaMulti() { if (S.multi.length) { S.multi = []; pintaMulti(); } }
+function editaMulti(edit) {
+  const r = Studio.multicursor.applyEdit(ta.value, [{ a: ta.selectionStart, b: ta.selectionEnd }, ...S.multi], edit);
+  ta.value = r.text;
+  const [primera, ...resto] = r.sels;
+  ta.setSelectionRange(primera.a, primera.a);
+  S.multi = resto;
+  ta.dispatchEvent(new Event("input"));
+  pintaMulti();
+}
+function multiSiguiente() {
+  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+  if (a === b) { const w = Studio.multicursor.wordAt(v, a); ta.setSelectionRange(w.a, w.b); posicion(); return; }
+  const n = Studio.multicursor.nextOccurrence(v, [{ a, b }, ...S.multi]);
+  if (n) { S.multi.push(n); pintaMulti(); }
+}
+function multiTodas() {
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  S.multi = Studio.multicursor.allOccurrences(ta.value, a, b).filter((s) => s.a !== a);
+  pintaMulti();
+}
+
 ta.addEventListener("keydown", (e) => {
   const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
   const pon = (txt, cur) => { ta.setRangeText(txt, a, b, "end"); if (cur !== undefined) ta.setSelectionRange(cur, cur); ta.dispatchEvent(new Event("input")); };
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "d") { e.preventDefault(); multiSiguiente(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") { e.preventDefault(); multiTodas(); return; }
+  if (S.multi.length) {
+    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); editaMulti({ type: "insert", text: "    " }); return; }
+    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); editaMulti({ type: "insert", text: "\n" }); return; }
+    if (["Escape", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(e.key)) limpiaMulti();
+  }
   if (e.key === "Tab" && !e.ctrlKey) {
     e.preventDefault();
     if (a !== b && v.slice(a, b).includes("\n")) {
@@ -1035,6 +1088,16 @@ ta.addEventListener("keydown", (e) => {
     const extra = /[{([:]\s*$/.test(v.slice(ini, a)) ? "    " : "";
     pon("\n" + sangria + extra);
   }
+});
+ta.addEventListener("beforeinput", (e) => {
+  if (!S.multi.length) return;
+  let edit;
+  if (["insertText", "insertFromPaste", "insertReplacementText"].includes(e.inputType)) edit = { type: "insert", text: e.data ?? e.dataTransfer?.getData("text/plain") ?? "" };
+  else if (e.inputType === "insertLineBreak") edit = { type: "insert", text: "\n" };
+  else if (e.inputType === "deleteContentBackward") edit = { type: "backspace" };
+  else if (e.inputType === "deleteContentForward") edit = { type: "delete" };
+  else { limpiaMulti(); return; }
+  e.preventDefault(); editaMulti(edit);
 });
 
 /* ───────── Buscar y reemplazar en el archivo ───────── */
@@ -1227,6 +1290,7 @@ ta.addEventListener("keydown", (e) => {
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); const r = ta.getBoundingClientRect(), p = posCursor(); muestraHover(p, r.left + 16 + colVisual(ta.value.split("\n")[p.line] || "", p.character) * medirCaracter() - ta.scrollLeft, r.top + 10 + p.line * 21 - ta.scrollTop); }
 });
 ta.addEventListener("mousedown", (e) => { if (e.ctrlKey || e.metaKey) { const p = posRaton(e); if (p) { e.preventDefault(); irADefinicion(p); } } });
+ta.addEventListener("mousedown", (e) => { if (!e.altKey) limpiaMulti(); });
 
 /* ───────── Diff ───────── */
 /** Descarta los cambios sin preparar de un archivo (o de un trozo, si se da `hunk`), con confirmación. */
@@ -1584,6 +1648,8 @@ const ORDENES = [
   ["Guardar", "Ctrl S", () => guarda()],
   ["Cerrar pestaña", "Ctrl W", () => S.activa && cierra(S.activa)],
   ["Buscar y reemplazar en el archivo", "Ctrl F", () => buscador(true)],
+  ["Añadir la siguiente aparición a la selección", "Ctrl D", () => { ta.focus(); multiSiguiente(); }],
+  ["Seleccionar todas las apariciones", "Ctrl Mayús L", () => { ta.focus(); multiTodas(); }],
   ["Ir a una línea", "Ctrl G", () => irA()],
   ["Ir a la definición", "F12", () => irADefinicion()],
   ["Buscar referencias", "Mayús F12", () => referencias()],
@@ -2566,6 +2632,7 @@ async function inicio() {
 window.Studio = {};
 import * as difusa from "/studio/difusa.js"; Studio.difusa = difusa;
 import * as tablero from "/studio/tablero.js"; Studio.tablero = tablero;
+import * as multicursor from "/studio/multicursor.js"; Studio.multicursor = multicursor;
 inicio();
 </script>
 </body>

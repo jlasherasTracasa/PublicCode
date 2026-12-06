@@ -8,6 +8,10 @@ pub const JS_MIME: &str = "text/javascript; charset=utf-8";
 pub const ASSETS: &[(&str, &str)] = &[
     ("difusa.js", include_str!("../web/studio/difusa.js")),
     ("tablero.js", include_str!("../web/studio/tablero.js")),
+    (
+        "multicursor.js",
+        include_str!("../web/studio/multicursor.js"),
+    ),
 ];
 
 /// Comprueba que `name` es un nombre de módulo válido: acaba en `.js` y lo anterior son
