@@ -140,18 +140,18 @@ tools/tareas/generar.py --comprobar
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 21 | 0 | 0 | 33 | 164 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 1 | 0 | 0 | 5 | 23 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 2 | 0 | 0 | 4 | 23 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 0 | 0 | 0 | 1 | 34 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 0 | 0 | 0 | 3 | 2 | 0 | 5 |
-| **Total** | 150 | 11 | 1 | 89 | 369 | 7 | 627 |
+| **Total** | 151 | 11 | 1 | 88 | 369 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 15 | 59 | 0 | 74 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 14 | 59 | 0 | 73 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 64 | 0 | 68 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 33 | 140 | 1 | 174 | 0 |
@@ -167,7 +167,6 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F5.11b-tui-atajos-cableado](../tareas/F5.11b-tui-atajos-cableado.md) | TUI: usar el mapa de atajos en `App` y cargar `keybindings.toml` | haiku | M | 1.3 | 34 |
-| [F10.35a-tui-editor-lanzar](../tareas/F10.35a-tui-editor-lanzar.md) | TUI: elegir el editor (`$VISUAL`, `$EDITOR`) y editar un texto en un archivo temporal | haiku | S | 1.3 | 14 |
 | [F5.06b-cli-run-formato](../tareas/F5.06b-cli-run-formato.md) | CLI: `pcode run --formato texto|json|stream-json` | haiku | M | 1.3 | 13 |
 | [F10.36a-tui-edicion-cursor](../tareas/F10.36a-tui-edicion-cursor.md) | TUI: operaciones de edición de texto con cursor (lógica pura) | haiku | M | 1.3 | 13 |
 | [F8.16a-ordenes-propias-nucleo](../tareas/F8.16a-ordenes-propias-nucleo.md) | `pcode-skills`: leer órdenes propias (`*.md` con frontmatter y `$ARGUMENTOS`) de varias carpetas | haiku | S | 1.3 | 7 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | 13 |
 | [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | 11 |
+| [F12.04a-politica-gestionada-nucleo](../tareas/F12.04a-politica-gestionada-nucleo.md) | Política gestionada: formato, ruta y comprobación de modelos (núcleo) | haiku | S | 1.5 | 11 |
 
-…y 64 más.
+…y 63 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -794,7 +794,7 @@ El estado se calcula solo (ver «Estados»).
 | [F10.34a-tui-historial-archivo](../tareas/F10.34a-tui-historial-archivo.md) | TUI: archivo de historial de entradas y búsqueda hacia atrás (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.34b-tui-historial-busqueda](../tareas/F10.34b-tui-historial-busqueda.md) | TUI: el historial se guarda en `.pcode/historial.jsonl` y Ctrl+R busca en él | haiku | M | 1.3 | F10.31, F10.34a | bloqueada |
 | [F10.35-tui-editor-externo](../tareas/F10.35-tui-editor-externo.md) | TUI: editar el mensaje en `$EDITOR` con Ctrl+G | haiku | S | 1.3 | F5.30, F10.35a, F10.35b | bloqueada |
-| [F10.35a-tui-editor-lanzar](../tareas/F10.35a-tui-editor-lanzar.md) | TUI: elegir el editor (`$VISUAL`, `$EDITOR`) y editar un texto en un archivo temporal | haiku | S | 1.3 | F5.30 | lista |
+| [F10.35a-tui-editor-lanzar](../tareas/F10.35a-tui-editor-lanzar.md) | TUI: elegir el editor (`$VISUAL`, `$EDITOR`) y editar un texto en un archivo temporal | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.35b-tui-editor-ctrl-g](../tareas/F10.35b-tui-editor-ctrl-g.md) | TUI: Ctrl+G abre el mensaje en el editor y vuelve con el texto | haiku | M | 1.3 | F10.34b, F10.35a | bloqueada |
 | [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | F5.30, F10.36a, F10.36b, F10.36c | bloqueada |
 | [F10.36a-tui-edicion-cursor](../tareas/F10.36a-tui-edicion-cursor.md) | TUI: operaciones de edición de texto con cursor (lógica pura) | haiku | M | 1.3 | F5.30 | lista |
