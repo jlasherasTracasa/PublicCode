@@ -5,6 +5,7 @@
 //! [`run_tui`], que traduce lo que pasa a [`Event`]s y ejecuta los [`Command`]s.
 pub mod app;
 pub mod commands;
+pub mod history;
 pub mod i18n;
 pub mod keys;
 pub mod markdown;
