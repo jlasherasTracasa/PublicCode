@@ -10,9 +10,9 @@ pub mod run;
 mod child_test;
 
 pub mod worktree;
-pub use layer::{Change, ChangeKind, filter_ignored, is_escape_path, read_changes};
 #[cfg(unix)]
 pub use bridge::bridge;
+pub use layer::{Change, ChangeKind, filter_ignored, is_escape_path, read_changes};
 pub use netproxy::{ProxyRequest, host_allowed, parse_request_line};
 pub use restrict::{LandlockRules, landlock_abi, restrict_self};
 pub use run::{Network, RunStatus, Sandbox, SandboxError, SandboxSpec, tmp_base, userns_available};
