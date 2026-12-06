@@ -135,24 +135,24 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 15 | 0 | 0 | 6 | 22 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 13 | 0 | 0 | 6 | 25 | 0 | 44 |
-| F5 Interfaces | 23 | 11 | 1 | 7 | 26 | 1 | 69 |
+| F5 Interfaces | 24 | 11 | 1 | 7 | 25 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 44 | 0 | 0 | 34 | 140 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 45 | 0 | 0 | 33 | 140 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 7 | 0 | 0 | 1 | 21 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 5 | 0 | 0 | 1 | 29 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 200 | 11 | 1 | 78 | 330 | 7 | 627 |
+| **Total** | 202 | 11 | 1 | 77 | 329 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 8 | 28 | 0 | 36 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 58 | 0 | 62 | 3 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 28 | 0 | 35 | 0 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 57 | 0 | 61 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
@@ -169,13 +169,12 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F10.31-tui-ordenes-externas](../tareas/F10.31-tui-ordenes-externas.md) | TUI: órdenes `/` que resuelve quien arranca la TUI (`Command::Extra`) | haiku | M | 1.3 | 21 |
 | [F8.23c-exportar-orden](../tareas/F8.23c-exportar-orden.md) | CLI: `pcode exportar [sesión] --formato md|html [--salida archivo]` | haiku | M | 1.3 | 8 |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
-| [F8.18b-coste-config](../tareas/F8.18b-coste-config.md) | Configuración: `[precios.<modelo>]` y `[preferencias] presupuesto` (dólares por sesión) | haiku | S | 1.3 | 2 |
 | [F8.18c-coste-corte-agente](../tareas/F8.18c-coste-corte-agente.md) | Agente: `Budget` con precio y tope en dólares; para con `BudgetExhausted` al superarlo | haiku | S | 1.3 | 2 |
 | [F8.24-tui-selectores](../tareas/F8.24-tui-selectores.md) | TUI: selectores de sesiones y de modelos | haiku | S | 1.3 | 2 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
 | [F11.02b-flow-siguiente-cli](../tareas/F11.02b-flow-siguiente-cli.md) | CLI: `pcode flow siguiente` y `pcode flow estado` con el tablero | haiku | M | 1.4 | 59 |
-| [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | 5 |
+| [F5.04c-api-flujo-servidor](../tareas/F5.04c-api-flujo-servidor.md) | Demonio: métodos `flow.status`, `flow.run` y `flow.stop` y evento `TaskUpdated` | haiku | M | 1.4 | 4 |
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
 | [F0.04a-bench-conjunto-validador](../tareas/F0.04a-bench-conjunto-validador.md) | Banco: formato de `bench/*.jsonl` y validador `tools/bench/conjunto.py` | haiku | S | 1.4 | 3 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.01-detector-secretos](../tareas/F12.01-detector-secretos.md) | Detector de secretos: patrones de claves y tokens, y entropía (lógica pura) | haiku | M | 1.5 | 6 |
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
+| [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
 
-…y 53 más.
+…y 52 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -376,8 +376,8 @@ El estado se calcula solo (ver «Estados»).
 | [F5.03-aprobaciones](../tareas/F5.03-aprobaciones.md) | Cola de aprobaciones: las decisiones `Ask` esperan a un humano desde cualquier cliente | haiku | — | — | F5.02 | hecha |
 | [F5.04-api-flujo](../tareas/F5.04-api-flujo.md) | Métodos y eventos de flujos en el demonio | haiku | S | 1.4 | F5.02, F3.10, F5.04a, F5.04b, F5.04c | bloqueada |
 | [F5.04a-api-flujo-protocolo](../tareas/F5.04a-api-flujo-protocolo.md) | Protocolo: métodos `flow.run` y `flow.stop` y tipo `FlowStatusResult` | haiku | S | 1.4 | F5.02 | hecha |
-| [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | F5.04a, F3.10 | lista |
-| [F5.04c-api-flujo-servidor](../tareas/F5.04c-api-flujo-servidor.md) | Demonio: métodos `flow.status`, `flow.run` y `flow.stop` y evento `TaskUpdated` | haiku | M | 1.4 | F5.04b | bloqueada |
+| [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | F5.04a, F3.10 | hecha |
+| [F5.04c-api-flujo-servidor](../tareas/F5.04c-api-flujo-servidor.md) | Demonio: métodos `flow.status`, `flow.run` y `flow.stop` y evento `TaskUpdated` | haiku | M | 1.4 | F5.04b | lista |
 | [F5.05-cliente-rust](../tareas/F5.05-cliente-rust.md) | `pcode-client`: cliente Rust del demonio con arranque automático | haiku | — | — | F5.02 | sustituida |
 | [F5.06-cli-maquinas](../tareas/F5.06-cli-maquinas.md) | CLI: `--formato json|stream-json`, autocompletado y `pcode` sin argumentos abre la TUI | haiku | S | 1.3 | F5.06a, F5.06b, F5.06c | hecha |
 | [F5.06a-cli-formato-salida](../tareas/F5.06a-cli-formato-salida.md) | CLI: formatos de salida de `pcode run` (`texto`, `json`, `stream-json`), lógica pura | haiku | S | 1.3 | — | hecha |
@@ -563,7 +563,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.17c-agentes-propios-chat](../tareas/F8.17c-agentes-propios-chat.md) | Chat y TUI: registrar `delegar` con los agentes de `.pcode/agentes` y `@agente tarea` | haiku | S | 1.3 | F8.17b, F8.16b | hecha |
 | [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | F1.26, F8.18a, F8.18b, F8.18c, F8.18d | bloqueada |
 | [F8.18a-coste-calculo](../tareas/F8.18a-coste-calculo.md) | `pcode-models`: precio por millón de tokens con caché y estado del presupuesto (lógica pura) | haiku | S | 1.3 | F1.26 | hecha |
-| [F8.18b-coste-config](../tareas/F8.18b-coste-config.md) | Configuración: `[precios.<modelo>]` y `[preferencias] presupuesto` (dólares por sesión) | haiku | S | 1.3 | F8.18a | lista |
+| [F8.18b-coste-config](../tareas/F8.18b-coste-config.md) | Configuración: `[precios.<modelo>]` y `[preferencias] presupuesto` (dólares por sesión) | haiku | S | 1.3 | F8.18a | hecha |
 | [F8.18c-coste-corte-agente](../tareas/F8.18c-coste-corte-agente.md) | Agente: `Budget` con precio y tope en dólares; para con `BudgetExhausted` al superarlo | haiku | S | 1.3 | F8.18a | lista |
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | F8.18b, F8.18c | bloqueada |
 | [F8.19-memoria-proyecto](../tareas/F8.19-memoria-proyecto.md) | Memoria del proyecto: `/recuerda` y `.pcode/memoria.md` en el prompt | haiku | — | — | F5.34 | hecha |
