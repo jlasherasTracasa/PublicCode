@@ -2741,6 +2741,7 @@ dependencies = [
  "pcode-policy",
  "pcode-sandbox",
  "pcode-server",
+ "pcode-skills",
  "pcode-spec",
  "pcode-store",
  "pcode-tools",
