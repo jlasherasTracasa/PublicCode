@@ -126,6 +126,13 @@ pub const COMMANDS: &[CommandSpec] = &[
         en: "pick the model from a list",
         external: false,
     },
+    CommandSpec {
+        name: "cambios",
+        alias: "diff",
+        es: "revisa los cambios del último turno",
+        en: "review the last turn's changes",
+        external: false,
+    },
 ];
 
 /// Orden por nombre o alias exactos.

@@ -135,6 +135,13 @@ const ES: &[(&str, &str)] = &[
         "No hay modelos configurados: usa /modelo <nombre>.",
     ),
     ("messages", "mensajes"),
+    (
+        "diff_title",
+        " Cambios del turno · ↑/↓ archivo · r revierte · a acepta ",
+    ),
+    ("diff_empty", "(sin diferencias)"),
+    ("no_changes", "El último turno no cambió ningún archivo."),
+    ("reverted", "↶ Revertido:"),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -240,6 +247,13 @@ const EN: &[(&str, &str)] = &[
     ),
     ("no_models", "No models configured: use /model <name>."),
     ("messages", "messages"),
+    (
+        "diff_title",
+        " Turn changes · ↑/↓ file · r revert · a accept ",
+    ),
+    ("diff_empty", "(no differences)"),
+    ("no_changes", "The last turn did not change any file."),
+    ("reverted", "↶ Reverted:"),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).
