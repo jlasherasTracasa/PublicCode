@@ -152,6 +152,8 @@ pub enum Command {
     Resume(i64),
     /// Copiar un texto al portapapeles de la terminal.
     Copy(String),
+    /// Orden que resuelve quien arranca la TUI; `name` es el nombre en español.
+    Extra { name: String, arg: String },
     /// Salir.
     Quit,
 }
@@ -941,6 +943,12 @@ impl App {
                     ));
                     vec![]
                 }
+                n if crate::commands::find(n).is_some_and(|c| c.external) => {
+                    vec![Command::Extra {
+                        name: crate::commands::find(n).unwrap().name.to_string(),
+                        arg: arg.to_string(),
+                    }]
+                }
                 _ => {
                     self.entries
                         .push(Entry::Info(t(self.lang, "unknown").into()));
@@ -1609,5 +1617,37 @@ mod tests {
             a.entries.last(),
             Some(Entry::Info(t)) if t == "Aún no hay ninguna respuesta que copiar."
         ));
+    }
+
+    #[test]
+    fn extra_orden_externa_emite_command() {
+        let mut a = app();
+        typed(&mut a, "/skills");
+        assert_eq!(
+            a.update(key(KeyCode::Enter)),
+            vec![Command::Extra {
+                name: "skills".into(),
+                arg: String::new(),
+            }]
+        );
+        typed(&mut a, "/permissions x");
+        assert_eq!(
+            a.update(key(KeyCode::Enter)),
+            vec![Command::Extra {
+                name: "permisos".into(),
+                arg: "x".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn extra_orden_normal_no_cambia() {
+        let mut a = app();
+        typed(&mut a, "/uso");
+        let cmds = a.update(key(KeyCode::Enter));
+        assert!(
+            !cmds.iter().any(|c| matches!(c, Command::Extra { .. })),
+            "{cmds:?}"
+        );
     }
 }

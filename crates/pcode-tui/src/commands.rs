@@ -140,6 +140,27 @@ pub const COMMANDS: &[CommandSpec] = &[
         en: "copy the last answer to the clipboard",
         external: false,
     },
+    CommandSpec {
+        name: "skills",
+        alias: "skills",
+        es: "lista las skills del proyecto",
+        en: "list the project's skills",
+        external: true,
+    },
+    CommandSpec {
+        name: "mcp",
+        alias: "mcp",
+        es: "servidores MCP configurados",
+        en: "configured MCP servers",
+        external: true,
+    },
+    CommandSpec {
+        name: "permisos",
+        alias: "permissions",
+        es: "reglas de permisos en vigor",
+        en: "permission rules in force",
+        external: true,
+    },
 ];
 
 /// Orden por nombre o alias exactos.

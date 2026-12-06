@@ -39,6 +39,41 @@ pub struct TuiOptions {
     pub models: Vec<String>,
     /// Carga una conversación guardada (para `/sesiones`).
     pub load_session: LoadSession,
+    /// Resuelve las órdenes externas.
+    pub extras: Extras,
+}
+
+/// Respuesta a una orden externa.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Reply {
+    /// Texto que se muestra como aviso.
+    Info(String),
+    /// Mensaje que se envía al agente: `label` es lo que se ve en la conversación y `text` lo que recibe el modelo.
+    Prompt { label: String, text: String },
+}
+
+/// Resuelve una orden externa: recibe el nombre (en español) y el argumento.
+pub type Extras = Box<dyn FnMut(&str, &str) -> Reply + Send>;
+
+/// Aplica la respuesta al estado; devuelve `(label, text)` si hay que lanzar un turno con `text`.
+pub fn apply_reply(app: &mut App, reply: Reply) -> Option<(String, String)> {
+    match reply {
+        Reply::Info(s) => {
+            app.entries.push(crate::Entry::Info(s));
+            None
+        }
+        Reply::Prompt { label, text } => {
+            if app.busy {
+                app.entries
+                    .push(crate::Entry::Info(t(app.lang, "wait").into()));
+                return None;
+            }
+            app.entries.push(crate::Entry::User(label.clone()));
+            app.busy = true;
+            app.scroll = 0;
+            Some((label, text))
+        }
+    }
 }
 
 /// Archivos del proyecto: con git, los versionados y los nuevos no ignorados; si no, un recorrido
@@ -323,6 +358,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     app.keymap = opts.keymap;
     app.models = opts.models;
     let mut load_session = opts.load_session;
+    let mut extras = opts.extras;
     for n in opts.notices {
         app.entries.push(crate::Entry::Info(format!("· {n}")));
     }
@@ -498,6 +534,15 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                             let r = agent.lock().await.run_turn(h, &full).await;
                             let _ = tx.send(Msg::Turn(text, r));
                         }));
+                    }
+                    Command::Extra { name, arg } => {
+                        if let Some((label, text)) = apply_reply(&mut app, extras(&name, &arg)) {
+                            let (agent, tx, h) = (agent.clone(), tx.clone(), history.clone());
+                            turn = Some(tokio::spawn(async move {
+                                let r = agent.lock().await.run_turn(h, &text).await;
+                                let _ = tx.send(Msg::Turn(label, r));
+                            }));
+                        }
                     }
                     Command::SetPlan(on) => {
                         if let Ok(mut a) = agent.try_lock() {
@@ -777,5 +822,46 @@ mod tests {
         std::fs::write(d.path().join("target/x"), "").unwrap();
         std::fs::write(d.path().join("a.txt"), "").unwrap();
         assert_eq!(project_files(d.path()), vec!["a.txt"]);
+    }
+
+    fn app_de_prueba() -> App {
+        App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "m")
+    }
+
+    #[test]
+    fn extra_reply_info_se_muestra() {
+        let mut a = app_de_prueba();
+        assert_eq!(apply_reply(&mut a, Reply::Info("hola".into())), None);
+        assert_eq!(a.entries.last(), Some(&crate::Entry::Info("hola".into())));
+    }
+
+    #[test]
+    fn extra_reply_prompt_lanza_turno() {
+        let mut a = app_de_prueba();
+        let r = Reply::Prompt {
+            label: "/init".into(),
+            text: "T".into(),
+        };
+        assert_eq!(
+            apply_reply(&mut a, r),
+            Some(("/init".to_string(), "T".to_string()))
+        );
+        assert_eq!(a.entries.last(), Some(&crate::Entry::User("/init".into())));
+        assert!(a.busy);
+    }
+
+    #[test]
+    fn extra_reply_prompt_ocupado_espera() {
+        let mut a = app_de_prueba();
+        a.busy = true;
+        let r = Reply::Prompt {
+            label: "/init".into(),
+            text: "T".into(),
+        };
+        assert_eq!(apply_reply(&mut a, r), None);
+        assert_eq!(
+            a.entries.last(),
+            Some(&crate::Entry::Info(t(Lang::Es, "wait").into()))
+        );
     }
 }

@@ -517,6 +517,9 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
             keymap,
             models,
             load_session: load_cb,
+            extras: Box::new(|name: &str, _: &str| {
+                pcode_tui::run::Reply::Info(format!("La orden /{name} no está disponible."))
+            }),
         },
         on_turn,
     )
