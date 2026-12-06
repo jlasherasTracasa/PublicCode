@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 82 | 1 | 0 | 48 | 92 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 85 | 1 | 0 | 48 | 89 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 312 | 12 | 1 | 86 | 214 | 7 | 632 |
+| **Total** | 315 | 12 | 1 | 86 | 211 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,9 +154,9 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 51 | 91 | 1 | 143 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 51 | 89 | 1 | 141 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
-| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 34 | 0 | 40 | 6 |
+| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 33 | 0 | 39 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
 ### Qué se puede empezar ahora
@@ -482,13 +482,13 @@ El estado se calcula solo (ver «Estados»).
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | F5.35 | hecha |
 | [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | hecha |
 | [F8.02-editor-plegado-minimapa](../tareas/F8.02-editor-plegado-minimapa.md) | Editor: plegado de código por sangría y minimapa | haiku | S | 1.6 | F8.01, F8.02a, F8.02b, F8.02c, F8.02d | bloqueada |
-| [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | bloqueada |
+| [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | lista |
 | [F8.02c-minimapa-nucleo](../tareas/F8.02c-minimapa-nucleo.md) | Minimapa: filas, zona visible y línea de un clic (módulo puro `minimapa.js`) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.02d-minimapa-cableado](../tareas/F8.02d-minimapa-cableado.md) | Minimapa: canvas a la derecha del editor con la zona visible y clic para saltar | haiku | S | 1.6 | F8.02c | bloqueada |
 | [F8.03-editor-multicursor](../tareas/F8.03-editor-multicursor.md) | Editor: multicursor (Alt+clic, Ctrl+D) y selección en columna | haiku | S | 1.6 | F8.01, F8.03a, F8.03b, F8.03c | bloqueada |
-| [F8.03a-multicursor-nucleo](../tareas/F8.03a-multicursor-nucleo.md) | Multicursor: apariciones, edición en varios rangos y cursores en columna (módulo puro `multicursor.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | bloqueada |
+| [F8.03a-multicursor-nucleo](../tareas/F8.03a-multicursor-nucleo.md) | Multicursor: apariciones, edición en varios rangos y cursores en columna (módulo puro `multicursor.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | lista |
 | [F8.03c-multicursor-columna](../tareas/F8.03c-multicursor-columna.md) | Multicursor: Alt+clic añade un cursor y Ctrl+Alt+↑/↓ apila cursores en columna | haiku | S | 1.6 | F8.03b | bloqueada |
 | [F8.04-editor-dividido](../tareas/F8.04-editor-dividido.md) | Editor: vista dividida y comparar dos archivos | haiku | S | 1.6 | F8.01, F8.04a, F8.04b, F8.04c, F8.04d, F8.04e | bloqueada |
 | [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | lista |
@@ -696,8 +696,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.64c-completado-modelo-js](../tareas/F8.64c-completado-modelo-js.md) | Studio: módulo `fantasma.js` (cuándo sugerir, aceptar y avanzar la sugerencia, puro) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.64d-completado-modelo-studio](../tareas/F8.64d-completado-modelo-studio.md) | Studio: texto fantasma en el editor (Tab acepta, Esc descarta), desactivado por defecto | haiku | M | 1.6 | F8.64b, F8.64c | bloqueada |
 | [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | bloqueada |
-| [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | lista |
-| [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | bloqueada |
+| [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | hecha |
+| [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | lista |
 | [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | bloqueada |
 | [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | bloqueada |
 
