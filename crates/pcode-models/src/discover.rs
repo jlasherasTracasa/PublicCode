@@ -27,6 +27,8 @@ pub const LOCAL_CANDIDATES: &[(&str, &str, &str)] = &[
     ("ollama", "Ollama", "http://127.0.0.1:11434/v1"),
     ("lmstudio", "LM Studio", "http://127.0.0.1:1234/v1"),
     ("vllm", "vLLM", "http://127.0.0.1:8000/v1"),
+    ("llamacpp", "llama.cpp", "http://127.0.0.1:8080/v1"),
+    ("sglang", "SGLang", "http://127.0.0.1:30000/v1"),
 ];
 
 fn client(timeout: Duration, url: &str) -> Result<reqwest::Client, String> {
