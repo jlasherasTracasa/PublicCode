@@ -140,18 +140,18 @@ tools/tareas/generar.py --comprobar
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 22 | 0 | 0 | 36 | 160 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 4 | 0 | 0 | 3 | 22 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 5 | 0 | 0 | 2 | 22 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 0 | 0 | 0 | 1 | 34 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 1 | 0 | 0 | 2 | 2 | 0 | 5 |
-| **Total** | 159 | 11 | 1 | 89 | 360 | 7 | 627 |
+| **Total** | 160 | 11 | 1 | 88 | 360 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 16 | 50 | 0 | 66 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 15 | 50 | 0 | 65 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 64 | 0 | 68 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 32 | 140 | 1 | 173 | 0 |
@@ -169,7 +169,6 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.24b-tui-selector-ordenes](../tareas/F8.24b-tui-selector-ordenes.md) | TUI: `/sesiones` y `/modelos` abren un selector (y Ctrl+X l / Ctrl+X m) | haiku | M | 1.3 | 31 |
 | [F5.06-cli-maquinas](../tareas/F5.06-cli-maquinas.md) | CLI: `--formato json|stream-json`, autocompletado y `pcode` sin argumentos abre la TUI | haiku | S | 1.3 | 11 |
 | [F10.39a-tui-estado-nucleo](../tareas/F10.39a-tui-estado-nucleo.md) | TUI: elementos de la línea de estado y su texto (lógica pura) | haiku | S | 1.3 | 5 |
-| [F10.40a-store-buscar-bifurcar](../tareas/F10.40a-store-buscar-bifurcar.md) | `pcode-store`: sesión por id, número de mensajes, búsqueda de texto y bifurcación | haiku | M | 1.3 | 5 |
 | [F8.18a-coste-calculo](../tareas/F8.18a-coste-calculo.md) | `pcode-models`: precio por millón de tokens con caché y estado del presupuesto (lógica pura) | haiku | S | 1.3 | 4 |
 | [F5.10-tui-multiagente](../tareas/F5.10-tui-multiagente.md) | TUI: árbol de agentes y subagentes, aprobaciones en línea y revisión de cambios | haiku | S | 1.3 | 3 |
 | [F5.11-tui-atajos-temas](../tareas/F5.11-tui-atajos-temas.md) | TUI: atajos configurables, temas claro, oscuro y alto contraste | haiku | S | 1.3 | 3 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | 13 |
+| [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | 11 |
 
-…y 64 más.
+…y 63 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -810,7 +810,7 @@ El estado se calcula solo (ver «Estados»).
 | [F10.39b-tui-estado-dibujo](../tareas/F10.39b-tui-estado-dibujo.md) | TUI: dibujar la línea de estado configurada | haiku | S | 1.3 | F10.38, F10.39a | bloqueada |
 | [F10.39c-tui-estado-preferencias](../tareas/F10.39c-tui-estado-preferencias.md) | Configuración: `[preferencias] estado`, precios por millón de tokens y rama de git en la TUI | haiku | M | 1.3 | F10.37c, F10.39b | bloqueada |
 | [F10.40-cli-sesiones](../tareas/F10.40-cli-sesiones.md) | CLI: `pcode sesiones` (listar, buscar, bifurcar) y retomar con `--sesion <id>` | haiku | S | 1.3 | F5.33, F10.40a, F10.40b, F10.40c | bloqueada |
-| [F10.40a-store-buscar-bifurcar](../tareas/F10.40a-store-buscar-bifurcar.md) | `pcode-store`: sesión por id, número de mensajes, búsqueda de texto y bifurcación | haiku | M | 1.3 | F5.33 | lista |
+| [F10.40a-store-buscar-bifurcar](../tareas/F10.40a-store-buscar-bifurcar.md) | `pcode-store`: sesión por id, número de mensajes, búsqueda de texto y bifurcación | haiku | M | 1.3 | F5.33 | hecha |
 | [F10.40b-cli-sesiones-orden](../tareas/F10.40b-cli-sesiones-orden.md) | CLI: `pcode sesiones [listar | buscar <texto> | bifurcar <id>]` | haiku | M | 1.3 | F10.33, F10.40a | bloqueada |
 | [F10.40c-cli-retomar-sesion](../tareas/F10.40c-cli-retomar-sesion.md) | CLI: `pcode chat --sesion <id>` y `pcode tui --sesion <id>` retoman una conversación concreta | haiku | S | 1.3 | F8.24, F10.39, F10.40b | bloqueada |
 | [F10.41-cli-revisar](../tareas/F10.41-cli-revisar.md) | CLI: `pcode revisar` (revisión de los cambios sin commit, de lo preparado o de una rama) | haiku | S | 1.3 | F5.32, F10.41a, F10.41b | bloqueada |

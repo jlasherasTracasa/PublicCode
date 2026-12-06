@@ -224,15 +224,30 @@ impl Store {
         Ok(hits)
     }
     /// Copia una sesión con todos sus eventos; devuelve el id de la copia.
+    ///
+    /// La copia es atómica: si algo falla a mitad, no queda una sesión parcial.
     pub fn fork(&self, id: i64) -> Result<Option<i64>, StoreError> {
         let Some(orig) = self.session(id)? else {
             return Ok(None);
         };
-        let nuevo = self.create_session(&orig.model, &format!("⑂ {}", orig.task))?;
-        for ev in self.events(id)? {
-            self.append_event(nuevo, &ev.kind, &ev.payload)?;
+        self.conn.execute_batch("BEGIN")?;
+        let copia = (|| {
+            let nuevo = self.create_session(&orig.model, &format!("⑂ {}", orig.task))?;
+            for ev in self.events(id)? {
+                self.append_event(nuevo, &ev.kind, &ev.payload)?;
+            }
+            Ok::<i64, StoreError>(nuevo)
+        })();
+        match copia {
+            Ok(nuevo) => {
+                self.conn.execute_batch("COMMIT")?;
+                Ok(Some(nuevo))
+            }
+            Err(e) => {
+                let _ = self.conn.execute_batch("ROLLBACK");
+                Err(e)
+            }
         }
-        Ok(Some(nuevo))
     }
 }
 
