@@ -138,20 +138,20 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 60 | 0 | 0 | 30 | 128 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 61 | 0 | 0 | 29 | 128 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 21 | 0 | 0 | 2 | 6 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 12 | 0 | 0 | 1 | 22 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 249 | 11 | 1 | 72 | 287 | 7 | 627 |
+| **Total** | 250 | 11 | 1 | 71 | 287 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 6 | 7 | 0 | 13 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 5 | 7 | 0 | 12 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 46 | 0 | 47 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 132 | 1 | 161 | 0 |
@@ -169,7 +169,6 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F10.38-tui-cola-mensajes](../tareas/F10.38-tui-cola-mensajes.md) | TUI: escribir el siguiente mensaje mientras el agente trabaja (cola) | haiku | M | 1.3 | 5 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
 | [F10.41b-cli-revisar-orden](../tareas/F10.41b-cli-revisar-orden.md) | CLI: `pcode revisar [--staged | --base <rama>] [--formato texto|json]` | haiku | M | 1.3 | 1 |
-| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | 0 |
 | [F8.17-agentes-propios](../tareas/F8.17-agentes-propios.md) | Agentes propios y subagentes: `.pcode/agentes/*.md` y la tool `delegar` | haiku | S | 1.3 | 0 |
 | [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | 0 |
 | [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | 52 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | 108 |
 | [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | 9 |
+| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 
-…y 47 más.
+…y 46 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -519,7 +519,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | bloqueada |
 | [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | bloqueada |
 | [F8.08e-lsp-renombrar-studio](../tareas/F8.08e-lsp-renombrar-studio.md) | Studio: renombrar con F2 (con resumen previo) y acciones de código con Ctrl+. | haiku | M | 1.6 | F8.08d, F8.01 | bloqueada |
-| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | lista |
+| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | hecha |
 | [F8.09a-lsp-tools-formato](../tareas/F8.09a-lsp-tools-formato.md) | `lsp_tools.rs`: posición de un símbolo en una línea, textos de resultados y almacén de diagnósticos | haiku | M | 1.3 | F5.35 | hecha |
 | [F8.09b-lsp-tools-agente](../tareas/F8.09b-lsp-tools-agente.md) | Tools `diagnosticos`, `definicion` y `referencias` sobre un `LspManager` compartido | haiku | M | 1.3 | F8.09a | hecha |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | hecha |
