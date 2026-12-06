@@ -26,6 +26,8 @@ pub struct TuiOptions {
     pub theme: Theme,
     /// Avisos que se muestran al empezar (servidores MCP que fallaron…).
     pub notices: Vec<String>,
+    /// Capturar el ratón (rueda y clic).
+    pub mouse: bool,
     /// Raíz del proyecto (para `@archivo` y `!orden`).
     pub root: std::path::PathBuf,
     /// Conversaciones guardadas del proyecto.
@@ -300,6 +302,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     let (tx, mut rx) = mpsc::unbounded_channel::<Msg>();
     let pending = Arc::new(std::sync::Mutex::new(None));
     let always = Arc::new(AtomicBool::new(opts.approve_all));
+    let mouse = opts.mouse;
     let obs_tx = tx.clone();
     let agent = agent
         .with_observer(Arc::new(move |e| {
@@ -361,6 +364,15 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                                 key_tx.send(Msg::Ui(Event::Key(event::KeyEvent::new(code, mods))));
                         }
                     }
+                    Ok(TermEvent::Mouse(m)) => match m.kind {
+                        event::MouseEventKind::ScrollUp => {
+                            let _ = key_tx.send(Msg::Ui(Event::Scroll(3)));
+                        }
+                        event::MouseEventKind::ScrollDown => {
+                            let _ = key_tx.send(Msg::Ui(Event::Scroll(-3)));
+                        }
+                        _ => {}
+                    },
                     _ => {}
                 },
                 Ok(false) => {
@@ -373,6 +385,9 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
 
     let mut term = ratatui::init();
     let _ = ratatui::crossterm::execute!(std::io::stdout(), event::EnableBracketedPaste);
+    if mouse {
+        let _ = ratatui::crossterm::execute!(std::io::stdout(), event::EnableMouseCapture);
+    }
     let mut turn: Option<tokio::task::JoinHandle<()>> = None;
     let lang = app.lang;
     let result: std::io::Result<()> = async {
@@ -579,6 +594,9 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     }
     stop.store(true, Ordering::Relaxed);
     let _ = ratatui::crossterm::execute!(std::io::stdout(), event::DisableBracketedPaste);
+    if mouse {
+        let _ = ratatui::crossterm::execute!(std::io::stdout(), event::DisableMouseCapture);
+    }
     ratatui::restore();
     let _ = input.join();
     result

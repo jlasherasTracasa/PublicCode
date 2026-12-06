@@ -185,6 +185,9 @@ pub struct PrefsCfg {
     /// Tokens de entrada a partir de los que se compacta la conversación.
     #[serde(rename = "contexto_max")]
     pub max_context_tokens: Option<u64>,
+    /// Capturar el ratón en la TUI (rueda y clic). Por defecto no, para no quitar la selección de texto de la terminal.
+    #[serde(rename = "raton")]
+    pub mouse: Option<bool>,
 }
 
 /// Ruta de la configuración global del usuario: `PCODE_CONFIG`, o
@@ -383,6 +386,7 @@ impl Config {
             .or_else(|| c.providers.keys().next().cloned());
         c.preferences.model = p.model.or(c.preferences.model);
         c.preferences.theme = p.theme.or(c.preferences.theme);
+        c.preferences.mouse = p.mouse.or(c.preferences.mouse);
         c.preferences.max_context_tokens =
             p.max_context_tokens.or(c.preferences.max_context_tokens);
         c.sandbox = project.sandbox;
@@ -612,5 +616,13 @@ red = "denegar"
         let c = Config::default();
         assert_eq!(c.sandbox.default_level, "N1");
         assert_eq!(c.sandbox.network, "denegar");
+    }
+
+    #[test]
+    fn raton_preferencia_se_lee() {
+        let c = toml::from_str::<Config>("[preferencias]\nraton = true\n").unwrap();
+        assert_eq!(c.preferences.mouse, Some(true));
+        let sin = toml::from_str::<Config>("[preferencias]\n").unwrap();
+        assert_eq!(sin.preferences.mouse, None);
     }
 }

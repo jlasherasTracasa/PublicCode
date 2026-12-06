@@ -73,6 +73,8 @@ pub enum Event {
     Cancelled,
     /// Pasa el tiempo (anima el indicador).
     Tick,
+    /// Rueda del ratón: líneas hacia arriba (positivo) o hacia abajo (negativo).
+    Scroll(i16),
     /// Lista de archivos del proyecto (para `@archivo`).
     Files(Vec<String>),
     /// Terminó una `!orden`.
@@ -408,6 +410,14 @@ impl App {
             }
             Event::Tick => {
                 self.spinner = self.spinner.wrapping_add(1);
+                vec![]
+            }
+            Event::Scroll(n) => {
+                if n >= 0 {
+                    self.scroll = self.scroll.saturating_add(n as u16);
+                } else {
+                    self.scroll = self.scroll.saturating_sub(n.unsigned_abs());
+                }
                 vec![]
             }
             Event::Files(f) => {
@@ -965,6 +975,17 @@ mod tests {
         for c in s.chars() {
             a.update(key(KeyCode::Char(c)));
         }
+    }
+
+    #[test]
+    fn raton_rueda_desplaza() {
+        let mut a = app();
+        a.update(Event::Scroll(3));
+        assert_eq!(a.scroll, 3);
+        a.update(Event::Scroll(-3));
+        assert_eq!(a.scroll, 0);
+        a.update(Event::Scroll(-3));
+        assert_eq!(a.scroll, 0);
     }
 
     #[test]

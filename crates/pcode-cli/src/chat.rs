@@ -283,6 +283,8 @@ struct Prepared {
     persist: Persist,
     resumed: Option<(i64, usize)>,
     theme: Option<String>,
+    /// Capturar el ratón en la TUI (`[preferencias] raton`).
+    mouse: bool,
     /// Avisos al arrancar (servidores MCP que no se pudieron usar…).
     notices: Vec<String>,
     /// Nombres de los agentes propios de `.pcode/agentes` (para `@agente tarea`).
@@ -407,6 +409,7 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         persist,
         resumed,
         theme: cfg.preferences.theme.clone(),
+        mouse: cfg.preferences.mouse.unwrap_or(false),
         notices,
         agents: agent_names,
     })
@@ -504,6 +507,7 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
                 })
                 .unwrap_or_else(pcode_tui::Theme::from_env),
             notices,
+            mouse: p.mouse,
             root,
             sessions,
             keymap,
