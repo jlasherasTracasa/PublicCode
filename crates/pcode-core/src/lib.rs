@@ -1,6 +1,7 @@
 //! Bucle del agente con política, auditoría, presupuestos, hook de parada y detector de atasco.
 pub mod agent;
 pub mod ask;
+pub mod board;
 pub mod checkpoint;
 pub mod compact;
 pub mod compress;
@@ -14,6 +15,7 @@ pub mod subagent;
 
 pub use agent::*;
 pub use ask::{AskMode, AskState};
+pub use board::Board;
 pub use checkpoint::{Checkpoints, FileChange, TurnInfo};
 pub use context::ContextLedger;
 pub use stop_hook::{StopHook, run_acceptance};
