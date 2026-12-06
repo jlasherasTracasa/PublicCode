@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 82 | 0 | 0 | 48 | 88 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 89 | 1 | 0 | 47 | 86 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 312 | 11 | 1 | 86 | 210 | 7 | 627 |
+| **Total** | 319 | 12 | 1 | 85 | 208 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,9 +154,9 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 51 | 91 | 1 | 143 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 24 | 0 | 27 | 0 |
-| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 87 | 1 | 138 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
+| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 32 | 0 | 38 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
 ### Qué se puede empezar ahora
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 61 más.
+…y 60 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -482,23 +482,23 @@ El estado se calcula solo (ver «Estados»).
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | F5.35 | hecha |
 | [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | hecha |
 | [F8.02-editor-plegado-minimapa](../tareas/F8.02-editor-plegado-minimapa.md) | Editor: plegado de código por sangría y minimapa | haiku | S | 1.6 | F8.01, F8.02a, F8.02b, F8.02c, F8.02d | bloqueada |
-| [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | bloqueada |
+| [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | lista |
 | [F8.02c-minimapa-nucleo](../tareas/F8.02c-minimapa-nucleo.md) | Minimapa: filas, zona visible y línea de un clic (módulo puro `minimapa.js`) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.02d-minimapa-cableado](../tareas/F8.02d-minimapa-cableado.md) | Minimapa: canvas a la derecha del editor con la zona visible y clic para saltar | haiku | S | 1.6 | F8.02c | bloqueada |
 | [F8.03-editor-multicursor](../tareas/F8.03-editor-multicursor.md) | Editor: multicursor (Alt+clic, Ctrl+D) y selección en columna | haiku | S | 1.6 | F8.01, F8.03a, F8.03b, F8.03c | bloqueada |
-| [F8.03a-multicursor-nucleo](../tareas/F8.03a-multicursor-nucleo.md) | Multicursor: apariciones, edición en varios rangos y cursores en columna (módulo puro `multicursor.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | bloqueada |
+| [F8.03a-multicursor-nucleo](../tareas/F8.03a-multicursor-nucleo.md) | Multicursor: apariciones, edición en varios rangos y cursores en columna (módulo puro `multicursor.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | lista |
 | [F8.03c-multicursor-columna](../tareas/F8.03c-multicursor-columna.md) | Multicursor: Alt+clic añade un cursor y Ctrl+Alt+↑/↓ apila cursores en columna | haiku | S | 1.6 | F8.03b | bloqueada |
 | [F8.04-editor-dividido](../tareas/F8.04-editor-dividido.md) | Editor: vista dividida y comparar dos archivos | haiku | S | 1.6 | F8.01, F8.04a, F8.04b, F8.04c, F8.04d, F8.04e | bloqueada |
-| [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | lista |
+| [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.04b-git-show](../tareas/F8.04b-git-show.md) | Comparar: `git_show` en `workspace.rs` y método `git.show` de la API | haiku | S | 1.6 | F5.35 | lista |
 | [F8.04c-comparar-cableado](../tareas/F8.04c-comparar-cableado.md) | Comparar: «Comparar con el archivo abierto» y «Comparar con HEAD» en el explorador, en dos columnas | haiku | M | 1.6 | F8.04a, F8.04b | bloqueada |
 | [F8.04d-division-nucleo](../tareas/F8.04d-division-nucleo.md) | Vista dividida: estado de dos paneles (módulo puro `division.js`) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.04e-division-cableado](../tareas/F8.04e-division-cableado.md) | Vista dividida: Ctrl+\ muestra otra pestaña a la derecha en solo lectura, con intercambio | haiku | M | 1.6 | F8.04d | bloqueada |
 | [F8.05-vista-previa](../tareas/F8.05-vista-previa.md) | Vista previa de Markdown e imágenes en Studio | haiku | S | 1.6 | F8.01, F8.05a, F8.05b, F8.05c, F8.05d, F8.05e | bloqueada |
-| [F8.05a-markdown-nucleo](../tareas/F8.05a-markdown-nucleo.md) | Vista previa: Markdown a bloques sin HTML crudo (módulo puro `markdown.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.05b-markdown-cableado](../tareas/F8.05b-markdown-cableado.md) | Vista previa: Ctrl+Mayús+V abre la vista previa de un Markdown como pestaña | haiku | M | 1.6 | F8.05a | bloqueada |
+| [F8.05a-markdown-nucleo](../tareas/F8.05a-markdown-nucleo.md) | Vista previa: Markdown a bloques sin HTML crudo (módulo puro `markdown.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.05b-markdown-cableado](../tareas/F8.05b-markdown-cableado.md) | Vista previa: Ctrl+Mayús+V abre la vista previa de un Markdown como pestaña | haiku | M | 1.6 | F8.05a | lista |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | F5.35 | lista |
 | [F8.05d-imagen-api](../tareas/F8.05d-imagen-api.md) | Imágenes: método `fs.readImage` y `img-src data:` en la CSP | haiku | S | 1.6 | F8.05c | bloqueada |
 | [F8.05e-imagen-cableado](../tareas/F8.05e-imagen-cableado.md) | Imágenes: abrir png, jpg, gif, webp y svg como imagen en Studio | haiku | M | 1.6 | F8.05b, F8.05d | bloqueada |
@@ -542,8 +542,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.12c-git-conflictos-js](../tareas/F8.12c-git-conflictos-js.md) | Studio: módulo `conflictos.js` (elecciones y vista previa, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.12d-git-conflictos-studio](../tareas/F8.12d-git-conflictos-studio.md) | Studio: vista de conflictos en tres columnas (nuestro, suyo, resultado) | haiku | M | 1.6 | F8.12b, F8.12c | lista |
 | [F8.13-depurador-dap](../tareas/F8.13-depurador-dap.md) | Depurador (DAP): puntos de ruptura, pila y variables | haiku | S | 1.6 | F8.01, F9.21, F8.13a, F8.13b, F8.13c | bloqueada |
-| [F8.13a-depurador-js](../tareas/F8.13a-depurador-js.md) | Studio: módulo `depurador.js` (puntos de ruptura y estado de la sesión, puro) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.13b-depurador-rupturas-studio](../tareas/F8.13b-depurador-rupturas-studio.md) | Studio: puntos de ruptura en el margen, iniciar (F5) y detener la depuración | haiku | M | 1.6 | F8.13a, F9.21 | bloqueada |
+| [F8.13a-depurador-js](../tareas/F8.13a-depurador-js.md) | Studio: módulo `depurador.js` (puntos de ruptura y estado de la sesión, puro) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.13b-depurador-rupturas-studio](../tareas/F8.13b-depurador-rupturas-studio.md) | Studio: puntos de ruptura en el margen, iniciar (F5) y detener la depuración | haiku | M | 1.6 | F8.13a, F9.21 | lista |
 | [F8.13c-depurador-panel-studio](../tareas/F8.13c-depurador-panel-studio.md) | Studio: panel «Depurar» con controles, pila, variables y salida | haiku | M | 1.6 | F8.13b | bloqueada |
 | [F8.14-explorador-tests](../tareas/F8.14-explorador-tests.md) | Explorador de tests: descubrir, ejecutar y marcar ✓ ✗ por test | haiku | S | 1.6 | F5.32, F8.01, F8.14a, F8.14b, F8.14c, F8.14d, F8.14e, F8.14f | bloqueada |
 | [F8.14a-tests-descubrir-nucleo](../tareas/F8.14a-tests-descubrir-nucleo.md) | Tests: parsear las listas de cargo, pytest y go (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
@@ -574,7 +574,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.21a-imagenes-tipo](../tareas/F8.21a-imagenes-tipo.md) | `Message` con imágenes (base64 propio, sin dependencias) y su envío a Anthropic | haiku | M | 1.3 | F1.25 | hecha |
 | [F8.21b-imagenes-gemini-openai](../tareas/F8.21b-imagenes-gemini-openai.md) | Imágenes en Gemini (`inline_data`) y en OpenAI-compatible (`image_url` con data URL) | haiku | S | 1.3 | F8.21a | hecha |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | F8.21a | hecha |
-| [F8.22-modelos-locales](../tareas/F8.22-modelos-locales.md) | Modelos locales: sin clave, usar Ollama o LM Studio si están en marcha | haiku | S | 1.7 | F1.26 | lista |
+| [F8.22-modelos-locales](../tareas/F8.22-modelos-locales.md) | Modelos locales: sin clave, usar Ollama o LM Studio si están en marcha | haiku | S | 1.7 | F1.26 | sustituida |
 | [F8.23-exportar-sesion](../tareas/F8.23-exportar-sesion.md) | Exportar y compartir una sesión (Markdown y HTML autocontenido) | haiku | S | 1.3 | F5.29, F8.23a, F8.23b, F8.23c | hecha |
 | [F8.23a-exportar-markdown](../tareas/F8.23a-exportar-markdown.md) | Exportar: conversación a Markdown y enmascarado de claves y rutas (lógica pura) | haiku | M | 1.3 | F5.29, F5.06 | hecha |
 | [F8.23b-exportar-html](../tareas/F8.23b-exportar-html.md) | Exportar: conversación a HTML autocontenido (lógica pura) | haiku | S | 1.3 | F8.23a | hecha |
@@ -695,6 +695,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.64b-completado-modelo-api](../tareas/F8.64b-completado-modelo-api.md) | API: método `assist.inline` (propuesta del modelo para el cursor) | haiku | S | 1.6 | F8.64a | bloqueada |
 | [F8.64c-completado-modelo-js](../tareas/F8.64c-completado-modelo-js.md) | Studio: módulo `fantasma.js` (cuándo sugerir, aceptar y avanzar la sugerencia, puro) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.64d-completado-modelo-studio](../tareas/F8.64d-completado-modelo-studio.md) | Studio: texto fantasma en el editor (Tab acepta, Esc descarta), desactivado por defecto | haiku | M | 1.6 | F8.64b, F8.64c | bloqueada |
+| [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | bloqueada |
+| [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | hecha |
+| [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | hecha |
+| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | lista |
+| [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | bloqueada |
 
 ### F9 — Equipos modestos, remoto e IDE nativo
 
