@@ -6,6 +6,7 @@ pub mod blame;
 pub mod branches;
 pub mod conflicts;
 pub mod debug;
+pub mod discard;
 pub mod flow_api;
 pub mod history;
 pub mod hunks;
