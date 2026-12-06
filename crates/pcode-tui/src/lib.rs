@@ -9,6 +9,7 @@ pub mod history;
 pub mod i18n;
 pub mod keys;
 pub mod markdown;
+pub mod osc;
 pub mod picker;
 pub mod render;
 pub mod run;
