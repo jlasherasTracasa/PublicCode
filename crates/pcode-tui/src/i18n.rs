@@ -154,6 +154,7 @@ const ES: &[(&str, &str)] = &[
     ("pasted", "pegado"),
     ("vi_normal", " -- NORMAL -- "),
     ("vi_insert", " -- INSERT -- "),
+    ("queued", "en cola"),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -272,6 +273,7 @@ const EN: &[(&str, &str)] = &[
     ("pasted", "pasted"),
     ("vi_normal", " -- NORMAL -- "),
     ("vi_insert", " -- INSERT -- "),
+    ("queued", "queued"),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).

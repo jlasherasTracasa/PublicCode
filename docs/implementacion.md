@@ -134,28 +134,28 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 15 | 0 | 0 | 6 | 22 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 14 | 0 | 0 | 6 | 24 | 0 | 44 |
+| F4 Contexto, memoria y router | 15 | 0 | 0 | 6 | 23 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
+| F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 56 | 0 | 0 | 31 | 131 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 62 | 0 | 0 | 29 | 127 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 18 | 0 | 0 | 3 | 8 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 23 | 0 | 0 | 2 | 4 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 12 | 0 | 0 | 1 | 22 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 240 | 11 | 1 | 74 | 294 | 7 | 627 |
+| **Total** | 253 | 11 | 1 | 71 | 284 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 11 | 0 | 18 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 5 | 5 | 0 | 10 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 46 | 0 | 47 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 133 | 1 | 163 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 34 | 0 | 44 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 131 | 1 | 160 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 32 | 0 | 42 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -166,13 +166,11 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | 7 |
-| [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | 7 |
-| [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
-| [F8.16-ordenes-propias](../tareas/F8.16-ordenes-propias.md) | Órdenes propias del proyecto: `.pcode/ordenes/*.md` como `/nombre` | haiku | S | 1.3 | 1 |
+| [F10.39b-tui-estado-dibujo](../tareas/F10.39b-tui-estado-dibujo.md) | TUI: dibujar la línea de estado configurada | haiku | S | 1.3 | 4 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
-| [F10.41b-cli-revisar-orden](../tareas/F10.41b-cli-revisar-orden.md) | CLI: `pcode revisar [--staged | --base <rama>] [--formato texto|json]` | haiku | M | 1.3 | 1 |
+| [F8.17-agentes-propios](../tareas/F8.17-agentes-propios.md) | Agentes propios y subagentes: `.pcode/agentes/*.md` y la tool `delegar` | haiku | S | 1.3 | 0 |
 | [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | 0 |
+| [F10.41-cli-revisar](../tareas/F10.41-cli-revisar.md) | CLI: `pcode revisar` (revisión de los cambios sin commit, de lo preparado o de una rama) | haiku | S | 1.3 | 0 |
 | [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | 52 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
@@ -190,8 +188,10 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | 2 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | 108 |
+| [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | 9 |
+| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 
-…y 49 más.
+…y 46 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -336,8 +336,8 @@ El estado se calcula solo (ver «Estados»).
 | [F4.03c-memoria-archivo-tool](../tareas/F4.03c-memoria-archivo-tool.md) | Tool `memoria_archivo`: el agente lee y guarda las facetas de un archivo | haiku | M | 1.7 | F4.03b | bloqueada |
 | [F4.03d-memoria-archivo-chat](../tareas/F4.03d-memoria-archivo-chat.md) | Registrar la tool `memoria_archivo` en el agente del chat y de la TUI | haiku | S | 1.7 | F4.03c | bloqueada |
 | [F4.04-tree-sitter](../tareas/F4.04-tree-sitter.md) | Mapa del repo con tree-sitter y tool `editar_simbolo` | haiku | S | 1.7 | F1.10, F4.04a, F4.04b, F4.04c | bloqueada |
-| [F4.04a-simbolos-rango](../tareas/F4.04a-simbolos-rango.md) | `symbols.rs`: rango de líneas y nombre cualificado de cada símbolo (sobre `outline`, sin tree-sitter) | haiku | M | 1.7 | F1.10 | lista |
-| [F4.04b-editar-simbolo](../tareas/F4.04b-editar-simbolo.md) | Tool `editar_simbolo`: reemplazar una función, método o tipo entero por su nombre | haiku | M | 1.7 | F4.04a | bloqueada |
+| [F4.04a-simbolos-rango](../tareas/F4.04a-simbolos-rango.md) | `symbols.rs`: rango de líneas y nombre cualificado de cada símbolo (sobre `outline`, sin tree-sitter) | haiku | M | 1.7 | F1.10 | hecha |
+| [F4.04b-editar-simbolo](../tareas/F4.04b-editar-simbolo.md) | Tool `editar_simbolo`: reemplazar una función, método o tipo entero por su nombre | haiku | M | 1.7 | F4.04a | lista |
 | [F4.04c-simbolos-tree-sitter](../tareas/F4.04c-simbolos-tree-sitter.md) | Rangos exactos de símbolos con tree-sitter para Rust y Python | haiku | M | 1.7 | F4.04b | bloqueada |
 | [F4.05-busqueda-hibrida](../tareas/F4.05-busqueda-hibrida.md) | Búsqueda híbrida (BM25 + símbolos, RRF), compresión de código y subagente bibliotecario | haiku | S | 1.7 | F4.04, F4.03, F4.05a, F4.05b, F4.05c, F4.05d, F4.05e, F4.05f | bloqueada |
 | [F4.05a-bm25](../tareas/F4.05a-bm25.md) | `bm25.rs`: tokenizador de código y ranking BM25 (lógica pura, en `pcode-tools`) | haiku | S | 1.3 | F1.11 | hecha |
@@ -446,8 +446,8 @@ El estado se calcula solo (ver «Estados»).
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
 | [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | bloqueada |
-| [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | lista |
-| [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | bloqueada |
+| [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | hecha |
+| [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | lista |
 | [F6.01c-destilador-candidatas](../tareas/F6.01c-destilador-candidatas.md) | Destilador: tareas candidatas (aceptadas tras 2 o más intentos) desde los eventos del flujo | haiku | S | 1.7 | F3.06 | lista |
 | [F6.02-puerta-regresion](../tareas/F6.02-puerta-regresion.md) | Puerta de regresión: una skill sale de cuarentena solo si mejora sin romper nada | haiku | S | 1.7 | F6.02a, F6.02b | bloqueada |
 | [F6.02a-puerta-decision](../tareas/F6.02a-puerta-decision.md) | Puerta de regresión: decidir con los resultados del banco antes y después (lógica pura) | haiku | S | 1.7 | F6.01b, F3.13 | bloqueada |
@@ -519,10 +519,10 @@ El estado se calcula solo (ver «Estados»).
 | [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | bloqueada |
 | [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | bloqueada |
 | [F8.08e-lsp-renombrar-studio](../tareas/F8.08e-lsp-renombrar-studio.md) | Studio: renombrar con F2 (con resumen previo) y acciones de código con Ctrl+. | haiku | M | 1.6 | F8.08d, F8.01 | bloqueada |
-| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | bloqueada |
+| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | hecha |
 | [F8.09a-lsp-tools-formato](../tareas/F8.09a-lsp-tools-formato.md) | `lsp_tools.rs`: posición de un símbolo en una línea, textos de resultados y almacén de diagnósticos | haiku | M | 1.3 | F5.35 | hecha |
 | [F8.09b-lsp-tools-agente](../tareas/F8.09b-lsp-tools-agente.md) | Tools `diagnosticos`, `definicion` y `referencias` sobre un `LspManager` compartido | haiku | M | 1.3 | F8.09a | hecha |
-| [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | lista |
+| [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | hecha |
 | [F8.10-git-blame-historial](../tareas/F8.10-git-blame-historial.md) | Git: blame en línea e historial de un archivo | haiku | S | 1.6 | F5.32, F8.01, F8.10a, F8.10b, F8.10c, F8.10d, F8.10e | bloqueada |
 | [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | lista |
@@ -547,17 +547,17 @@ El estado se calcula solo (ver «Estados»).
 | [F8.13c-depurador-panel-studio](../tareas/F8.13c-depurador-panel-studio.md) | Studio: panel «Depurar» con controles, pila, variables y salida | haiku | M | 1.6 | F8.13b | bloqueada |
 | [F8.14-explorador-tests](../tareas/F8.14-explorador-tests.md) | Explorador de tests: descubrir, ejecutar y marcar ✓ ✗ por test | haiku | S | 1.6 | F5.32, F8.01, F8.14a, F8.14b, F8.14c, F8.14d, F8.14e, F8.14f | bloqueada |
 | [F8.14a-tests-descubrir-nucleo](../tareas/F8.14a-tests-descubrir-nucleo.md) | Tests: parsear las listas de cargo, pytest y go (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
-| [F8.14b-tests-resultados-nucleo](../tareas/F8.14b-tests-resultados-nucleo.md) | Tests: parsear los resultados de cargo, pytest, go y TAP (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
+| [F8.14b-tests-resultados-nucleo](../tareas/F8.14b-tests-resultados-nucleo.md) | Tests: parsear los resultados de cargo, pytest, go y TAP (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.14c-tests-ejecutores-nucleo](../tareas/F8.14c-tests-ejecutores-nucleo.md) | Tests: detectar ejecutores del proyecto y construir las órdenes | haiku | S | 1.6 | F5.32 | lista |
 | [F8.14d-tests-api](../tareas/F8.14d-tests-api.md) | API: `tests.runners`, `tests.command` y `tests.parse` | haiku | S | 1.6 | F8.14a, F8.14b, F8.14c | bloqueada |
 | [F8.14e-tests-js](../tareas/F8.14e-tests-js.md) | Studio: módulo `pruebas.js` (agrupar tests, aplicar resultados y contar, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.14f-tests-studio](../tareas/F8.14f-tests-studio.md) | Studio: panel «Tests» que descubre, ejecuta y marca ✓ ✗ | haiku | M | 1.6 | F8.14d, F8.14e | bloqueada |
 | [F8.15-checkpoints](../tareas/F8.15-checkpoints.md) | Puntos de control y deshacer del agente (`/deshacer`, `/rehacer`) | haiku | — | — | F5.34 | hecha |
-| [F8.16-ordenes-propias](../tareas/F8.16-ordenes-propias.md) | Órdenes propias del proyecto: `.pcode/ordenes/*.md` como `/nombre` | haiku | S | 1.3 | F5.34, F8.16a, F8.16b, F8.16c | lista |
+| [F8.16-ordenes-propias](../tareas/F8.16-ordenes-propias.md) | Órdenes propias del proyecto: `.pcode/ordenes/*.md` como `/nombre` | haiku | S | 1.3 | F5.34, F8.16a, F8.16b, F8.16c | hecha |
 | [F8.16a-ordenes-propias-nucleo](../tareas/F8.16a-ordenes-propias-nucleo.md) | `pcode-skills`: leer órdenes propias (`*.md` con frontmatter y `$ARGUMENTOS`) de varias carpetas | haiku | S | 1.3 | F5.34 | hecha |
 | [F8.16b-ordenes-propias-chat](../tareas/F8.16b-ordenes-propias-chat.md) | Chat de línea: `/nombre args` ejecuta una orden propia y `/ayuda` las lista | haiku | S | 1.3 | F8.16a | hecha |
 | [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | F8.16a, F9.29b | hecha |
-| [F8.17-agentes-propios](../tareas/F8.17-agentes-propios.md) | Agentes propios y subagentes: `.pcode/agentes/*.md` y la tool `delegar` | haiku | S | 1.3 | F8.16, F2.22, F8.17a, F8.17b, F8.17c | bloqueada |
+| [F8.17-agentes-propios](../tareas/F8.17-agentes-propios.md) | Agentes propios y subagentes: `.pcode/agentes/*.md` y la tool `delegar` | haiku | S | 1.3 | F8.16, F2.22, F8.17a, F8.17b, F8.17c | lista |
 | [F8.17a-agentes-propios-definiciones](../tareas/F8.17a-agentes-propios-definiciones.md) | `pcode-skills`: leer agentes propios (`*.md` con prompt, modelo, tools y solo lectura) | haiku | S | 1.3 | F8.16a | hecha |
 | [F8.17b-subagente-delegar](../tareas/F8.17b-subagente-delegar.md) | `pcode-core`: tool `delegar` que lanza un subagente con capacidades atenuadas y devuelve su informe | haiku | M | 1.3 | F8.17a | hecha |
 | [F8.17c-agentes-propios-chat](../tareas/F8.17c-agentes-propios-chat.md) | Chat y TUI: registrar `delegar` con los agentes de `.pcode/agentes` y `@agente tarea` | haiku | S | 1.3 | F8.17b, F8.16b | hecha |
@@ -609,8 +609,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.30c-apk-emparejamiento](../tareas/F8.30c-apk-emparejamiento.md) | APK: aceptar el enlace `pcode://emparejar` al conectar (Java puro) | haiku | S | 1.8 | F8.29a, F8.30a | bloqueada |
 | [F8.30d-tls-autofirmado](../tareas/F8.30d-tls-autofirmado.md) | Demonio con TLS autofirmado, huella fijada en la app y lectura del QR con la cámara | coordinador | M | 1.8 | F8.30b, F8.30c | bloqueada |
 | [F8.31-multiraiz](../tareas/F8.31-multiraiz.md) | Studio con varios proyectos: abrir otra carpeta y espacios de trabajo | haiku | S | 1.6 | F5.32, F8.31a, F8.31b, F8.31c, F8.31d, F8.31e | bloqueada |
-| [F8.31a-multiraiz-nucleo](../tareas/F8.31a-multiraiz-nucleo.md) | Varias carpetas: lista de raíces con nombre (`roots.rs`, lógica pura) | haiku | S | 1.6 | F5.32 | lista |
-| [F8.31b-multiraiz-api](../tareas/F8.31b-multiraiz-api.md) | Varias carpetas: parámetro `root` en `fs.*`, `search.*` y `git.*`, y método `workspace.roots` | haiku | M | 1.6 | F8.31a | bloqueada |
+| [F8.31a-multiraiz-nucleo](../tareas/F8.31a-multiraiz-nucleo.md) | Varias carpetas: lista de raíces con nombre (`roots.rs`, lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.31b-multiraiz-api](../tareas/F8.31b-multiraiz-api.md) | Varias carpetas: parámetro `root` en `fs.*`, `search.*` y `git.*`, y método `workspace.roots` | haiku | M | 1.6 | F8.31a | lista |
 | [F8.31c-multiraiz-cli](../tareas/F8.31c-multiraiz-cli.md) | Varias carpetas: `pcode studio [CARPETAS]…` añade raíces extra | haiku | S | 1.6 | F8.31b | bloqueada |
 | [F8.31d-multiraiz-js](../tareas/F8.31d-multiraiz-js.md) | Varias carpetas: parámetro `root` de las peticiones e ids de pestaña por raíz (módulo puro `raices.js`) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.31e-multiraiz-cableado](../tareas/F8.31e-multiraiz-cableado.md) | Varias carpetas: selector de raíz en el explorador y pestañas que recuerdan su raíz | haiku | M | 1.6 | F8.31b, F8.31d | bloqueada |
@@ -676,8 +676,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | bloqueada |
 | [F8.58-modo-zen](../tareas/F8.58-modo-zen.md) | Studio: modo zen (solo el editor) y pantalla completa | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.61-git-descartar-stash](../tareas/F8.61-git-descartar-stash.md) | Git: descartar cambios por archivo o por trozo y guardar cambios aparte (stash) | haiku | S | 1.6 | F5.32, F8.01, F8.61a, F8.61b, F8.61c, F8.61d, F8.61e | bloqueada |
-| [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
-| [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | bloqueada |
+| [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | lista |
 | [F8.61c-git-stash-nucleo](../tareas/F8.61c-git-stash-nucleo.md) | Git: guardar, listar y recuperar cambios aparte (stash) en el demonio | haiku | S | 1.6 | F5.32 | lista |
 | [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | bloqueada |
 | [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | bloqueada |
@@ -796,26 +796,26 @@ El estado se calcula solo (ver «Estados»).
 | [F10.35-tui-editor-externo](../tareas/F10.35-tui-editor-externo.md) | TUI: editar el mensaje en `$EDITOR` con Ctrl+G | haiku | S | 1.3 | F5.30, F10.35a, F10.35b | hecha |
 | [F10.35a-tui-editor-lanzar](../tareas/F10.35a-tui-editor-lanzar.md) | TUI: elegir el editor (`$VISUAL`, `$EDITOR`) y editar un texto en un archivo temporal | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.35b-tui-editor-ctrl-g](../tareas/F10.35b-tui-editor-ctrl-g.md) | TUI: Ctrl+G abre el mensaje en el editor y vuelve con el texto | haiku | M | 1.3 | F10.34b, F10.35a | hecha |
-| [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | F5.30, F10.36a, F10.36b, F10.36c | lista |
+| [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | F5.30, F10.36a, F10.36b, F10.36c | hecha |
 | [F10.36a-tui-edicion-cursor](../tareas/F10.36a-tui-edicion-cursor.md) | TUI: operaciones de edición de texto con cursor (lógica pura) | haiku | M | 1.3 | F5.30 | hecha |
 | [F10.36b-tui-cursor-entrada](../tareas/F10.36b-tui-cursor-entrada.md) | TUI: cursor movible en la entrada (flechas, Inicio/Fin, Ctrl+A/E/W/K) | haiku | M | 1.3 | F10.35b, F10.36a | hecha |
 | [F10.36c-tui-pegado-multilinea](../tareas/F10.36c-tui-pegado-multilinea.md) | TUI: pegar varias líneas no envía, y un pegado grande se muestra resumido | haiku | M | 1.3 | F10.36b | hecha |
-| [F10.37-tui-modo-vi](../tareas/F10.37-tui-modo-vi.md) | TUI: modo vi opcional en la entrada | haiku | S | 1.3 | F10.36, F10.37a, F10.37b, F10.37c | bloqueada |
+| [F10.37-tui-modo-vi](../tareas/F10.37-tui-modo-vi.md) | TUI: modo vi opcional en la entrada | haiku | S | 1.3 | F10.36, F10.37a, F10.37b, F10.37c | hecha |
 | [F10.37a-tui-vi-nucleo](../tareas/F10.37a-tui-vi-nucleo.md) | TUI: modo vi de la entrada (modos normal e inserción), lógica pura | haiku | M | 1.3 | F10.36a | hecha |
 | [F10.37b-tui-vi-entrada](../tareas/F10.37b-tui-vi-entrada.md) | TUI: usar el modo vi en la entrada y mostrar el modo | haiku | S | 1.3 | F10.36c, F10.37a | hecha |
-| [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | F10.37b | lista |
-| [F10.38-tui-cola-mensajes](../tareas/F10.38-tui-cola-mensajes.md) | TUI: escribir el siguiente mensaje mientras el agente trabaja (cola) | haiku | M | 1.3 | F10.37 | bloqueada |
+| [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | F10.37b | hecha |
+| [F10.38-tui-cola-mensajes](../tareas/F10.38-tui-cola-mensajes.md) | TUI: escribir el siguiente mensaje mientras el agente trabaja (cola) | haiku | M | 1.3 | F10.37 | hecha |
 | [F10.39-tui-linea-estado](../tareas/F10.39-tui-linea-estado.md) | TUI: línea de estado configurable (modelo, tokens, contexto, coste, rama, modo) | haiku | S | 1.3 | F10.38, F10.39a, F10.39b, F10.39c | bloqueada |
 | [F10.39a-tui-estado-nucleo](../tareas/F10.39a-tui-estado-nucleo.md) | TUI: elementos de la línea de estado y su texto (lógica pura) | haiku | S | 1.3 | F5.30 | hecha |
-| [F10.39b-tui-estado-dibujo](../tareas/F10.39b-tui-estado-dibujo.md) | TUI: dibujar la línea de estado configurada | haiku | S | 1.3 | F10.38, F10.39a | bloqueada |
+| [F10.39b-tui-estado-dibujo](../tareas/F10.39b-tui-estado-dibujo.md) | TUI: dibujar la línea de estado configurada | haiku | S | 1.3 | F10.38, F10.39a | lista |
 | [F10.39c-tui-estado-preferencias](../tareas/F10.39c-tui-estado-preferencias.md) | Configuración: `[preferencias] estado`, precios por millón de tokens y rama de git en la TUI | haiku | M | 1.3 | F10.37c, F10.39b | bloqueada |
 | [F10.40-cli-sesiones](../tareas/F10.40-cli-sesiones.md) | CLI: `pcode sesiones` (listar, buscar, bifurcar) y retomar con `--sesion <id>` | haiku | S | 1.3 | F5.33, F10.40a, F10.40b, F10.40c | bloqueada |
 | [F10.40a-store-buscar-bifurcar](../tareas/F10.40a-store-buscar-bifurcar.md) | `pcode-store`: sesión por id, número de mensajes, búsqueda de texto y bifurcación | haiku | M | 1.3 | F5.33 | hecha |
 | [F10.40b-cli-sesiones-orden](../tareas/F10.40b-cli-sesiones-orden.md) | CLI: `pcode sesiones [listar | buscar <texto> | bifurcar <id>]` | haiku | M | 1.3 | F10.33, F10.40a | hecha |
 | [F10.40c-cli-retomar-sesion](../tareas/F10.40c-cli-retomar-sesion.md) | CLI: `pcode chat --sesion <id>` y `pcode tui --sesion <id>` retoman una conversación concreta | haiku | S | 1.3 | F8.24, F10.39, F10.40b | bloqueada |
-| [F10.41-cli-revisar](../tareas/F10.41-cli-revisar.md) | CLI: `pcode revisar` (revisión de los cambios sin commit, de lo preparado o de una rama) | haiku | S | 1.3 | F5.32, F10.41a, F10.41b | bloqueada |
+| [F10.41-cli-revisar](../tareas/F10.41-cli-revisar.md) | CLI: `pcode revisar` (revisión de los cambios sin commit, de lo preparado o de una rama) | haiku | S | 1.3 | F5.32, F10.41a, F10.41b | lista |
 | [F10.41a-revisar-objetivo](../tareas/F10.41a-revisar-objetivo.md) | Revisión: prompt para los cambios preparados (staged) o respecto a una rama | haiku | S | 1.3 | F5.32 | hecha |
-| [F10.41b-cli-revisar-orden](../tareas/F10.41b-cli-revisar-orden.md) | CLI: `pcode revisar [--staged | --base <rama>] [--formato texto|json]` | haiku | M | 1.3 | F10.40b, F10.41a | lista |
+| [F10.41b-cli-revisar-orden](../tareas/F10.41b-cli-revisar-orden.md) | CLI: `pcode revisar [--staged | --base <rama>] [--formato texto|json]` | haiku | M | 1.3 | F10.40b, F10.41a | hecha |
 
 ### F11 — Planificación y flujos para modelos pequeños
 

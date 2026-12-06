@@ -206,6 +206,9 @@ pub struct PrefsCfg {
     /// Capturar el ratón en la TUI (rueda y clic). Por defecto no, para no quitar la selección de texto de la terminal.
     #[serde(rename = "raton")]
     pub mouse: Option<bool>,
+    /// Modo vi en la entrada de la TUI.
+    #[serde(rename = "modo_vi")]
+    pub vi_mode: Option<bool>,
     /// Presupuesto de una sesión en dólares: avisa al 80 % y para al 100 %.
     #[serde(rename = "presupuesto")]
     pub budget_usd: Option<f64>,
@@ -421,6 +424,7 @@ impl Config {
         c.preferences.model = p.model.or(c.preferences.model);
         c.preferences.theme = p.theme.or(c.preferences.theme);
         c.preferences.mouse = p.mouse.or(c.preferences.mouse);
+        c.preferences.vi_mode = p.vi_mode.or(c.preferences.vi_mode);
         c.preferences.max_context_tokens =
             p.max_context_tokens.or(c.preferences.max_context_tokens);
         c.preferences.budget_usd = p.budget_usd.or(c.preferences.budget_usd);
@@ -659,6 +663,14 @@ red = "denegar"
         assert_eq!(c.preferences.mouse, Some(true));
         let sin = toml::from_str::<Config>("[preferencias]\n").unwrap();
         assert_eq!(sin.preferences.mouse, None);
+    }
+
+    #[test]
+    fn modo_vi_preferencia_se_lee() {
+        let c = toml::from_str::<Config>("[preferencias]\nmodo_vi = true\n").unwrap();
+        assert_eq!(c.preferences.vi_mode, Some(true));
+        let sin = toml::from_str::<Config>("[preferencias]\n").unwrap();
+        assert_eq!(sin.preferences.vi_mode, None);
     }
 
     #[test]

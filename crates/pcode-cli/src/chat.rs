@@ -286,6 +286,8 @@ struct Prepared {
     theme: Option<String>,
     /// Capturar el ratón en la TUI (`[preferencias] raton`).
     mouse: bool,
+    /// Modo vi en la entrada de la TUI (`[preferencias] modo_vi`).
+    vi: bool,
     /// Avisos al arrancar (servidores MCP que no se pudieron usar…).
     notices: Vec<String>,
     /// Nombres de los agentes propios de `.pcode/agentes` (para `@agente tarea`).
@@ -347,6 +349,16 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
     tools
         .register(std::sync::Arc::new(pcode_tools::web::WebTool::default()))
         .expect("nombre de tool `web` único");
+    // Las tools del LSP: los servidores arrancan la primera vez que se usan, no aquí.
+    let lsp_overrides: std::collections::HashMap<String, Vec<String>> = cfg
+        .lsp
+        .iter()
+        .filter(|(_, l)| !l.command.is_empty())
+        .map(|(k, l)| (k.clone(), l.command.clone()))
+        .collect();
+    for t in pcode_tools::lsp_tools::lsp_tools_for(&root, lsp_overrides) {
+        tools.register(t).expect("nombre único");
+    }
     let (extra, mut notices) = crate::provider::mcp_tools(&cfg).await;
     let n_mcp = extra.len();
     let mcp_tokens: usize = extra
@@ -445,6 +457,7 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         resumed,
         theme: cfg.preferences.theme.clone(),
         mouse: cfg.preferences.mouse.unwrap_or(false),
+        vi: cfg.preferences.vi_mode.unwrap_or(false),
         notices,
         agents: agent_names,
         price,
@@ -552,6 +565,7 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
                 .unwrap_or_else(pcode_tui::Theme::from_env),
             notices,
             mouse: p.mouse,
+            vi: p.vi,
             root,
             sessions,
             keymap,

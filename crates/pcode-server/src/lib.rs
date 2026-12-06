@@ -6,11 +6,14 @@ pub mod blame;
 pub mod branches;
 pub mod debug;
 pub mod flow_api;
+pub mod hunks;
+pub mod roots;
 pub use pcode_tools::outline;
 mod server;
 pub mod settings;
 pub mod skills_api;
 pub mod test_discovery;
+pub mod test_results;
 pub mod web_assets;
 pub mod workspace;
 

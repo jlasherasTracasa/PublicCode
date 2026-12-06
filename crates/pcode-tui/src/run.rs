@@ -29,6 +29,8 @@ pub struct TuiOptions {
     pub notices: Vec<String>,
     /// Capturar el ratón (rueda y clic).
     pub mouse: bool,
+    /// Modo vi en la entrada.
+    pub vi: bool,
     /// Raíz del proyecto (para `@archivo` y `!orden`).
     pub root: std::path::PathBuf,
     /// Conversaciones guardadas del proyecto.
@@ -360,6 +362,9 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     app.keymap = opts.keymap;
     app.models = opts.models;
     app.custom = opts.custom;
+    if opts.vi {
+        app.vi = Some(crate::vi::Vi::new());
+    }
     let hist = opts.root.join(".pcode/historial.jsonl");
     app.history = crate::history::load(&hist);
     let mut load_session = opts.load_session;

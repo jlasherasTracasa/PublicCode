@@ -11,6 +11,7 @@ mod output;
 mod provider;
 mod recent;
 mod remote;
+mod revisar;
 mod run;
 mod sesiones;
 mod spec_cmd;
@@ -41,6 +42,8 @@ enum Cmd {
     /// Pregunta al modelo sin tools ni cambios (`@archivo` adjunta; lo que llegue por stdin, también).
     #[command(alias = "ask")]
     Preguntar(ask::AskArgs),
+    /// Revisa con el modelo los cambios sin commit (o lo preparado, o la rama) antes de publicarlos.
+    Revisar(revisar::ReviewArgs),
     /// Exporta una conversación guardada a Markdown o a una página HTML autocontenida.
     Exportar(exportar::ExportArgs),
     /// Conversaciones guardadas de este proyecto: listar, buscar texto y bifurcar.
@@ -142,6 +145,7 @@ async fn main() -> anyhow::Result<()> {
         Some(Cmd::Chat(a)) => std::process::exit(chat::chat(a).await?),
         Some(Cmd::Run(a)) => std::process::exit(run::run(a).await?),
         Some(Cmd::Preguntar(a)) => std::process::exit(ask::ask(a).await?),
+        Some(Cmd::Revisar(a)) => std::process::exit(revisar::review(a).await?),
         Some(Cmd::Exportar(a)) => std::process::exit(exportar::export(a)?),
         Some(Cmd::Sesiones(a)) => std::process::exit(sesiones::sessions(a)?),
         Some(Cmd::Daemon { puerto, escuchar }) => {

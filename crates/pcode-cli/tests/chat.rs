@@ -55,6 +55,26 @@ fn chat_dos_mensajes_por_stdin_con_tool_y_comandos() {
     assert!(d.path().join(".pcode/pcode.db").exists());
 }
 
+/// El agente del chat tiene registradas las tools del LSP: `definicion` sobre un `.txt` (sin servidor) responde sin servidor.
+#[test]
+fn lsp_tools_en_chat() {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::write(d.path().join("notas.txt"), "hola\n").unwrap();
+    pcode(
+        d.path(),
+        json!([
+            resp("", json!([{"id":"1","name":"definicion","arguments":{"path":"notas.txt","line":1,"symbol":"hola"}}])),
+            resp("no hay servidor", json!([])),
+        ]),
+    )
+    .arg("chat")
+    .write_stdin("define hola\n/salir\n")
+    .assert()
+    .success()
+    .stdout(predicate::str::contains("⏺ definicion"))
+    .stdout(predicate::str::contains("sin servidor de lenguaje"));
+}
+
 #[test]
 fn chat_con_prompt_inicial_y_sin_stdin() {
     let d = tempfile::tempdir().unwrap();
