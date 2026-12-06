@@ -66,7 +66,13 @@ pub fn parse_brief(body: &str) -> Brief {
     let mut actual: Option<Sec> = None;
     let mut lineas: Vec<&str> = Vec::new();
     let mut ficha_leida = false;
+    let mut valla = Fence::default();
     for linea in body.lines() {
+        // Dentro de un bloque de código (p. ej. un ejemplo que es otra tarea) nada es sección ni ficha.
+        if valla.inside_after(linea) {
+            lineas.push(linea);
+            continue;
+        }
         if let Some(titulo) = linea.strip_prefix("## ") {
             volcar(actual, &lineas, &mut brief);
             lineas.clear();
@@ -89,6 +95,38 @@ pub fn parse_brief(body: &str) -> Brief {
     }
     volcar(actual, &lineas, &mut brief);
     brief
+}
+
+/// Sigue los bloques de código Markdown (vallas de 3 o más acentos graves) al recorrer un texto línea a línea.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Fence {
+    /// Longitud de la valla abierta; 0 si no hay bloque abierto.
+    open: usize,
+}
+
+impl Fence {
+    /// Procesa `line` y dice si pertenece a un bloque de código (las líneas de valla cuentan como dentro).
+    pub fn inside_after(&mut self, line: &str) -> bool {
+        let t = line.trim_start();
+        let n = t.chars().take_while(|&c| c == '`').count();
+        if self.open == 0 {
+            if n >= 3 {
+                self.open = n;
+                return true;
+            }
+            return false;
+        }
+        if n >= self.open && t[n..].trim().is_empty() {
+            self.open = 0;
+        }
+        true
+    }
+}
+
+/// Líneas de `body` que están fuera de los bloques de código.
+pub fn lines_outside_code(body: &str) -> Vec<&str> {
+    let mut valla = Fence::default();
+    body.lines().filter(|l| !valla.inside_after(l)).collect()
 }
 
 /// Devuelve la sección que corresponde a un título `## …`, si es una de las conocidas.

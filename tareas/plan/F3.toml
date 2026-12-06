@@ -315,7 +315,7 @@ depende = ["F3.09a"]
 toca = ["crates/pcode-cli/src/flow_cmd.rs", "crates/pcode-cli/tests/flow.rs"]
 acepta = "cargo test -p pcode-cli --test flow planificar"
 contexto = [
-  "crates/pcode-cli/src/flow_cmd.rs (rama `Desglosar`: misma mecánica de pedir al modelo, validar hasta 3 rondas y escribir en `borradores/`; funciones `load_flow` y `done_ids`)",
+  "crates/pcode-cli/src/flow_cmd.rs (rama `Desglosar`: misma mecánica de pedir al modelo, validar hasta 3 rondas y escribir en `<tareas>/borradores/`; funciones `load_flow` y `done_ids`)",
   "crates/pcode-flow/src/planner.rs (`should_plan`, `planner_prompt`, `check_plan`)",
   "crates/pcode-cli/tests/spec.rs (auxiliares `resp` y `pcode`: guion del modelo simulado)",
 ]

@@ -1265,7 +1265,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/diff.js", "crates/pcode-server/web/studio/test/diff.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/diff.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `diff.js`: módulo ES sin imports ni DOM, con las dos funciones de abajo exportadas.
 2. `parseUnifiedDiff(text)`: devuelve un array de archivos `{ meta, hunks }`. Recorre las líneas de `text.split("\n")` (ignora
@@ -1426,7 +1426,7 @@ depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/tablero.js", "crates/pcode-server/web/studio/test/tablero.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/tablero.test.js"
 contexto = [
-  "el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar",
+  "crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar",
   "crates/pcode-protocol/src/lib.rs (structs `TaskDto` y `SessionInfo`: campos que llegan en JSON, en camelCase)",
 ]
 objetivo = '''
@@ -1793,7 +1793,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/banco.js", "crates/pcode-server/web/studio/test/banco.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/banco.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `banco.js`: módulo ES sin imports ni DOM, con las tres funciones de abajo exportadas. Un resumen es
    `{ backend, file, tasks, okFirst, okFinal, tokens, ms }` (lo que devuelve `bench.summary`).

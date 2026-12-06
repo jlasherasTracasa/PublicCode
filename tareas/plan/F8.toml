@@ -1743,7 +1743,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/completado.js", "crates/pcode-server/web/studio/test/completado.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/completado.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `completado.js`: módulo ES sin dependencias, sin `document` ni `window`, con las cuatro funciones de
    abajo exportadas.
@@ -2587,7 +2587,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/historial.js", "crates/pcode-server/web/studio/test/historial.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/historial.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `historial.js`: módulo ES sin dependencias ni DOM, con las tres funciones de abajo exportadas.
 2. `ago(sec, nowSec)`: tiempo transcurrido en español a partir de dos marcas en segundos. Con `d = nowSec - sec`:
@@ -2918,7 +2918,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/ramas.js", "crates/pcode-server/web/studio/test/ramas.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/ramas.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `ramas.js`: módulo ES sin dependencias ni DOM, con las dos funciones de abajo exportadas.
 2. `options(branches)`: recibe `[{ name, current, upstream }]` (lo que devuelve `git.branches`) y devuelve
@@ -3148,7 +3148,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/conflictos.js", "crates/pcode-server/web/studio/test/conflictos.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/conflictos.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `conflictos.js`: módulo ES sin dependencias ni DOM, con las cuatro funciones de abajo exportadas. Los segmentos
    tienen la forma `{ kind: "text", text }` o `{ kind: "conflict", ours, theirs, base, oursLabel, theirsLabel }`.
@@ -3275,7 +3275,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/depurador.js", "crates/pcode-server/web/studio/test/depurador.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/depurador.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `depurador.js`: módulo ES sin imports ni DOM, con las cinco funciones de abajo exportadas. Ninguna modifica
    sus argumentos: devuelven objetos nuevos.
@@ -3692,7 +3692,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/pruebas.js", "crates/pcode-server/web/studio/test/pruebas.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/pruebas.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `pruebas.js`: módulo ES sin imports ni DOM, con las cuatro funciones de abajo exportadas. Un test es
    `{ id, name, group, runner }`; el estado es un objeto `{ "<id>": "ok" | "fail" }` (sin clave = sin ejecutar).
@@ -9221,7 +9221,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/commit.js", "crates/pcode-server/web/studio/test/commit.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/commit.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `commit.js`: módulo ES sin imports ni DOM, con las tres funciones de abajo exportadas. `info` es lo que devuelve
    `git.commitInfo`: `{ sha, short, author, email, time, subject, body, files: [{ path, added, deleted }] }`.
@@ -9397,7 +9397,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/terminales.js", "crates/pcode-server/web/studio/test/terminales.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/terminales.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `terminales.js`: módulo ES sin imports ni DOM. Todas las funciones devuelven un estado NUEVO (no mutan el recibido).
    Estado: `{ tabs: [{ id, title, buffer, proc, running, code, command }], active, next }`. `proc` es el id que devuelve
@@ -9658,7 +9658,7 @@ ejecutor = "haiku"
 depende = ["F8.01"]
 toca = ["crates/pcode-server/web/studio/fantasma.js", "crates/pcode-server/web/studio/test/fantasma.test.js"]
 acepta = "node --test crates/pcode-server/web/studio/test/fantasma.test.js"
-contexto = ["el módulo patrón `difusa.js` y su test `test/difusa.test.js` de la carpeta `web/studio` del demonio (los crea F8.01): misma forma de exportar y de probar"]
+contexto = ["crates/pcode-server/web/studio/difusa.js y crates/pcode-server/web/studio/test/difusa.test.js (módulo patrón y su test, los crea F8.01c): misma forma de exportar y de probar"]
 objetivo = '''
 1. Crea `fantasma.js`: módulo ES sin imports ni DOM, con las cuatro funciones de abajo exportadas.
 2. `shouldSuggest(text, pos)`: `true` solo si el cursor está al final de una línea (`pos === text.length` o

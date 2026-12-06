@@ -364,7 +364,9 @@ def render(t, ids):
     elif t.get("sin_firmas"):
         partes += [f"Sin firmas: {t['sin_firmas'].strip()}", ""]
     if t.get("ejemplo"):
-        partes += ["## Ejemplo (entrada y resultado esperado)", "", "```", t["ejemplo"].strip(), "```", ""]
+        # Si el ejemplo trae sus propios bloques de código, la valla de fuera tiene que ser más larga.
+        valla = "````" if "```" in t["ejemplo"] else "```"
+        partes += ["## Ejemplo (entrada y resultado esperado)", "", valla, t["ejemplo"].strip(), valla, ""]
     partes += ["## Tests (con estos nombres)", "", lista([f"`{x.split(':', 1)[0].strip()}`:"
                                                         f"{x.split(':', 1)[1] if ':' in x else ''}"
                                                         for x in t["tests"]]), ""]

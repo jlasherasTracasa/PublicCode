@@ -3,7 +3,7 @@
 //! Son las mismas reglas que `calidad` en `tools/tareas/generar.py`. No lee el disco: la existencia
 //! de las rutas citadas entra por el parámetro `exists`.
 
-use crate::brief::{Brief, parse_brief};
+use crate::brief::{Brief, lines_outside_code, parse_brief};
 use crate::task::TaskDef;
 use std::collections::HashSet;
 
@@ -56,7 +56,13 @@ pub fn lint_task(t: &TaskDef, b: &Brief, exists: &dyn Fn(&str) -> bool) -> Vec<L
             "`acepta` no puede acabar siempre en éxito (`|| true`)".to_string(),
         );
     }
-    if t.body.contains("PENDIENTE:") {
+    // Solo cuenta la marca fuera de bloques y de código en línea: citarla (`PENDIENTE:`) no es dejarla.
+    let marca_suelta = lines_outside_code(&t.body).iter().any(|l| {
+        l.split('`')
+            .step_by(2)
+            .any(|trozo| trozo.contains("PENDIENTE:"))
+    });
+    if marca_suelta {
         e(
             "pendiente",
             "quedan partes sin rellenar (`PENDIENTE:`)".to_string(),
@@ -187,7 +193,12 @@ pub fn lint_task(t: &TaskDef, b: &Brief, exists: &dyn Fn(&str) -> bool) -> Vec<L
         .split(|c: char| c.is_whitespace() || "(),`".contains(c))
     {
         let palabra = palabra.trim_end_matches(['.', ',', ':', ';']);
-        if !palabra.contains('/') || palabra.contains('*') || palabra.contains('<') {
+        // `.pcode/` es el estado del proyecto en marcha (base de datos, informes): no está en el repo.
+        if !palabra.contains('/')
+            || palabra.contains('*')
+            || palabra.contains('<')
+            || palabra.starts_with(".pcode/")
+        {
             continue;
         }
         let ultimo = palabra.rsplit('/').next().unwrap_or("");
@@ -230,9 +241,21 @@ pub fn lint_all(
     tasks
         .iter()
         .zip(&briefs)
-        .filter(|(t, _)| !done.contains(&t.id))
+        .filter(|(t, _)| !done.contains(&t.id) && !is_closed_or_draft(t))
         .flat_map(|(t, b)| lint_task(t, b, &existe))
         .collect()
+}
+
+/// Si la tarea está sustituida, descartada o es un esbozo: el generador lo marca con
+/// `> **Tarea sustituida…: no la ejecutes.**`, `> **Tarea descartada…**` o `> **Esbozo: no la ejecutes todavía.**`.
+/// Esas tareas no se ejecutan, así que tampoco se revisan (igual que `generar.py --comprobar`).
+pub fn is_closed_or_draft(t: &TaskDef) -> bool {
+    t.body.lines().any(|l| {
+        let l = l.trim_start();
+        l.starts_with("> **Tarea sustituida")
+            || l.starts_with("> **Tarea descartada")
+            || l.starts_with("> **Esbozo:")
+    })
 }
 
 #[cfg(test)]
@@ -392,5 +415,45 @@ mod tests {
         let hechas: HashSet<String> = ["x".to_string()].into_iter().collect();
         assert!(lint_all(std::slice::from_ref(&t), &hechas, &|_: &str| false).is_empty());
         assert!(!lint_all(&[t], &HashSet::new(), &|_: &str| false).is_empty());
+    }
+
+    #[test]
+    fn pendiente_citado_o_en_bloque_no_cuenta() {
+        let mut t = valida("a");
+        t.body
+            .push_str("Marca con `PENDIENTE:` y con `- PENDIENTE: `ruta``.\n");
+        t.body
+            .push_str("\n````\n## Toca\n- PENDIENTE: ruta\n```rust\n// x\n```\n````\n");
+        assert!(!reglas(&t).contains(&"pendiente"), "{:?}", reglas(&t));
+        assert!(
+            parse_brief(&t.body).touches == parse_brief(&valida("a").body).touches,
+            "un `## Toca` dentro de un bloque no es una sección"
+        );
+    }
+
+    #[test]
+    fn rutas_de_pcode_no_se_comprueban() {
+        let secciones = secciones_con(&objetivo_largo(), Some("pub fn a();")).replace(
+            "## Contexto\n",
+            "## Contexto\n\n- `.pcode/flow.db` (eventos)\n",
+        );
+        let t = cuerpo("a", &secciones);
+        assert!(!reglas(&t).contains(&"rutas"), "{:?}", reglas(&t));
+    }
+
+    #[test]
+    fn lint_all_salta_sustituidas_y_esbozos() {
+        for aviso in [
+            "> **Tarea sustituida por y: no la ejecutes.** Motivo.",
+            "> **Tarea descartada: no la ejecutes.** Motivo.",
+            "> **Esbozo: no la ejecutes todavía.** Falta desgranarla.",
+        ] {
+            let mut t = valida("x");
+            t.accept = "cargo test || true".to_string();
+            t.body = format!("{aviso}\n\n{}", t.body);
+            assert!(is_closed_or_draft(&t), "{aviso}");
+            assert!(lint_all(&[t], &HashSet::new(), &|_: &str| false).is_empty());
+        }
+        assert!(!is_closed_or_draft(&valida("y")));
     }
 }

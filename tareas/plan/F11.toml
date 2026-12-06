@@ -1589,8 +1589,8 @@ un archivo Markdown por tarea. Esta función hace el puente.
    - `omitidas`: `"<id>: ya está hecha"` o `"<id>: no tiene acepta"` para las demás.
 2. Contenido de cada archivo (mira el ejemplo): cabeceras `acepta`, `modo: aislado` y `depende` (ids de las
    dependencias con el prefijo `<spec>-`, separadas por `, `; se omiten las dependencias a tareas hechas);
-   título `# <spec>-<id> — <title>`; ficha `**Fase** <spec> · **Ejecutor** haiku · **Talla** M · **Depende
-   de** <las mismas o —>`; `## Toca` con una línea por archivo de `touches` (o `- PENDIENTE: `ruta``);
+   título `# <spec>-<id> — <title>`;
+   ficha `**Fase** <spec> · **Ejecutor** haiku · **Talla** M · **Depende de** <las mismas o —>`; `## Toca` con una línea por archivo de `touches` (o `- PENDIENTE: `ruta``);
    `## Contexto` con `- specs/<spec>/spec.md (requisitos <R1, R2>: qué debe cumplir esta tarea)`;
    `## Objetivo` con `detail` (o `PENDIENTE: pasos numerados` si está vacío); `## Tests` con
    `- PENDIENTE: `nombre`: qué entra y qué se espera`.
