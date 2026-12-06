@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 92 | 1 | 0 | 46 | 84 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 93 | 1 | 0 | 46 | 83 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 322 | 12 | 1 | 84 | 206 | 7 | 632 |
+| **Total** | 323 | 12 | 1 | 84 | 205 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -156,7 +156,7 @@ tools/tareas/generar.py --comprobar
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 49 | 85 | 1 | 135 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
-| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 32 | 0 | 38 | 6 |
+| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 31 | 0 | 37 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
 ### Qué se puede empezar ahora
@@ -698,8 +698,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | bloqueada |
 | [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | hecha |
 | [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | hecha |
-| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | lista |
-| [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | bloqueada |
+| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | hecha |
+| [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | lista |
 
 ### F9 — Equipos modestos, remoto e IDE nativo
 
