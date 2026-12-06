@@ -288,6 +288,12 @@ pub struct App {
     pub vi: Option<crate::vi::Vi>,
     /// Órdenes propias del proyecto, que se invocan como `/nombre`.
     pub custom: Vec<pcode_skills::CustomCommand>,
+    /// Elementos de la línea de estado; vacío = la de siempre.
+    pub status_items: Vec<crate::status::StatusItem>,
+    /// Rama de git del proyecto.
+    pub branch: Option<String>,
+    /// Precio de entrada y de salida, en dólares por millón de tokens.
+    pub prices: Option<(f64, f64)>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -410,6 +416,9 @@ impl App {
             search: None,
             vi: None,
             custom: vec![],
+            status_items: vec![],
+            branch: None,
+            prices: None,
         }
     }
 
