@@ -136,15 +136,15 @@ tools/tareas/generar.py --comprobar
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 22 | 0 | 0 | 3 | 19 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 4 | 0 | 0 | 1 | 11 | 0 | 16 |
+| F6 Aprendizaje | 5 | 0 | 0 | 1 | 10 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 72 | 0 | 0 | 24 | 122 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 73 | 0 | 0 | 24 | 121 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 288 | 11 | 1 | 59 | 261 | 7 | 627 |
+| **Total** | 290 | 11 | 1 | 59 | 259 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,8 +154,8 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 127 | 1 | 154 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 5 | 27 | 0 | 32 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 126 | 1 | 153 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 5 | 26 | 0 | 31 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -186,7 +186,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
-| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | 5 |
+| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | 4 |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
@@ -459,8 +459,8 @@ El estado se calcula solo (ver «Estados»).
 | [F6.04a-regresion-comparar-nucleo](../tareas/F6.04a-regresion-comparar-nucleo.md) | Banco: comparar dos ejecuciones y redactar el aviso de regresión (lógica pura) | haiku | S | 1.4 | F3.13 | bloqueada |
 | [F6.04b-regresion-comparar-cli](../tareas/F6.04b-regresion-comparar-cli.md) | CLI: `pcode bench comparar <anterior> <actual>` con umbral y cuerpo del issue | haiku | S | 1.4 | F6.04a | bloqueada |
 | [F6.05-trayectorias](../tareas/F6.05-trayectorias.md) | Puntuación estructural de trayectorias y exportación de trazas | haiku | S | 1.7 | F6.05a, F6.05b | bloqueada |
-| [F6.05a-trayectorias-tqs](../tareas/F6.05a-trayectorias-tqs.md) | Trayectorias: puntuación estructural `tqs` en tiempo lineal y sin LLM | haiku | M | 1.7 | F3.03 | lista |
-| [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | bloqueada |
+| [F6.05a-trayectorias-tqs](../tareas/F6.05a-trayectorias-tqs.md) | Trayectorias: puntuación estructural `tqs` en tiempo lineal y sin LLM | haiku | M | 1.7 | F3.03 | hecha |
+| [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | lista |
 
 ### F7 — Endurecimiento
 
@@ -531,8 +531,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | bloqueada |
 | [F8.11-git-ramas](../tareas/F8.11-git-ramas.md) | Git: ramas, pull y push con aprobación | haiku | S | 1.6 | F8.10, F8.01, F8.11a, F8.11b, F8.11c, F8.11d, F8.11e, F8.11f | bloqueada |
 | [F8.11a-git-ramas-nucleo](../tareas/F8.11a-git-ramas-nucleo.md) | Git: parsear la lista de ramas y validar nombres (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
-| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | F8.11a | lista |
-| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | bloqueada |
+| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | F8.11a | hecha |
+| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | lista |
 | [F8.11d-git-ramas-api](../tareas/F8.11d-git-ramas-api.md) | API: `git.branches`, `git.checkout`, `git.pull` y `git.push` (los dos últimos piden aprobación) | haiku | M | 1.6 | F8.11c | bloqueada |
 | [F8.11e-git-ramas-js](../tareas/F8.11e-git-ramas-js.md) | Studio: módulo `ramas.js` (opciones del selector de ramas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.11f-git-ramas-studio](../tareas/F8.11f-git-ramas-studio.md) | Studio: selector de ramas, rama nueva, pull y push en el panel de git | haiku | M | 1.6 | F8.11d, F8.11e | bloqueada |
