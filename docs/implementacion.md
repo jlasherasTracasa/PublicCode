@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 4 | 0 | 0 | 0 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 124 | 1 | 0 | 38 | 60 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 125 | 1 | 0 | 38 | 59 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 24 | 0 | 0 | 1 | 10 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 365 | 12 | 1 | 74 | 173 | 7 | 632 |
+| **Total** | 366 | 12 | 1 | 74 | 172 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 26 | 0 | 29 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 30 | 0 | 42 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 42 | 63 | 1 | 106 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 42 | 62 | 1 | 105 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -488,8 +488,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.02d-minimapa-cableado](../tareas/F8.02d-minimapa-cableado.md) | Minimapa: canvas a la derecha del editor con la zona visible y clic para saltar | haiku | S | 1.6 | F8.02c | lista |
 | [F8.03-editor-multicursor](../tareas/F8.03-editor-multicursor.md) | Editor: multicursor (Alt+clic, Ctrl+D) y selección en columna | haiku | S | 1.6 | F8.01, F8.03a, F8.03b, F8.03c | bloqueada |
 | [F8.03a-multicursor-nucleo](../tareas/F8.03a-multicursor-nucleo.md) | Multicursor: apariciones, edición en varios rangos y cursores en columna (módulo puro `multicursor.js`) | haiku | M | 1.6 | F8.01 | hecha |
-| [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | lista |
-| [F8.03c-multicursor-columna](../tareas/F8.03c-multicursor-columna.md) | Multicursor: Alt+clic añade un cursor y Ctrl+Alt+↑/↓ apila cursores en columna | haiku | S | 1.6 | F8.03b | bloqueada |
+| [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | hecha |
+| [F8.03c-multicursor-columna](../tareas/F8.03c-multicursor-columna.md) | Multicursor: Alt+clic añade un cursor y Ctrl+Alt+↑/↓ apila cursores en columna | haiku | S | 1.6 | F8.03b | lista |
 | [F8.04-editor-dividido](../tareas/F8.04-editor-dividido.md) | Editor: vista dividida y comparar dos archivos | haiku | S | 1.6 | F8.01, F8.04a, F8.04b, F8.04c, F8.04d, F8.04e | bloqueada |
 | [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.04b-git-show](../tareas/F8.04b-git-show.md) | Comparar: `git_show` en `workspace.rs` y método `git.show` de la API | haiku | S | 1.6 | F5.35 | lista |
