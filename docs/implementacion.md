@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 61 | 0 | 0 | 29 | 128 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 62 | 0 | 0 | 29 | 127 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 21 | 0 | 0 | 2 | 6 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 12 | 0 | 0 | 1 | 22 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 250 | 11 | 1 | 71 | 287 | 7 | 627 |
+| **Total** | 251 | 11 | 1 | 71 | 286 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 5 | 7 | 0 | 12 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 46 | 0 | 47 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 132 | 1 | 161 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 131 | 1 | 160 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 32 | 0 | 42 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -676,8 +676,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | bloqueada |
 | [F8.58-modo-zen](../tareas/F8.58-modo-zen.md) | Studio: modo zen (solo el editor) y pantalla completa | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.61-git-descartar-stash](../tareas/F8.61-git-descartar-stash.md) | Git: descartar cambios por archivo o por trozo y guardar cambios aparte (stash) | haiku | S | 1.6 | F5.32, F8.01, F8.61a, F8.61b, F8.61c, F8.61d, F8.61e | bloqueada |
-| [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
-| [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | bloqueada |
+| [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | lista |
 | [F8.61c-git-stash-nucleo](../tareas/F8.61c-git-stash-nucleo.md) | Git: guardar, listar y recuperar cambios aparte (stash) en el demonio | haiku | S | 1.6 | F5.32 | lista |
 | [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | bloqueada |
 | [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | bloqueada |
