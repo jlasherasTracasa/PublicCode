@@ -135,7 +135,7 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 22 | 0 | 0 | 7 | 14 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
-| F5 Interfaces | 33 | 11 | 1 | 8 | 15 | 1 | 69 |
+| F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 112 | 1 | 0 | 41 | 69 | 0 | 223 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 350 | 12 | 1 | 78 | 184 | 7 | 632 |
+| **Total** | 351 | 12 | 1 | 78 | 183 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 72 | 1 | 118 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 71 | 1 | 117 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -396,8 +396,8 @@ El estado se calcula solo (ver «Estados»).
 | [F5.12-ui-base](../tareas/F5.12-ui-base.md) | `apps/ui`: base React + TypeScript + Vite, tema, i18n y `Transport` (http y mock) | haiku | — | — | F5.01 | sustituida |
 | [F5.13-ui-chat](../tareas/F5.13-ui-chat.md) | UI: lista de sesiones y chat con transcripción en vivo | haiku | — | — | F5.12, F5.02 | sustituida |
 | [F5.14-ui-revision](../tareas/F5.14-ui-revision.md) | UI: revisión de cambios (diff unificado y lado a lado) y cola de aprobaciones | haiku | S | 1.6 | F5.03, F8.01, F5.14a, F5.14b, F5.14c, F5.14d, F5.14e | bloqueada |
-| [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | F5.03 | lista |
-| [F5.14b-aprobaciones-recordar-api](../tareas/F5.14b-aprobaciones-recordar-api.md) | API: `approvals.decide` acepta `remember` | haiku | S | 1.6 | F5.14a | bloqueada |
+| [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | F5.03 | hecha |
+| [F5.14b-aprobaciones-recordar-api](../tareas/F5.14b-aprobaciones-recordar-api.md) | API: `approvals.decide` acepta `remember` | haiku | S | 1.6 | F5.14a | lista |
 | [F5.14c-diff-js](../tareas/F5.14c-diff-js.md) | Studio: módulo `diff.js` (parsear un diff unificado y emparejarlo lado a lado, puro) | haiku | M | 1.6 | F8.01 | hecha |
 | [F5.14d-diff-lado-a-lado-studio](../tareas/F5.14d-diff-lado-a-lado-studio.md) | Studio: ver los diffs lado a lado o unificados, con números de línea | haiku | M | 1.6 | F5.14c | lista |
 | [F5.14e-aprobaciones-recordar-studio](../tareas/F5.14e-aprobaciones-recordar-studio.md) | Studio: botón «Permitir y recordar» y procedencia en las aprobaciones | haiku | S | 1.6 | F5.14b, F8.01 | bloqueada |
