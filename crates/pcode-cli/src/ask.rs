@@ -4,8 +4,7 @@
 //! y para encadenar en scripts: lo que llegue por stdin se adjunta como contexto
 //! (`git diff --cached | pcode preguntar "escribe el mensaje de commit"`). Studio lo usa para generar
 //! mensajes de commit, revisar cambios y concretar peticiones.
-use crate::provider::{build_provider, pick_model, system_prompt};
-use pcode_config::Config;
+use crate::provider::{build_provider_or_setup, pick_model, system_prompt};
 use pcode_models::{ChatRequest, Message};
 use std::io::{IsTerminal, Read, Write};
 
@@ -61,8 +60,7 @@ pub fn build_question(root: &std::path::Path, text: &str, stdin: Option<&str>) -
 
 /// Ejecuta `pcode preguntar` y devuelve el código de salida.
 pub async fn ask(a: AskArgs) -> anyhow::Result<i32> {
-    let (cfg, _) = Config::load_layered(&a.config)?;
-    let sel = build_provider(&cfg, a.provider.as_deref())?;
+    let (cfg, sel) = build_provider_or_setup(&a.config, a.provider.as_deref()).await?;
     let model = pick_model(a.model.as_deref(), &cfg, &sel);
     let root = std::env::current_dir()?;
     let stdin = if std::io::stdin().is_terminal() {

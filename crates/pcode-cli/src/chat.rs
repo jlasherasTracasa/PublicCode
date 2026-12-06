@@ -1,5 +1,5 @@
 //! `pcode chat` (y `pcode` sin argumentos en una terminal): conversación con el agente.
-use crate::provider::{build_provider, pick_model, system_prompt};
+use crate::provider::{build_provider_or_setup, pick_model, system_prompt};
 use anyhow::Context;
 use pcode_config::Config;
 use pcode_core::{Agent, AgentConfig, AgentEvent, Approver, Budget, Outcome};
@@ -325,8 +325,7 @@ fn cost_line(spent: f64, price: Option<&pcode_models::Price>, budget: Option<f64
 }
 
 async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
-    let (cfg, _) = Config::load_layered(&a.config)?;
-    let sel = build_provider(&cfg, a.provider.as_deref())?;
+    let (cfg, sel) = build_provider_or_setup(&a.config, a.provider.as_deref()).await?;
     let model = pick_model(a.model.as_deref(), &cfg, &sel);
     let root = std::env::current_dir()?;
     let sys = system_prompt(&cfg, &root);

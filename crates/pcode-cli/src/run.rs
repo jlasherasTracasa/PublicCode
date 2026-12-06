@@ -1,5 +1,5 @@
 //! `pcode run`.
-use crate::provider::{build_provider, pick_model};
+use crate::provider::{build_provider_or_setup, pick_model};
 use pcode_config::Config;
 use pcode_core::{Agent, AgentConfig, Budget, Outcome, StopHook};
 use pcode_policy::{AuditLog, Capabilities, Policy};
@@ -108,7 +108,7 @@ pub async fn run(a: RunArgs) -> anyhow::Result<i32> {
         .await;
     }
     let caps = load_capabilities(&a.config);
-    let sel = build_provider(&cfg, a.provider.as_deref())?;
+    let (cfg, sel) = build_provider_or_setup(&a.config, a.provider.as_deref()).await?;
     let provider = sel.provider.clone();
     let root = std::env::current_dir()?;
     let model = pick_model(a.model.as_deref(), &cfg, &sel);
