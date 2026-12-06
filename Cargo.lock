@@ -2972,6 +2972,7 @@ dependencies = [
  "pcode-lsp",
  "pcode-models",
  "regex",
+ "reqwest",
  "serde",
  "serde_json",
  "tempfile",

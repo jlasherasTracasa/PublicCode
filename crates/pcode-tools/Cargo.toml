@@ -13,6 +13,7 @@ async-trait.workspace = true
 tokio.workspace = true
 regex.workspace = true
 globset.workspace = true
+reqwest.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

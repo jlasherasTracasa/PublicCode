@@ -9,6 +9,7 @@ pub mod outline;
 pub mod read;
 pub mod registry;
 pub mod search;
+pub mod web;
 pub mod which;
 pub mod write;
 
