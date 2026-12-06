@@ -436,6 +436,7 @@ impl LspClient {
                         "synchronization": {"didSave": true},
                         "definition": {"linkSupport": false},
                         "references": {},
+                        "completion": {"completionItem": {"snippetSupport": false}},
                         "formatting": {},
                         "hover": {"contentFormat": ["plaintext", "markdown"]},
                         "rename": {},
@@ -574,6 +575,23 @@ impl LspClient {
             _ => String::new(),
         };
         Ok(text)
+    }
+
+    /// Propuestas de autocompletado en una posición (hay que llamar antes a `sync`).
+    pub async fn completion(
+        &self,
+        rel: &str,
+        line: u32,
+        character: u32,
+    ) -> Result<Vec<completion::CompletionItem>, String> {
+        let v = self
+            .request(
+                "textDocument/completion",
+                self.position(rel, line, character),
+                REQUEST_TIMEOUT,
+            )
+            .await?;
+        Ok(crate::completion::parse_completion(&v))
     }
 
     /// Ediciones para formatear el documento entero (hay que llamar antes a `sync`).
@@ -938,6 +956,9 @@ mod tests {
                     "textDocument/hover" => Some(reply(
                         json!({"contents": {"kind":"markdown","value":"fn doble(x: u32) -> u32"}}),
                     )),
+                    "textDocument/completion" => Some(reply(
+                        json!({"isIncomplete": false, "items": [{"label": "doble", "kind": 3, "detail": "fn(u32) -> u32"}, {"label": "docena", "kind": 6}]}),
+                    )),
                     "textDocument/formatting" => Some(reply(
                         json!([{"range":{"start":{"line":0,"character":2},"end":{"line":0,"character":4}},"newText":" "}]),
                     )),
@@ -1059,6 +1080,20 @@ mod tests {
         assert_eq!(g[0].1[0].message, "tipo incorrecto");
         assert_eq!((g[0].1[0].line, g[0].1[0].end_character), (1, 9));
         assert!(g[1].1.is_empty(), "al corregir se limpian los diagnósticos");
+    }
+
+    #[tokio::test]
+    async fn lsp_completado_lista_propuestas() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        let (c, _got) = fake(&root).await;
+        c.sync("src/main.rs", "fn main() {\n    do\n}\n")
+            .await
+            .unwrap();
+        let items = c.completion("src/main.rs", 1, 6).await.unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].label, "doble");
+        assert_eq!(items[0].kind, "function");
     }
 
     #[tokio::test]
