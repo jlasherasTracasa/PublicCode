@@ -136,7 +136,7 @@ tools/tareas/generar.py --comprobar
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 23 | 0 | 0 | 2 | 19 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 6 | 0 | 0 | 1 | 9 | 0 | 16 |
+| F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 75 | 0 | 0 | 24 | 119 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 301 | 11 | 1 | 59 | 248 | 7 | 627 |
+| **Total** | 302 | 11 | 1 | 58 | 248 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,7 +155,7 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 124 | 1 | 151 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 4 | 25 | 0 | 29 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 25 | 0 | 28 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 34 más.
+…y 33 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -458,7 +458,7 @@ El estado se calcula solo (ver «Estados»).
 | [F6.04-regresion-nocturna](../tareas/F6.04-regresion-nocturna.md) | Regresión nocturna de PublicBench con aviso automático | coordinador | M | 1.4 | F3.13, F0.04, F6.04a, F6.04b | bloqueada |
 | [F6.04a-regresion-comparar-nucleo](../tareas/F6.04a-regresion-comparar-nucleo.md) | Banco: comparar dos ejecuciones y redactar el aviso de regresión (lógica pura) | haiku | S | 1.4 | F3.13 | bloqueada |
 | [F6.04b-regresion-comparar-cli](../tareas/F6.04b-regresion-comparar-cli.md) | CLI: `pcode bench comparar <anterior> <actual>` con umbral y cuerpo del issue | haiku | S | 1.4 | F6.04a | bloqueada |
-| [F6.05-trayectorias](../tareas/F6.05-trayectorias.md) | Puntuación estructural de trayectorias y exportación de trazas | haiku | S | 1.7 | F6.05a, F6.05b | lista |
+| [F6.05-trayectorias](../tareas/F6.05-trayectorias.md) | Puntuación estructural de trayectorias y exportación de trazas | haiku | S | 1.7 | F6.05a, F6.05b | hecha |
 | [F6.05a-trayectorias-tqs](../tareas/F6.05a-trayectorias-tqs.md) | Trayectorias: puntuación estructural `tqs` en tiempo lineal y sin LLM | haiku | M | 1.7 | F3.03 | hecha |
 | [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | hecha |
 
