@@ -1,6 +1,7 @@
 //! `pcoded`: demonio con JSON-RPC, eventos SSE y la página web.
 pub mod approvals;
 pub mod assist;
+pub mod bench_api;
 pub mod debug;
 pub mod flow_api;
 pub use pcode_tools::outline;
