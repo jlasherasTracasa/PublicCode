@@ -61,7 +61,7 @@ El hito «uso diario sin VS Code» llega con p2 a p5; el hito «mejor que VS Cod
 
 1. Se revisa y aprueba un cambio (`openspec show <cambio>`).
 2. El coordinador convierte cada línea de `tasks.md` en una `[[tarea]]` de `tareas/plan.toml`
-   (fase F10 en adelante) con `toca` y `acepta`, y ejecuta `tools/tareas/generar.py`.
+   (fase F13 en adelante) con `toca` y `acepta`, y ejecuta `tools/tareas/generar.py`.
 3. Los agentes hacen las tareas según `AGENTS.md`; cada una termina con su `acepta` en verde.
 4. Al acabar el cambio: `openspec archive <cambio>`, que mueve sus requisitos a `openspec/specs/`.
 

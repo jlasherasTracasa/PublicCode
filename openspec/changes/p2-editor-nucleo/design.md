@@ -32,7 +32,7 @@ dependa de la red (también en `pcode remoto`).
 
 - Escribir un widget de texto es lo más caro del plan (IME, bidireccional, ligaduras) → primera versión solo de izquierda a derecha y monoespaciada; IME probado en X11; lo bidireccional se documenta como límite.
 - egui maqueta en CPU → caché de galeras por línea y tope de líneas maquetadas por fotograma; IDEBench vigila el p95.
-- Dos dependencias nuevas → ADR-0012 (`ropey`, `notify`) antes de la primera tarea.
+- Dos dependencias nuevas → ADR-0013 (`ropey`, `notify`) antes de la primera tarea.
 - Gramáticas de tree-sitter engordan el binario (~1 MB por lenguaje) → característica de Cargo por lenguaje y medida en la CI.
 
 ## Migration Plan

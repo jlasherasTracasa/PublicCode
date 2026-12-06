@@ -1,6 +1,6 @@
 ## 1. Preparación
 
-- [ ] 1.1 ADR-0012: `ropey` y `notify`; añadirlas a AGENTS.md §7 (coordinador)
+- [ ] 1.1 ADR-0013: `ropey` y `notify`; añadirlas a AGENTS.md §7 (coordinador)
 - [ ] 1.2 Guiones de IDEBench `teclear-1000` sobre archivos de 1 000 líneas, 50 000 líneas y 100 MB como criterio de aceptación
 
 ## 2. Crate `pcode-text` (sin interfaz)

@@ -1,0 +1,264 @@
+# Tareas de la fase F13. Índice de fases e hitos: tareas/plan.toml. Tras editar: tools/tareas/generar.py
+# Salen de openspec/changes/p2-editor-nucleo (ADR-0013).
+
+[[tarea]]
+id = "F13.01"
+nombre = "texto-buffer"
+titulo = "`pcode-text`: `Buffer` en cuerda con versión e índices carácter, byte, línea y UTF-16 (openspec p2 2.1)"
+fase = "F13"
+hito = "1.6"
+talla = "M"
+ejecutor = "haiku"
+depende = []
+toca = ["crates/pcode-text/src/buffer.rs"]
+acepta = "cargo test -p pcode-text buffer:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/lib.rs", "crates/pcode-text/Cargo.toml (ropey 1.6 con `cr_lines`: \\n, \\r\\n y \\r son saltos de línea)", "docs/adr/ADR-0013-buffer-y-vigilancia.md"]
+objetivo = '''
+1. Rellena `buffer.rs` con `Pos`, `LineEnding` y `Buffer` (firmas abajo).
+Implementa `Buffer` sobre `ropey::Rope` (campo privado) con un contador de versión y el fin de línea detectado.
+Reglas:
+2. Todas las posiciones son índices de carácter. Toda entrada fuera de rango se **recorta** (nunca hay pánico).
+3. `new` detecta `LineEnding::CrLf` si el primer salto de línea del texto es `\r\n`; si no, `Lf`. El texto se guarda tal cual.
+4. `insert` y `remove` suben la versión en 1 solo si cambian algo (`insert` de "" o `remove` con start >= end no cambian nada).
+5. `len_lines` es el de ropey (un texto que acaba en salto tiene una última línea vacía; "" tiene 1 línea).
+6. `line(n)` devuelve la línea sin su salto (`\r\n`, `\n` o `\r`); fuera de rango, "".
+7. `char_to_pos` / `pos_to_char`: columna en caracteres. `pos_to_char` recorta la línea a la última y la columna al
+   final de la línea **sin** su salto.
+8. `char_to_utf16_pos` / `utf16_pos_to_char`: igual pero la columna cuenta unidades UTF-16 (un emoji fuera del plano
+   básico cuenta 2). Si la columna UTF-16 cae en medio de un par sustituto, se redondea al carácter siguiente.
+9. `char_to_byte` / `byte_to_char`: los de ropey, recortados.
+Documenta con `///` cada elemento público (una frase en español).
+'''
+firmas = '''
+/// Posición en el texto: línea y columna, empezando en 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub struct Pos {
+    pub line: usize,
+    pub col: usize,
+}
+
+/// Fin de línea que usa el archivo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LineEnding {
+    Lf,
+    CrLf,
+}
+
+/// Texto del editor en una cuerda, con versión.
+#[derive(Debug, Clone)]
+pub struct Buffer { /* campos privados: rope: ropey::Rope, version: u64, line_ending: LineEnding */ }
+
+impl Buffer {
+    pub fn new(text: &str) -> Buffer;
+    pub fn text(&self) -> String;
+    pub fn version(&self) -> u64;
+    pub fn line_ending(&self) -> LineEnding;
+    pub fn len_chars(&self) -> usize;
+    pub fn len_lines(&self) -> usize;
+    pub fn line(&self, line: usize) -> String;
+    pub fn slice(&self, start: usize, end: usize) -> String;
+    pub fn insert(&mut self, at: usize, text: &str);
+    pub fn remove(&mut self, start: usize, end: usize);
+    pub fn char_to_pos(&self, ch: usize) -> Pos;
+    pub fn pos_to_char(&self, pos: Pos) -> usize;
+    pub fn char_to_utf16_pos(&self, ch: usize) -> Pos;
+    pub fn utf16_pos_to_char(&self, pos: Pos) -> usize;
+    pub fn char_to_byte(&self, ch: usize) -> usize;
+    pub fn byte_to_char(&self, byte: usize) -> usize;
+}
+'''
+tests = ["buffer_crlf_se_conserva: `new(\"a\\r\\nb\")` → CrLf, `text()` igual, `line(0)` = \"a\"", "buffer_insertar_y_borrar_sube_version: insert y remove suben 1; insert de \"\" y remove vacío no", "buffer_linea_sin_salto: líneas con \\n, \\r\\n y \\r; fuera de rango \"\"", "buffer_posiciones_ida_y_vuelta: para cada carácter de un texto de 3 líneas con tildes, pos_to_char(char_to_pos(c)) == c", "buffer_utf16_cuenta_emoji_como_dos: en \"a😀b\", el carácter 2 está en la columna UTF-16 3, y la columna 3 vuelve al carácter 2", "buffer_recorta_fuera_de_rango: insert(1000, …), remove(5, 1000), slice y pos_to_char con valores enormes no fallan", "buffer_bytes_y_caracteres: en \"ñx\", char_to_byte(1) = 2 y byte_to_char(2) = 1"]
+
+[[tarea]]
+id = "F13.02"
+nombre = "texto-selecciones"
+titulo = "`pcode-text`: `Range` y `Selections` (varios cursores, ordenados, sin solapes) (openspec p2 2.2)"
+fase = "F13"
+hito = "1.6"
+talla = "M"
+ejecutor = "haiku"
+depende = []
+toca = ["crates/pcode-text/src/selection.rs"]
+acepta = "cargo test -p pcode-text selection:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/lib.rs", "openspec/changes/p2-editor-nucleo/specs/editor/spec.md (requisito «Selecciones múltiples»)"]
+objetivo = '''
+1. Rellena `selection.rs` con `Range` y `Selections` (firmas abajo).
+Selecciones puras sobre índices de carácter (no usan `Buffer`).
+2. `Range`: `anchor` es donde empezó la selección y `head` donde está el cursor. `start` = mínimo, `end` = máximo.
+3. `Selections` siempre tiene al menos un rango y está **normalizada**: ordenada por `start` y sin solapes.
+4. Normalizar: ordena por `start`; dos rangos consecutivos `a` y `b` se fusionan si `b.start() < a.end()` o si
+   `b.start() == a.start()`. El fusionado cubre `min(start)..max(end)` y conserva la dirección de `a` (si `a.anchor <=
+   a.head`, el fusionado tiene `anchor = start` y `head = end`; si no, al revés). Los que solo se tocan (`a.end() ==
+   b.start()` con `a` no vacío) no se fusionan.
+5. La principal sigue al rango que la contenía antes de normalizar (si se fusiona, la principal es el fusionado).
+6. `new` con una lista vacía equivale a `single(Range::point(0))`; `primary` fuera de rango se recorta al último.
+7. `push` añade un rango, lo hace principal y normaliza. `map` aplica `f` a cada rango y normaliza.
+8. `clamp(len)` recorta anchor y head de cada rango a `len` y normaliza.
+Documenta con `///` cada elemento público (una frase en español).
+'''
+firmas = '''
+/// Selección: `anchor` es donde empezó y `head` donde está el cursor (índices de carácter).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Range {
+    pub anchor: usize,
+    pub head: usize,
+}
+
+impl Range {
+    pub fn new(anchor: usize, head: usize) -> Range;
+    pub fn point(at: usize) -> Range;
+    pub fn start(&self) -> usize;
+    pub fn end(&self) -> usize;
+    pub fn is_empty(&self) -> bool;
+}
+
+/// Varios cursores o selecciones, ordenados y sin solapes; uno es el principal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Selections { /* campos privados: ranges: Vec<Range>, primary: usize */ }
+
+impl Selections {
+    pub fn single(range: Range) -> Selections;
+    pub fn new(ranges: Vec<Range>, primary: usize) -> Selections;
+    pub fn ranges(&self) -> &[Range];
+    pub fn primary(&self) -> Range;
+    pub fn primary_index(&self) -> usize;
+    pub fn push(&mut self, range: Range);
+    pub fn map<F: FnMut(Range) -> Range>(&self, f: F) -> Selections;
+    pub fn clamp(&mut self, len: usize);
+}
+'''
+tests = ["seleccion_punto_vacio: point(3) está vacío y start = end = 3", "seleccion_normaliza_ordena_y_fusiona: [8..10, 0..2, 1..4, 5..5, 5..5] → [0..4, 5..5, 8..10]; 0..2 y 2..4 no se fusionan", "seleccion_principal_sigue_a_la_fusion: la principal estaba en un rango que se fusiona y sigue siendo ese", "seleccion_push_es_principal: push de un rango lo deja como principal", "seleccion_map_y_clamp: map desplaza +2 todos; clamp(5) recorta y fusiona los que quedan en 5", "seleccion_vacia_es_punto_cero: new(vec![], 7) → un único point(0) principal", "seleccion_conserva_direccion: fusionar un rango hacia atrás (anchor > head) con otro mantiene anchor > head"]
+
+[[tarea]]
+id = "F13.03"
+nombre = "texto-transacciones"
+titulo = "`pcode-text`: `Transaction` (cambios a la vez, inversa, mapear posiciones y selecciones) (openspec p2 2.3)"
+fase = "F13"
+hito = "1.6"
+talla = "M"
+ejecutor = "haiku"
+depende = ["F13.01", "F13.02"]
+toca = ["crates/pcode-text/src/transaction.rs", "crates/pcode-text/src/lib.rs", "crates/pcode-text/Cargo.toml"]
+acepta = "cargo test -p pcode-text transaction:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/buffer.rs (API pública)", "crates/pcode-text/src/selection.rs (API pública)", "openspec/changes/p2-editor-nucleo/design.md (fila «Ediciones»)"]
+objetivo = '''
+1. Crea `transaction.rs` con `Change`, `Assoc`, `TxError` y `Transaction` (firmas abajo).
+Una transacción es una lista de `Change` expresados sobre el texto **anterior** a aplicarla, ordenados por `start` y sin
+solapes. Es la única forma de editar: el deshacer, el LSP incremental y tree-sitter consumirán lo mismo.
+2. `new`: ordena por `start` (estable). Error `Overlap` si `b.start < a.end` para dos consecutivos; dos inserciones
+   (start == end) en la misma posición se permiten y se aplican en el orden dado. Un `Change` con `start > end` → `Overlap`.
+3. `apply`: `OutOfRange` (sin tocar el buffer) si algún `end > buf.len_chars()`. Si no, aplica cada cambio de **atrás
+   hacia delante** con `Buffer::remove` + `Buffer::insert` y devuelve la transacción inversa: aplicar la inversa deja el
+   texto exactamente como estaba. La inversa se expresa sobre el texto nuevo: el cambio i empieza en
+   `start_i + Σ_{j<i}(len(text_j) − (end_j − start_j))` (longitudes en caracteres).
+4. `map_pos(pos, assoc)`: dónde queda `pos` tras aplicar. Antes de un cambio: igual. Después: desplazada. Dentro del
+   rango borrado: al principio (`Before`) o al final del texto insertado (`After`). En una inserción en la misma posición:
+   `Before` se queda delante y `After` pasa detrás.
+5. `map_selections`: aplica `map_pos(.., After)` a anchor y head de cada rango y normaliza (usa `Selections::map`).
+6. `from_selections(sel, text)`: un `Change` por rango que sustituye el rango por `text` (escribir con varios cursores).
+7. Añade `pub mod transaction;` a `lib.rs` y su fila a la tabla del comentario del crate; `thiserror` (workspace) a Cargo.toml.
+'''
+firmas = '''
+use crate::buffer::Buffer;
+use crate::selection::Selections;
+
+/// Sustituir `[start, end)` (caracteres del texto anterior) por `text`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Change {
+    pub start: usize,
+    pub end: usize,
+    pub text: String,
+}
+
+/// Hacia qué lado se mueve una posición que coincide con un cambio.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Assoc {
+    Before,
+    After,
+}
+
+/// Error al construir o aplicar una transacción.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum TxError {
+    #[error("los cambios se solapan")]
+    Overlap,
+    #[error("un cambio queda fuera del texto")]
+    OutOfRange,
+}
+
+/// Cambios ordenados y sin solapes que se aplican a la vez.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Transaction { /* campo privado: changes: Vec<Change> */ }
+
+impl Transaction {
+    pub fn new(changes: Vec<Change>) -> Result<Transaction, TxError>;
+    pub fn insert(at: usize, text: &str) -> Transaction;
+    pub fn delete(start: usize, end: usize) -> Transaction;
+    pub fn from_selections(sel: &Selections, text: &str) -> Transaction;
+    pub fn changes(&self) -> &[Change];
+    pub fn is_empty(&self) -> bool;
+    pub fn apply(&self, buf: &mut Buffer) -> Result<Transaction, TxError>;
+    pub fn map_pos(&self, pos: usize, assoc: Assoc) -> usize;
+    pub fn map_selections(&self, sel: &Selections) -> Selections;
+}
+'''
+tests = ["transaccion_aplicar_e_invertir: tres cambios (insertar, borrar, sustituir) sobre un texto con tildes; aplicar la inversa devuelve el texto original", "transaccion_solape_es_error: [0..3, 2..4] → Overlap; start > end → Overlap", "transaccion_fuera_de_rango_no_toca: end > len → OutOfRange y el buffer y su versión no cambian", "transaccion_mapear_posiciones: antes, después, dentro de un borrado y en la misma posición de una inserción con Before y After", "transaccion_escribir_con_tres_cursores: from_selections con tres puntos y \"x\"; las selecciones mapeadas quedan detrás de cada x", "transaccion_ida_y_vuelta_aleatoria: con un generador lineal congruente de semilla fija (sin dependencias), 200 transacciones aleatorias válidas: apply + apply(inversa) deja el texto igual"]
+
+[[tarea]]
+id = "F13.04"
+nombre = "texto-historial"
+titulo = "`pcode-text`: `History`, deshacer en árbol con agrupación por tiempo (openspec p2 2.4)"
+fase = "F13"
+hito = "1.6"
+talla = "M"
+ejecutor = "haiku"
+depende = ["F13.03"]
+toca = ["crates/pcode-text/src/history.rs", "crates/pcode-text/src/lib.rs"]
+acepta = "cargo test -p pcode-text history:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/transaction.rs (API pública)", "crates/pcode-text/src/selection.rs (API pública)", "openspec/changes/p2-editor-nucleo/specs/editor/spec.md (requisito «Ediciones como transacciones reversibles»)"]
+objetivo = '''
+1. Crea `history.rs` con `GROUP_MS` e `History` (firmas abajo).
+Árbol de deshacer. El nodo 0 es la raíz (estado inicial, sin pasos). Cada nodo guarda su padre, sus hijos (en orden de
+creación), una lista de pasos `(transacción, inversa)`, las selecciones de antes y de después y la hora (ms) del último paso.
+2. `commit(tx, inverse, before, after, now_ms)`: si el nodo actual no es la raíz, `now_ms − hora_actual < GROUP_MS`,
+   el nodo actual no tiene hijos y **todos** los cambios de `tx` y de los pasos del nodo actual son inserciones
+   (`start == end`) sin salto de línea en el texto, añade el paso al nodo actual (actualiza `after` y la hora). Si no, crea un
+   hijo del actual y pasa a él. Una `tx` vacía no hace nada.
+3. `undo(buf)`: si el actual es la raíz → `None`. Si no, aplica las inversas de sus pasos en orden **inverso**, pasa al padre y
+   devuelve `Some(before)` del nodo deshecho.
+4. `redo(buf)`: si el actual no tiene hijos → `None`. Si no, va al **último** hijo creado, aplica sus transacciones en orden y
+   devuelve `Some(after)`.
+5. `jump_to(node, buf)`: deshace hasta el antepasado común y rehace el camino hasta `node`; devuelve las selecciones del
+   último paso (`after` de `node`, o `before` del último nodo deshecho si `node` es antepasado del actual). Nodo
+   inexistente → `None` sin tocar nada.
+6. Los errores de `Transaction::apply` no deberían ocurrir; si ocurren, para y devuelve `None`.
+7. Añade `pub mod history;` a `lib.rs` y su fila a la tabla del comentario.
+'''
+firmas = '''
+use crate::buffer::Buffer;
+use crate::selection::Selections;
+use crate::transaction::Transaction;
+
+/// Milisegundos dentro de los que se agrupan las inserciones seguidas en un solo paso de deshacer.
+pub const GROUP_MS: u64 = 500;
+
+/// Árbol de deshacer: no se pierde una rama al deshacer y volver a escribir.
+#[derive(Debug, Clone)]
+pub struct History { /* campos privados: nodes: Vec<Node>, current: usize */ }
+
+impl History {
+    pub fn new() -> History;
+    pub fn commit(&mut self, tx: Transaction, inverse: Transaction, before: Selections, after: Selections, now_ms: u64);
+    pub fn undo(&mut self, buf: &mut Buffer) -> Option<Selections>;
+    pub fn redo(&mut self, buf: &mut Buffer) -> Option<Selections>;
+    pub fn jump_to(&mut self, node: usize, buf: &mut Buffer) -> Option<Selections>;
+    pub fn can_undo(&self) -> bool;
+    pub fn can_redo(&self) -> bool;
+    pub fn current(&self) -> usize;
+    pub fn len(&self) -> usize;
+    pub fn is_empty(&self) -> bool;
+}
+
+impl Default for History { fn default() -> History; }
+'''
+tests = ["historial_deshacer_y_rehacer: dos ediciones separadas 1 s; undo dos veces vuelve al original; redo dos veces al final", "historial_agrupa_letras_seguidas: «h», «o», «l», «a» a 100 ms → un undo las quita todas", "historial_no_agrupa_saltos_de_linea_ni_borrados: un \\n o un borrado abre paso nuevo", "historial_rama_conservada: escribir A, undo, escribir B; jump_to(nodo de A) deja el texto con A", "historial_devuelve_selecciones: undo devuelve `before` y redo `after` del paso", "historial_raiz_sin_deshacer: en un historial nuevo undo y redo devuelven None y can_undo es false"]

@@ -161,6 +161,16 @@ pub struct App {
     pub suggestions: Vec<String>,
     /// Sugerencia seleccionada.
     pub suggestion: usize,
+    /// Se pulsó Ctrl+X y se espera la segunda tecla.
+    pub leader: bool,
+    /// Título de la sesión (vacío si no tiene).
+    pub title: String,
+    /// Archivos tocados en la sesión.
+    pub changes: Vec<pcode_core::FileChange>,
+    /// La barra lateral está pedida.
+    pub show_side: bool,
+    /// Conversaciones guardadas del proyecto.
+    pub sessions: Vec<crate::tree::SessionItem>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -266,6 +276,11 @@ impl App {
             files: vec![],
             suggestions: vec![],
             suggestion: 0,
+            leader: false,
+            title: String::new(),
+            changes: vec![],
+            show_side: false,
+            sessions: vec![],
         }
     }
 
@@ -281,6 +296,16 @@ impl App {
 
     fn refresh_suggestions(&mut self) {
         self.suggestion = 0;
+        if let Some(prefix) = self.input.strip_prefix('/')
+            && !self.input.chars().any(char::is_whitespace)
+        {
+            self.suggestions = crate::commands::matching(prefix, self.lang)
+                .into_iter()
+                .take(8)
+                .map(|spec| format!("/{}", crate::commands::display_name(spec, self.lang)))
+                .collect();
+            return;
+        }
         self.suggestions = match self.mention_token() {
             Some(q) if !self.files.is_empty() => best_matches(&self.files, q, 8),
             _ => vec![],
@@ -289,6 +314,11 @@ impl App {
 
     fn complete_mention(&mut self) {
         if let Some(path) = self.suggestions.get(self.suggestion).cloned() {
+            if path.starts_with('/') {
+                self.input = format!("{path} ");
+                self.suggestions.clear();
+                return;
+            }
             let start = self
                 .input
                 .rfind(char::is_whitespace)
@@ -443,6 +473,10 @@ impl App {
                 None => vec![],
             };
         }
+        if self.leader {
+            self.leader = false;
+            return self.leader_key(k);
+        }
         if !self.suggestions.is_empty() {
             match k.code {
                 KeyCode::Up => {
@@ -453,7 +487,21 @@ impl App {
                     self.suggestion = (self.suggestion + 1).min(self.suggestions.len() - 1);
                     return vec![];
                 }
-                KeyCode::Tab | KeyCode::Enter => {
+                KeyCode::Tab => {
+                    self.complete_mention();
+                    return vec![];
+                }
+                KeyCode::Enter => {
+                    let orden = self
+                        .suggestions
+                        .get(self.suggestion)
+                        .filter(|s| s.starts_with('/'))
+                        .cloned();
+                    if let Some(orden) = orden {
+                        self.input = orden;
+                        self.suggestions.clear();
+                        return self.submit();
+                    }
                     self.complete_mention();
                     return vec![];
                 }
@@ -473,13 +521,7 @@ impl App {
 
     fn key_main(&mut self, k: KeyEvent, ctrl: bool) -> Vec<Command> {
         match k.code {
-            KeyCode::BackTab => {
-                self.plan = !self.plan;
-                self.entries.push(Entry::Info(
-                    t(self.lang, if self.plan { "plan_on" } else { "plan_off" }).into(),
-                ));
-                vec![Command::SetPlan(self.plan)]
-            }
+            KeyCode::BackTab => self.toggle_plan(),
             KeyCode::Char('c') if ctrl => {
                 if self.busy {
                     vec![Command::Cancel]
@@ -497,6 +539,10 @@ impl App {
             }
             KeyCode::Char('u') if ctrl => {
                 self.input.clear();
+                vec![]
+            }
+            KeyCode::Char('x') if ctrl => {
+                self.leader = true;
                 vec![]
             }
             KeyCode::Esc if self.busy => vec![Command::Cancel],
@@ -534,8 +580,12 @@ impl App {
                 vec![]
             }
             KeyCode::Tab => {
-                self.input.push_str("    ");
-                vec![]
+                if self.input.is_empty() {
+                    self.toggle_plan()
+                } else {
+                    self.input.push_str("    ");
+                    vec![]
+                }
             }
             KeyCode::Char(c) if !ctrl => {
                 self.input.push(c);
@@ -544,6 +594,45 @@ impl App {
             }
             _ => vec![],
         }
+    }
+
+    /// Segunda tecla tras Ctrl+X: atajos de órdenes frecuentes. Cualquier otra tecla cancela.
+    fn leader_key(&mut self, k: KeyEvent) -> Vec<Command> {
+        let orden = match k.code {
+            KeyCode::Char('n') => "/nuevo",
+            KeyCode::Char('u') => "/deshacer",
+            KeyCode::Char('r') => "/rehacer",
+            KeyCode::Char('c') => "/compactar",
+            KeyCode::Char('h') => "/ayuda",
+            KeyCode::Char('q') => "/salir",
+            KeyCode::Char('m') => {
+                self.input = "/modelo ".into();
+                return vec![];
+            }
+            KeyCode::Char('t') => {
+                self.theme = self.theme.next();
+                self.entries
+                    .push(Entry::Info(t(self.lang, "theme_changed").into()));
+                return vec![];
+            }
+            KeyCode::Char('b') => {
+                self.show_side = !self.show_side;
+                return vec![];
+            }
+            _ => return vec![],
+        };
+        self.suggestions.clear();
+        self.input = orden.into();
+        self.submit()
+    }
+
+    /// Alterna el modo plan y deja constancia en la transcripción.
+    fn toggle_plan(&mut self) -> Vec<Command> {
+        self.plan = !self.plan;
+        self.entries.push(Entry::Info(
+            t(self.lang, if self.plan { "plan_on" } else { "plan_off" }).into(),
+        ));
+        vec![Command::SetPlan(self.plan)]
     }
 
     fn browse(&mut self, up: bool) {
@@ -585,6 +674,8 @@ impl App {
                 "nuevo" | "new" => {
                     self.entries = vec![Entry::Info(t(self.lang, "new").into())];
                     self.usage = Usage::default();
+                    self.title.clear();
+                    self.changes.clear();
                     vec![Command::New]
                 }
                 "modelo" | "model" if arg.is_empty() => {
@@ -665,6 +756,15 @@ impl App {
                 return vec![];
             }
             return vec![Command::Shell(cmd)];
+        }
+        if self.title.is_empty() {
+            self.title = text
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .chars()
+                .take(40)
+                .collect();
         }
         self.entries.push(Entry::User(text.clone()));
         self.busy = true;
@@ -916,6 +1016,61 @@ mod tests {
     }
 
     #[test]
+    fn paleta_sugiere_al_escribir_barra() {
+        let mut a = app();
+        typed(&mut a, "/desh");
+        assert_eq!(a.suggestions, vec!["/deshacer"]);
+        a.update(key(KeyCode::Backspace));
+        a.update(key(KeyCode::Backspace));
+        a.update(key(KeyCode::Backspace));
+        a.update(key(KeyCode::Backspace));
+        assert_eq!(a.input, "/");
+        assert_eq!(a.suggestions.len(), 8);
+        assert_eq!(a.suggestions[0], "/ayuda");
+    }
+
+    #[test]
+    fn paleta_tab_completa_con_espacio() {
+        let mut a = app();
+        typed(&mut a, "/mo");
+        a.update(key(KeyCode::Tab));
+        assert_eq!(a.input, "/modelo ");
+        assert!(a.suggestions.is_empty());
+    }
+
+    #[test]
+    fn modo_tab_con_entrada_vacia_alterna_plan() {
+        let mut a = app();
+        assert_eq!(a.update(key(KeyCode::Tab)), vec![Command::SetPlan(true)]);
+        assert!(a.plan);
+        assert_eq!(a.update(key(KeyCode::Tab)), vec![Command::SetPlan(false)]);
+        assert!(!a.plan);
+    }
+
+    #[test]
+    fn modo_tab_con_texto_inserta_espacios() {
+        let mut a = app();
+        typed(&mut a, "a");
+        assert!(a.update(key(KeyCode::Tab)).is_empty());
+        assert_eq!(a.input, "a    ");
+        assert!(!a.plan);
+    }
+
+    #[test]
+    fn paleta_intro_ejecuta_la_elegida() {
+        let mut a = app();
+        typed(&mut a, "/sal");
+        assert_eq!(a.update(key(KeyCode::Enter)), vec![Command::Quit]);
+    }
+
+    #[test]
+    fn paleta_no_aparece_con_argumento() {
+        let mut a = app();
+        typed(&mut a, "/modelo x");
+        assert!(a.suggestions.is_empty());
+    }
+
+    #[test]
     fn chat_modo_plan_y_orden_de_shell() {
         let mut a = app();
         assert_eq!(
@@ -961,5 +1116,69 @@ mod tests {
         assert!(!a.busy);
         assert_eq!(a.usage.input_tokens, 5);
         assert_eq!(a.entries.last(), Some(&Entry::Error("✗ fallo".into())));
+    }
+
+    #[test]
+    fn lateral_titulo_sale_del_primer_mensaje() {
+        let mut a = app();
+        typed(&mut a, "arregla el test");
+        a.update(key(KeyCode::Enter));
+        assert_eq!(a.title, "arregla el test");
+        a.busy = false;
+        typed(&mut a, "otra cosa");
+        a.update(key(KeyCode::Enter));
+        assert_eq!(a.title, "arregla el test");
+        typed(&mut a, "/nuevo");
+        a.update(key(KeyCode::Enter));
+        assert_eq!(a.title, "");
+        assert!(a.changes.is_empty());
+    }
+
+    #[test]
+    fn lateral_ctrl_x_b_alterna() {
+        let mut a = app();
+        assert!(!a.show_side);
+        a.update(ctrl('x'));
+        assert!(a.update(key(KeyCode::Char('b'))).is_empty());
+        assert!(a.show_side);
+        a.update(ctrl('x'));
+        a.update(key(KeyCode::Char('b')));
+        assert!(!a.show_side);
+    }
+
+    #[test]
+    fn lider_ctrl_x_n_nueva_sesion() {
+        let mut a = app();
+        a.update(ctrl('x'));
+        assert!(a.leader);
+        assert_eq!(a.update(key(KeyCode::Char('n'))), vec![Command::New]);
+        assert!(!a.leader);
+    }
+
+    #[test]
+    fn lider_m_prepara_la_orden_de_modelo() {
+        let mut a = app();
+        a.update(ctrl('x'));
+        assert!(a.update(key(KeyCode::Char('m'))).is_empty());
+        assert_eq!(a.input, "/modelo ");
+        assert!(!a.leader);
+    }
+
+    #[test]
+    fn lider_t_cambia_de_tema() {
+        let mut a = app();
+        let antes = a.theme;
+        a.update(ctrl('x'));
+        assert!(a.update(key(KeyCode::Char('t'))).is_empty());
+        assert!(a.theme != antes);
+    }
+
+    #[test]
+    fn lider_tecla_desconocida_cancela() {
+        let mut a = app();
+        a.update(ctrl('x'));
+        assert!(a.update(key(KeyCode::Char('z'))).is_empty());
+        assert!(a.input.is_empty());
+        assert!(!a.leader);
     }
 }

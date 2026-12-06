@@ -1,4 +1,4 @@
-//! Modelo de texto del editor de PublicCode, sin interfaz (openspec `p2-editor-nucleo`, ADR-0012).
+//! Modelo de texto del editor de PublicCode, sin interfaz (openspec `p2-editor-nucleo`, ADR-0013).
 //!
 //! | Módulo | Qué es |
 //! |---|---|
