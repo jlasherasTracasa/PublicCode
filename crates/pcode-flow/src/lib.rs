@@ -1,5 +1,6 @@
 //! Flujos de tareas: DAG, estado por eventos, planificación, aceptación, reintentos, integración, CI.
 pub mod accept;
+pub mod brief;
 pub mod ci;
 pub mod dag;
 pub mod events;
@@ -9,6 +10,7 @@ pub mod runner;
 pub mod scheduler;
 pub mod task;
 
+pub use brief::{Brief, parse_brief};
 pub use dag::Dag;
 pub use events::{FlowEvent, FlowState, TaskState};
 pub use task::{Mode, TaskDef};
