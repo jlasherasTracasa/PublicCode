@@ -531,9 +531,11 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
         persist.saved = msgs.len();
         Some(msgs)
     });
+    let custom = pcode_skills::load_commands(&command_dirs(&root));
     pcode_tui::run_tui(
         p.agent,
         pcode_tui::TuiOptions {
+            custom,
             model: p.model,
             history: p.history,
             approve_all: a.approve_all,
