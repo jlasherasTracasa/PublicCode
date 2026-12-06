@@ -1,9 +1,13 @@
-//! Lógica pura de ramas de git: parseo de `git branch --format=…` y validación de nombres.
-//! No lanza `git` ni toca el disco; los argumentos que devuelve se pasan a `std::process::Command`
-//! como argumentos separados.
+//! Ramas de git: parseo de `git branch --format=…`, validación de nombres y sincronización
+//! (`pull` y `push`) con tiempo máximo. Los argumentos se pasan a git como argumentos separados.
 
 use crate::workspace::WsResult;
 use std::path::Path;
+use std::process::Stdio;
+use std::time::Duration;
+
+/// Tiempo máximo de `pull` y `push`.
+pub const SYNC_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// Formato de `git branch` que entiende `parse_branches`.
 pub const BRANCH_FORMAT: &str = "%(refname:short)%09%(HEAD)%09%(upstream:short)";
@@ -106,6 +110,78 @@ pub fn git_checkout(root: &Path, name: &str, create: bool) -> WsResult<()> {
     // `--` final: `name` es siempre una rama, nunca una ruta de archivo.
     crate::workspace::git(root, &["checkout", name, "--"])?;
     Ok(())
+}
+
+/// Lanza git sin terminal y con tiempo máximo; devuelve su salida.
+/// Sin terminal (`GIT_TERMINAL_PROMPT=0`) git falla en vez de pedir usuario o contraseña.
+pub async fn run_git(root: &Path, args: &[String], timeout: Duration) -> WsResult<String> {
+    let mut cmd = tokio::process::Command::new("git");
+    cmd.arg("-C")
+        .arg(root)
+        .args(args)
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .stdin(Stdio::null())
+        .kill_on_drop(true);
+    let out = tokio::time::timeout(timeout, cmd.output())
+        .await
+        .map_err(|_| format!("git tardó más de {} s", timeout.as_secs()))?
+        .map_err(|e| format!("no se pudo lanzar git: {e}"))?;
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    if out.status.success() {
+        Ok(format!("{stdout}{stderr}").trim().to_string())
+    } else {
+        let motivo = if stderr.trim().is_empty() {
+            stdout.trim()
+        } else {
+            stderr.trim()
+        };
+        Err(if motivo.is_empty() {
+            "git falló sin mensaje".to_string()
+        } else {
+            motivo.to_string()
+        })
+    }
+}
+
+/// Rama actual con nombre válido; `Err` si no hay rama actual.
+fn rama_actual(root: &Path) -> WsResult<Branch> {
+    let rama = git_branches(root)?
+        .into_iter()
+        .find(|b| b.current)
+        .ok_or_else(|| "no hay rama actual".to_string())?;
+    valid_branch_name(&rama.name)?;
+    Ok(rama)
+}
+
+/// `git pull --ff-only` de la rama actual.
+pub async fn git_pull(root: &Path) -> WsResult<String> {
+    let rama = rama_actual(root)?;
+    if rama.upstream.is_none() {
+        return Err("la rama no sigue a ninguna rama remota: haz push primero".into());
+    }
+    run_git(
+        root,
+        &["pull".to_string(), "--ff-only".to_string()],
+        SYNC_TIMEOUT,
+    )
+    .await
+}
+
+/// `git push` de la rama actual (configura `origin` como remota si no la tenía). Nunca fuerza.
+pub async fn git_push(root: &Path) -> WsResult<String> {
+    if crate::workspace::git(root, &["remote"])?.trim().is_empty() {
+        return Err(
+            "este repositorio no tiene remoto: añade uno con `git remote add origin <url>`".into(),
+        );
+    }
+    let rama = rama_actual(root)?;
+    run_git(
+        root,
+        &push_args(&rama.name, rama.upstream.as_deref()),
+        SYNC_TIMEOUT,
+    )
+    .await
 }
 
 #[cfg(test)]
@@ -236,5 +312,95 @@ mod locales {
         let r = d.path();
         // `a.txt` existe como archivo pero no como rama: debe fallar, no restaurar el archivo.
         assert!(git_checkout(r, "a.txt", false).is_err());
+    }
+}
+
+#[cfg(test)]
+mod remoto {
+    use super::*;
+    use std::process::Command;
+
+    /// Ejecuta git síncrono en `dir`; falla el test si no sale bien.
+    fn g(dir: &Path, args: &[&str]) {
+        let ok = Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args)
+            .output()
+            .unwrap()
+            .status
+            .success();
+        assert!(ok, "{args:?}");
+    }
+
+    /// Repo temporal con una rama `main` y un commit; sin remoto. Usa identidad local de prueba.
+    fn repo() -> tempfile::TempDir {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        g(r, &["init", "-q", "-b", "main"]);
+        g(r, &["config", "user.email", "t@t"]);
+        g(r, &["config", "user.name", "t"]);
+        std::fs::write(r.join("a.txt"), "uno\n").unwrap();
+        g(r, &["add", "."]);
+        g(r, &["commit", "-qm", "inicio"]);
+        d
+    }
+
+    /// Repo desnudo local dentro de `dir` para usar como `origin`; no hay red.
+    fn remoto_bare(dir: &Path) -> std::path::PathBuf {
+        let remoto = dir.join("remoto.git");
+        let ok = Command::new("git")
+            .args(["init", "-q", "--bare"])
+            .arg(&remoto)
+            .output()
+            .unwrap()
+            .status
+            .success();
+        assert!(ok, "no se pudo crear el remoto de prueba");
+        remoto
+    }
+
+    #[tokio::test]
+    async fn push_sin_remoto_da_error_claro() {
+        let d = repo();
+        let err = git_push(d.path()).await.unwrap_err();
+        assert!(err.contains("no tiene remoto"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn push_y_pull_con_remoto_local() {
+        let d = repo();
+        let r = d.path();
+        let bare = tempfile::tempdir().unwrap();
+        let remoto = remoto_bare(bare.path());
+        g(r, &["remote", "add", "origin", remoto.to_str().unwrap()]);
+        git_push(r).await.unwrap();
+        let ramas = git_branches(r).unwrap();
+        assert!(
+            ramas
+                .iter()
+                .any(|b| b.name == "main" && b.current && b.upstream.is_some())
+        );
+        assert!(git_pull(r).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn pull_sin_rama_remota_avisa() {
+        let d = repo();
+        let r = d.path();
+        let bare = tempfile::tempdir().unwrap();
+        let remoto = remoto_bare(bare.path());
+        g(r, &["remote", "add", "origin", remoto.to_str().unwrap()]);
+        let err = git_pull(r).await.unwrap_err();
+        assert!(err.contains("no sigue a ninguna rama remota"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn git_con_tiempo_maximo() {
+        let d = repo();
+        match run_git(d.path(), &["log".to_string()], Duration::from_millis(1)).await {
+            Ok(_) => {}
+            Err(e) => assert!(e.contains("git tardó más de"), "{e}"),
+        }
     }
 }
