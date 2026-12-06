@@ -29,6 +29,9 @@ pub struct ChatArgs {
     /// Retoma la última conversación de este directorio.
     #[arg(long = "continuar")]
     pub resume: bool,
+    /// Retoma la conversación con ese número (ver `pcode sesiones`).
+    #[arg(long = "sesion", conflicts_with = "resume")]
+    pub session: Option<i64>,
     /// Aprueba sin preguntar las acciones que la política pide confirmar (las denegadas siguen
     /// denegadas).
     #[arg(long = "aprobar-todo")]
@@ -56,6 +59,7 @@ impl ChatArgs {
             model: None,
             provider: None,
             resume: false,
+            session: None,
             approve_all: false,
             max_steps: 100,
             config: PathBuf::from("pcode.toml"),
@@ -337,8 +341,18 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
     };
     let mut history: Vec<Message> = vec![];
     let mut resumed = None;
-    if a.resume
-        && let Some((sid, mut msgs)) = load_last(&persist.store)
+    let mut retomada = None;
+    if let Some(id) = a.session {
+        match load_session(&persist.store, id) {
+            Some(msgs) => retomada = Some((id, msgs)),
+            None => {
+                anyhow::bail!("no existe la sesión {id} en este proyecto (mira `pcode sesiones`)")
+            }
+        }
+    } else if a.resume {
+        retomada = load_last(&persist.store);
+    }
+    if let Some((sid, mut msgs)) = retomada
         && !msgs.is_empty()
     {
         if msgs.first().is_some_and(|m| m.role == Role::System) {
@@ -896,7 +910,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
     for n in &notices {
         eprintln!("{}", style.dim(&format!("· {n}")));
     }
-    if a.resume {
+    if a.resume || a.session.is_some() {
         match resumed {
             Some((sid, n)) => println!(
                 "{}",
