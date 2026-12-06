@@ -7,6 +7,7 @@ pub mod app;
 pub mod commands;
 pub mod i18n;
 pub mod markdown;
+pub mod picker;
 pub mod render;
 pub mod run;
 pub mod side;
