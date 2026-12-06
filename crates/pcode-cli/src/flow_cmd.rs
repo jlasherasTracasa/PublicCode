@@ -46,6 +46,9 @@ pub enum FlowCmd {
         /// Archivo de configuración.
         #[arg(long, default_value = "pcode.toml")]
         config: PathBuf,
+        /// No rechazar los cambios fuera de la lista `toca` de cada tarea.
+        #[arg(long)]
+        sin_toca: bool,
     },
     /// Muestra el estado del flujo.
     Estado {
@@ -166,6 +169,7 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             escalar,
             ciclos,
             config,
+            sin_toca,
         } => {
             let conf = Config::load(&config)?;
             let mut backends: HashMap<String, Arc<dyn Backend>> = HashMap::new();
@@ -189,6 +193,7 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                 } else {
                     Network::None
                 },
+                enforce_scope: !sin_toca,
             };
             let mut r = runner(&tareas, cfg, backends)?;
             let s = r

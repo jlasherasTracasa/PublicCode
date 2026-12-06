@@ -5,6 +5,8 @@ use crate::events::{FlowEvent, FlowState, TaskState, load, persist};
 use crate::integrate::integrate;
 use crate::retry::{RetryPolicy, build_handoff, next_backend};
 use crate::scheduler::{Flags, Limits, plan};
+use crate::scope::{allowed_paths, outside_scope};
+use crate::task::TaskDef;
 use pcode_backends::{Backend, Handoff, Job};
 use pcode_sandbox::{Network, Sandbox, SandboxSpec};
 use pcode_store::Store;
@@ -27,6 +29,8 @@ pub struct RunnerCfg {
     pub task_timeout: Duration,
     /// Red de las sandboxes.
     pub network: Network,
+    /// Rechazar los intentos que cambian archivos fuera de `toca`.
+    pub enforce_scope: bool,
 }
 
 /// Resumen de un ciclo.
@@ -42,6 +46,24 @@ pub struct TickSummary {
     pub failed: Vec<String>,
     /// Bloqueadas.
     pub blocked: Vec<String>,
+}
+
+/// Mensaje de rechazo si `changes` toca rutas fuera de la lista de la tarea (None = todo en regla).
+pub fn scope_failure(
+    task: &TaskDef,
+    changes: &[pcode_sandbox::Change],
+    enforce: bool,
+) -> Option<String> {
+    if !enforce {
+        return None;
+    }
+    let rutas: Vec<String> = changes.iter().map(|c| c.path.clone()).collect();
+    let fuera = outside_scope(&rutas, &allowed_paths(task), &task.id);
+    if fuera.is_empty() {
+        None
+    } else {
+        Some(format!("fuera de toca: {}", fuera.join(", ")))
+    }
 }
 
 /// Primera línea con texto que no sea un comentario HTML de cabecera, sin `#`.
@@ -137,7 +159,13 @@ impl Runner {
             .await
             .map_err(|e| e.to_string())?;
         let key = crate::accept::key_lines(&out, 20);
-        let ok = st.code == 0;
+        let changes = sandbox.changes().map_err(|e| e.to_string())?;
+        let fuera = scope_failure(t, &changes, self.cfg.enforce_scope);
+        // Una aceptación que pasa con cambios fuera de `toca` cuenta como fallida.
+        let (ok, key) = match (st.code == 0, fuera) {
+            (true, Some(msg)) => (false, vec![msg]),
+            (pasa, _) => (pasa, key),
+        };
         let handoff = if ok {
             None
         } else {
@@ -147,12 +175,7 @@ impl Runner {
                 key_lines: key.clone(),
                 output_path: PathBuf::new(),
             };
-            Some(build_handoff(
-                attempt,
-                &res,
-                &acc,
-                &sandbox.changes().map_err(|e| e.to_string())?,
-            ))
+            Some(build_handoff(attempt, &res, &acc, &changes))
         };
         Ok(Done {
             id,
@@ -378,6 +401,7 @@ mod tests {
             },
             task_timeout: Duration::from_secs(60),
             network: Network::None,
+            enforce_scope: true,
         };
         Some((d, Runner::new(Dag::new(tasks).unwrap(), store, sid, b, cfg)))
     }
@@ -482,6 +506,7 @@ mod tests {
                 },
                 task_timeout: Duration::from_secs(1),
                 network: Network::None,
+                enforce_scope: true,
             },
         );
         let md = r.status_md().unwrap();
@@ -489,6 +514,55 @@ mod tests {
             md.contains("# Estado del flujo")
                 && md.contains("## Requiere coordinador")
                 && md.contains("A")
+        );
+    }
+
+    fn tarea_con_toca(id: &str, toca: &[&str]) -> TaskDef {
+        let mut x = t(id, &[], "true", Mode::Isolated);
+        x.touches = toca.iter().map(|s| s.to_string()).collect();
+        x
+    }
+    fn cambio(path: &str) -> pcode_sandbox::Change {
+        pcode_sandbox::Change {
+            path: path.into(),
+            kind: pcode_sandbox::ChangeKind::Added,
+        }
+    }
+
+    #[test]
+    fn fuera_de_toca_da_mensaje() {
+        let tarea = tarea_con_toca("T1", &["permitido.txt"]);
+        let changes = vec![cambio("permitido.txt"), cambio("otro.txt")];
+        assert_eq!(
+            scope_failure(&tarea, &changes, true),
+            Some("fuera de toca: otro.txt".to_string())
+        );
+    }
+    #[test]
+    fn fuera_de_toca_desactivado() {
+        let tarea = tarea_con_toca("T1", &["permitido.txt"]);
+        let changes = vec![cambio("otro.txt")];
+        assert_eq!(scope_failure(&tarea, &changes, false), None);
+    }
+    #[test]
+    fn fuera_de_toca_sin_lista_no_restringe() {
+        let tarea = t("T1", &[], "true", Mode::Isolated);
+        let changes = vec![cambio("cualquiera.txt")];
+        assert_eq!(scope_failure(&tarea, &changes, true), None);
+    }
+    #[tokio::test]
+    async fn runner_fuera_de_toca_no_integra() {
+        let mut tarea = t("A", &[], "true", Mode::Isolated);
+        tarea.touches = vec!["permitido.txt".into()];
+        let Some((d, mut r)) = setup(vec![tarea], &[("otro.txt", "x")]) else {
+            return;
+        };
+        let s = r.run_until_idle(10).await.unwrap();
+        assert!(s.integrated.is_empty(), "{s:?}");
+        assert!(!s.failed.is_empty(), "{s:?}");
+        assert!(
+            !d.path().join("otro.txt").exists(),
+            "un intento fuera de toca no debe tocar el repo"
         );
     }
 }
