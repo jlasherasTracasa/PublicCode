@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod ask;
 pub mod checkpoint;
+pub mod compact;
 pub mod compress;
 pub mod context;
 pub mod memory;
