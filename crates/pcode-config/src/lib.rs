@@ -53,6 +53,9 @@ pub struct Config {
     /// Uso de recursos del equipo (`[recursos]`): perfil ligero para equipos modestos.
     #[serde(rename = "recursos")]
     pub resources: ResourcesCfg,
+    /// Precios por modelo (`[precios.<modelo>]`).
+    #[serde(rename = "precios")]
+    pub prices: BTreeMap<String, PriceCfg>,
 }
 
 /// Sección `[recursos]`: cuánto puede gastar PublicCode en este equipo. Todo es opcional; lo que
@@ -169,6 +172,21 @@ pub struct McpCfg {
     pub disabled: bool,
 }
 
+/// Precio de un modelo en dólares por millón de tokens.
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Deserialize)]
+#[serde(default)]
+pub struct PriceCfg {
+    /// Dólares por millón de tokens de entrada (`entrada`).
+    #[serde(rename = "entrada")]
+    pub input: f64,
+    /// Dólares por millón de tokens de salida (`salida`).
+    #[serde(rename = "salida")]
+    pub output: f64,
+    /// Dólares por millón de tokens leídos de la caché (`cache`); sin él se cobran a `entrada`.
+    #[serde(rename = "cache")]
+    pub cache_read: Option<f64>,
+}
+
 /// Sección `[preferencias]` (sobre todo en la configuración global del usuario).
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(default)]
@@ -188,6 +206,9 @@ pub struct PrefsCfg {
     /// Capturar el ratón en la TUI (rueda y clic). Por defecto no, para no quitar la selección de texto de la terminal.
     #[serde(rename = "raton")]
     pub mouse: Option<bool>,
+    /// Presupuesto de una sesión en dólares: avisa al 80 % y para al 100 %.
+    #[serde(rename = "presupuesto")]
+    pub budget_usd: Option<f64>,
 }
 
 /// Ruta de la configuración global del usuario: `PCODE_CONFIG`, o
@@ -344,6 +365,18 @@ impl Config {
         Ok(c)
     }
 
+    /// Precio del modelo (exacto o por el prefijo más largo).
+    pub fn price_for(&self, model: &str) -> Option<PriceCfg> {
+        if let Some(p) = self.prices.get(model) {
+            return Some(*p);
+        }
+        self.prices
+            .iter()
+            .filter(|(k, _)| model.starts_with(k.as_str()))
+            .max_by_key(|(k, _)| k.len())
+            .map(|(_, p)| *p)
+    }
+
     /// El backend `name`: el de `[backends.<name>]` si está, o el integrado para los agentes
     /// conocidos ([`BUILTIN_AGENTS`]), que no hace falta declarar.
     pub fn backend(&self, name: &str) -> Option<BackendCfg> {
@@ -368,6 +401,7 @@ impl Config {
         c.roles.extend(project.roles);
         c.mcp.extend(project.mcp);
         c.lsp.extend(project.lsp);
+        c.prices.extend(project.prices);
         let (dev, has_dev) = (
             project.project.development.clone(),
             project.project.development.is_some(),
@@ -389,6 +423,7 @@ impl Config {
         c.preferences.mouse = p.mouse.or(c.preferences.mouse);
         c.preferences.max_context_tokens =
             p.max_context_tokens.or(c.preferences.max_context_tokens);
+        c.preferences.budget_usd = p.budget_usd.or(c.preferences.budget_usd);
         c.sandbox = project.sandbox;
         let r = project.resources;
         c.resources.profile = r.profile.or(c.resources.profile);
@@ -624,5 +659,33 @@ red = "denegar"
         assert_eq!(c.preferences.mouse, Some(true));
         let sin = toml::from_str::<Config>("[preferencias]\n").unwrap();
         assert_eq!(sin.preferences.mouse, None);
+    }
+
+    #[test]
+    fn precios_se_leen() {
+        let c = Config::from_str("[precios.m1]\nentrada = 3\nsalida = 15\ncache = 0.3\n").unwrap();
+        let p = c.price_for("m1").unwrap();
+        assert_eq!(p.input, 3.0);
+        assert_eq!(p.output, 15.0);
+        assert_eq!(p.cache_read, Some(0.3));
+    }
+
+    #[test]
+    fn precios_por_prefijo_mas_largo() {
+        let c = Config::from_str(
+            "[precios.claude]\nentrada = 1\nsalida = 2\n[precios.claude-sonnet]\nentrada = 3\nsalida = 15\n",
+        )
+        .unwrap();
+        let p = c.price_for("claude-sonnet-5-5").unwrap();
+        assert_eq!(p.input, 3.0);
+        assert_eq!(p.output, 15.0);
+    }
+
+    #[test]
+    fn precios_proyecto_manda_y_presupuesto() {
+        let user = Config::from_str("[preferencias]\npresupuesto = 5\n").unwrap();
+        let project = Config::from_str("[preferencias]\npresupuesto = 2\n").unwrap();
+        let c = Config::merge(user, project);
+        assert_eq!(c.preferences.budget_usd, Some(2.0));
     }
 }
