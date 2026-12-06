@@ -471,6 +471,11 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
         }
     };
     let (cfg, _) = Config::load_layered(&a.config)?;
+    let ctx = crate::tui_extras::ExtraCtx {
+        root: root.clone(),
+        cfg: Config::load_layered(&a.config)?.0,
+        config_path: a.config.clone(),
+    };
     let models = model_choices(&cfg, &p.model);
     let persist = Arc::new(std::sync::Mutex::new(p.persist));
     let persist_turno = persist.clone();
@@ -517,8 +522,8 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
             keymap,
             models,
             load_session: load_cb,
-            extras: Box::new(|name: &str, _: &str| {
-                pcode_tui::run::Reply::Info(format!("La orden /{name} no está disponible."))
+            extras: Box::new(move |name: &str, arg: &str| {
+                crate::tui_extras::reply(&ctx, name, arg)
             }),
         },
         on_turn,

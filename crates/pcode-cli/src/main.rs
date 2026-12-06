@@ -13,6 +13,7 @@ mod recent;
 mod remote;
 mod run;
 mod spec_cmd;
+mod tui_extras;
 mod update;
 
 use clap::{Parser, Subcommand};
