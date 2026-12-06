@@ -336,22 +336,22 @@ El estado se calcula solo: una tarea está `hecha` si existe su `informes/<id>.m
 
 | Tarea | Qué | Ejecutor | Depende | Estado |
 |---|---|---|---|---|
-| [F9.01-push-por-tarea](../tareas/F9.01-push-por-tarea.md) | Entrega continua: push de la rama tras cada tarea aceptada (sin --force) y reglas.py al día | coordinador | — | pendiente |
-| [F9.02-recursos](../tareas/F9.02-recursos.md) | Sección [recursos] y perfil automático ligero/normal según la RAM y los núcleos | coordinador | F9.01 | pendiente |
-| [F9.03-lsp-ligero](../tareas/F9.03-lsp-ligero.md) | LSP ligero: alternativas que gastan menos, máximo de servidores vivos y parada por inactividad | coordinador | F9.02 | pendiente |
-| [F9.04-remoto-ssh](../tareas/F9.04-remoto-ssh.md) | `pcode remoto <servidor>`: Studio, TUI o IDE contra otro equipo por SSH, instalando pcode allí si falta | coordinador | F9.02 | pendiente |
-| [F9.05-ide-base](../tareas/F9.05-ide-base.md) | IDE nativo sin navegador (egui + OpenGL): explorador, pestañas, resaltado, Ctrl+P, buscar, git y agente | coordinador | F9.02 | pendiente |
-| [F9.06-doctor-recursos](../tareas/F9.06-doctor-recursos.md) | `pcode doctor` enseña el perfil de recursos: RAM, núcleos, perfil elegido y límites LSP | haiku | F9.02 | pendiente |
-| [F9.07-perfil-compilacion-ligero](../tareas/F9.07-perfil-compilacion-ligero.md) | Perfil de compilación `ligero` para equipos modestos (menos RAM y tiempo que release con LTO) | haiku | F9.01 | pendiente |
-| [F9.08-ide-numeros-de-linea](../tareas/F9.08-ide-numeros-de-linea.md) | IDE: números de línea en el margen y Ctrl+G para ir a una línea | haiku | F9.05 | pendiente |
-| [F9.09-ide-buscar-reemplazar](../tareas/F9.09-ide-buscar-reemplazar.md) | IDE: buscar y reemplazar en el archivo (Ctrl+F, Ctrl+H) con mayúsculas opcionales | haiku | F9.05 | pendiente |
-| [F9.10-ide-problemas](../tareas/F9.10-ide-problemas.md) | IDE: panel de Problemas con los diagnósticos del LSP (evento `diagnostics`) y saltar al error | haiku | F9.05 | pendiente |
-| [F9.11-ide-lsp](../tareas/F9.11-ide-lsp.md) | IDE: ir a la definición (F12) e información al pasar (Ctrl+K) con posiciones UTF-16 | haiku | F9.10 | pendiente |
-| [F9.12-ide-terminal](../tareas/F9.12-ide-terminal.md) | IDE: terminal integrada (terminal.run) con salida por eventos y memoria acotada | haiku | F9.05 | pendiente |
-| [F9.13-ide-git](../tareas/F9.13-ide-git.md) | IDE: git completo en el panel (preparar, quitar, diff coloreado y commit) | haiku | F9.05 | pendiente |
-| [F9.14-ide-turno-del-agente](../tareas/F9.14-ide-turno-del-agente.md) | IDE: tarjeta de cambios de cada turno del agente y deshacer/rehacer (checkpoint.undo/redo) | haiku | F9.05 | pendiente |
-| [F9.15-ide-ajustes](../tareas/F9.15-ide-ajustes.md) | IDE: ajustes persistentes (tema, tamaño de letra, paneles) en ~/.config/pcode/ide.toml | haiku | F9.05 | pendiente |
-| [F9.16-remoto-hosts](../tareas/F9.16-remoto-hosts.md) | `pcode remoto --listar` y conectar desde el IDE: servidores de ~/.ssh/config | haiku | F9.04, F9.05 | pendiente |
+| [F9.01-push-por-tarea](../tareas/F9.01-push-por-tarea.md) | Entrega continua: push de la rama tras cada tarea aceptada (sin --force) y reglas.py al día | coordinador | — | hecha |
+| [F9.02-recursos](../tareas/F9.02-recursos.md) | Sección [recursos] y perfil automático ligero/normal según la RAM y los núcleos | coordinador | F9.01 | hecha |
+| [F9.03-lsp-ligero](../tareas/F9.03-lsp-ligero.md) | LSP ligero: alternativas que gastan menos, máximo de servidores vivos y parada por inactividad | coordinador | F9.02 | hecha |
+| [F9.04-remoto-ssh](../tareas/F9.04-remoto-ssh.md) | `pcode remoto <servidor>`: Studio, TUI o IDE contra otro equipo por SSH, instalando pcode allí si falta | coordinador | F9.02 | hecha |
+| [F9.05-ide-base](../tareas/F9.05-ide-base.md) | IDE nativo sin navegador (egui + OpenGL): explorador, pestañas, resaltado, Ctrl+P, buscar, git y agente | coordinador | F9.02 | hecha |
+| [F9.06-doctor-recursos](../tareas/F9.06-doctor-recursos.md) | `pcode doctor` enseña el perfil de recursos: RAM, núcleos, perfil elegido y límites LSP | haiku | F9.02 | hecha |
+| [F9.07-perfil-compilacion-ligero](../tareas/F9.07-perfil-compilacion-ligero.md) | Perfil de compilación `ligero` para equipos modestos (menos RAM y tiempo que release con LTO) | haiku | F9.01 | hecha |
+| [F9.08-ide-numeros-de-linea](../tareas/F9.08-ide-numeros-de-linea.md) | IDE: números de línea en el margen y Ctrl+G para ir a una línea | haiku | F9.05 | hecha |
+| [F9.09-ide-buscar-reemplazar](../tareas/F9.09-ide-buscar-reemplazar.md) | IDE: buscar y reemplazar en el archivo (Ctrl+F, Ctrl+H) con mayúsculas opcionales | haiku | F9.05 | hecha |
+| [F9.10-ide-problemas](../tareas/F9.10-ide-problemas.md) | IDE: panel de Problemas con los diagnósticos del LSP (evento `diagnostics`) y saltar al error | haiku | F9.05 | hecha |
+| [F9.11-ide-lsp](../tareas/F9.11-ide-lsp.md) | IDE: ir a la definición (F12) e información al pasar (Ctrl+K) con posiciones UTF-16 | haiku | F9.10 | hecha |
+| [F9.12-ide-terminal](../tareas/F9.12-ide-terminal.md) | IDE: terminal integrada (terminal.run) con salida por eventos y memoria acotada | haiku | F9.05 | hecha |
+| [F9.13-ide-git](../tareas/F9.13-ide-git.md) | IDE: git completo en el panel (preparar, quitar, diff coloreado y commit) | haiku | F9.05 | hecha |
+| [F9.14-ide-turno-del-agente](../tareas/F9.14-ide-turno-del-agente.md) | IDE: tarjeta de cambios de cada turno del agente y deshacer/rehacer (checkpoint.undo/redo) | haiku | F9.05 | hecha |
+| [F9.15-ide-ajustes](../tareas/F9.15-ide-ajustes.md) | IDE: ajustes persistentes (tema, tamaño de letra, paneles) en ~/.config/pcode/ide.toml | haiku | F9.05 | hecha |
+| [F9.16-remoto-hosts](../tareas/F9.16-remoto-hosts.md) | `pcode remoto --listar` y conectar desde el IDE: servidores de ~/.ssh/config | haiku | F9.04, F9.05 | hecha |
 | [F9.17-rendimiento-en-ci](../tareas/F9.17-rendimiento-en-ci.md) | Presupuesto de rendimiento en la CI: arranque, Studio listo y memoria en reposo del demonio y del IDE | haiku | F9.05 | pendiente |
 | [F9.18-empaquetar-ide](../tareas/F9.18-empaquetar-ide.md) | Release e instalador con pcode-ide al lado de pcode (Linux y Windows) | haiku | F9.05 | pendiente |
 | [F9.19-extensiones-vscode-declarativas](../tareas/F9.19-extensiones-vscode-declarativas.md) | Extensiones de VS Code (solo lo declarativo): temas, fragmentos y lenguajes desde .vsix u Open VSX | coordinador | F9.05 | pendiente |
@@ -363,4 +363,11 @@ El estado se calcula solo: una tarea está `hecha` si existe su `informes/<id>.m
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | F9.01 | pendiente |
 | [F9.26-ide-sin-gpu](../tareas/F9.26-ide-sin-gpu.md) | IDE en equipos sin aceleración: aviso claro y modo software (llvmpipe) automático si OpenGL falla | haiku | F9.05 | pendiente |
 | [F9.27-medir-ide](../tareas/F9.27-medir-ide.md) | Medir el IDE nativo: arranque hasta la primera ventana y memoria en reposo, con Xvfb si no hay pantalla | haiku | F9.17 | pendiente |
+
+### F10
+
+| Tarea | Qué | Ejecutor | Depende | Estado |
+|---|---|---|---|---|
+| [F10.01-tareas-canceladas](../tareas/F10.01-tareas-canceladas.md) | Plan: estado `cancelada` con `motivo` en plan.toml (openspec p1 1.1) | haiku | — | pendiente |
+| [F10.02-plan-y-repo-coherentes](../tareas/F10.02-plan-y-repo-coherentes.md) | Test de coherencia: crates de AGENTS.md y archivos de las tareas hechas existen (openspec p1 1.6) | haiku | — | pendiente |
 <!-- tabla:fin -->

@@ -104,21 +104,22 @@ crates/
   pcode-core       bucle del agente      pcode-store     SQLite (sesiones y eventos)
   pcode-sandbox    mini sandbox N1       pcode-backends  Claude Code, Copilot, Gemini, opencode, modelo
   pcode-skills     skills e instrucciones pcode-flow     tareas, DAG, integración, CI, bench
-  pcode-memory     facetas, búsqueda, episodios
-  pcode-mcp        servidor MCP          pcode-protocol  tipos de la API (fuente del TS generado)
-  pcode-server     demonio pcoded        pcode-client    cliente Rust del demonio
-  pcode-tui        terminal interactiva  pcode-acp       servidor ACP para IDEs
+  pcode-protocol   tipos de la API       pcode-server    demonio pcoded y Studio (web/index.html)
+  pcode-lsp        cliente LSP           pcode-spec      desarrollo con especificaciones
+  pcode-tui        terminal interactiva  pcode-ide       IDE nativo (egui + OpenGL, ADR-0011)
   pcode-cli        binario `pcode`
 apps/
-  ui/              React + TypeScript + Vite: interfaz común para web y escritorio
-  desktop/         Tauri 2: aplicación de escritorio (carga apps/ui y lanza pcoded como sidecar)
-  vscode/          extensión fina de VS Code (opcional)
-tools/             prototipos y utilidades en Python (minisandbox, papers, bench, tareas)
+  ui/src/protocol/ tipos TS generados desde pcode-protocol (no editar)
+  android/         APK: cliente fino de pcoded
+tools/             utilidades en Python (minisandbox, papers, bench, tareas, studio/e2e.js)
 tareas/            plan.toml (fuente) y una tarea .md por archivo (generadas)
 informes/          un informe por tarea (lo escribe el agente)
+openspec/          hoja de ruta en OpenSpec (cambios p1–p8); las tareas F10+ salen de ahí
 docs/              plan, arquitectura, interfaces, backends, sandboxes, evaluación, papers, ADRs
 .claude/skills/    skills del repo (formato SKILL.md)
 ```
+
+Planeados y aún sin crear (no los busques): `pcode-text`, `pcode-memory`, `pcode-ext`, `pcode-netproxy`.
 
 ## 6. Convenciones por área
 

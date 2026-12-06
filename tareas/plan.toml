@@ -5125,3 +5125,62 @@ existe `xvfb-run`; si no hay ninguno, imprime `sin pantalla: se salta` y sale co
 `PRESUPUESTO` con 120 MB. Test: con un `pcode` falso (script Python que duerme) la memoria sale > 0 y la clave existe.
 '''
 tests = ["test_medir_ide_con_binario_falso"]
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# F10 — Hoja de ruta OpenSpec (openspec/changes/p1…p8). Cada tarea cita su línea de tasks.md.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+
+[[tarea]]
+id = "F10.01"
+nombre = "tareas-canceladas"
+titulo = "Plan: estado `cancelada` con `motivo` en plan.toml (openspec p1 1.1)"
+fase = "F10"
+ejecutor = "haiku"
+depende = []
+toca = ["tools/tareas/generar.py", "tools/tareas/test_generar.py"]
+acepta = "python3 -m unittest tools/tareas/test_generar.py -v && python3 tools/tareas/generar.py --comprobar"
+contexto = ["tools/tareas/generar.py (entero: `validar`, `tabla`)", "openspec/changes/p1-base-medible/specs/medicion/spec.md (requisito «Plan y repositorio coherentes»)"]
+objetivo = '''
+1. Campo opcional `estado` en cada `[[tarea]]`. Único valor admitido: `"cancelada"`. Si `estado = "cancelada"`, el campo
+   `motivo` (texto no vacío) es obligatorio. `validar` añade un error si `estado` tiene otro valor
+   (`"<id>: estado desconocido <valor>"`) o si falta `motivo` (`"<id>: una tarea cancelada necesita motivo"`).
+2. En `tabla`, la columna Estado de una tarea cancelada dice `cancelada` (aunque no tenga informe); las demás, como ahora.
+3. No cambies `render` ni nada más: el resto del plan tiene que seguir generando exactamente lo mismo, por eso el
+   `acepta` incluye `--comprobar`.
+4. `test_generar.py` (unittest, sin red, importa el módulo con `importlib` desde su ruta) prueba `validar` y `tabla`
+   con listas de tareas en memoria; no escribe en el repo.
+'''
+tests = ["test_cancelada_sin_motivo_es_error", "test_estado_desconocido_es_error", "test_cancelada_con_motivo_es_valida", "test_tabla_marca_cancelada", "test_regex_admite_fase_de_dos_cifras"]
+notas = "Una tarea mínima válida para los tests: id, nombre, titulo, fase, ejecutor=haiku, depende=[], toca=['x'], acepta='true', objetivo='o', tests=['t']. Para `tabla`, usa un nombre que no tenga informe en `informes/`."
+
+[[tarea]]
+id = "F10.02"
+nombre = "plan-y-repo-coherentes"
+titulo = "Test de coherencia: crates de AGENTS.md y archivos de las tareas hechas existen (openspec p1 1.6)"
+fase = "F10"
+ejecutor = "haiku"
+depende = []
+toca = ["tools/tareas/test_coherencia.py", "tools/tareas/movidos.toml"]
+acepta = "python3 -m unittest tools/tareas/test_coherencia.py -v"
+contexto = ["AGENTS.md §5 (bloque de código del mapa)", "tools/tareas/generar.py (`fid`)"]
+objetivo = '''
+`test_coherencia.py` (unittest, solo biblioteca estándar, sin red; rutas relativas a la raíz del repo calculada desde
+`__file__`):
+1. `test_crates_de_agents_existen`: extrae del bloque de código de AGENTS.md §5 cada palabra que empiece por `pcode-` y
+   comprueba que existe `crates/<nombre>/Cargo.toml`. El mensaje de fallo nombra los que faltan.
+2. `test_archivos_de_tareas_hechas_existen`: para cada tarea de `tareas/plan.toml` con `informes/<id>-<nombre>.md`, cada
+   ruta de `toca` (sin `/` final) debe existir **o** figurar en `movidos.toml`. El fallo lista `id: ruta`.
+3. `test_movidos_apuntan_a_algo`: cada entrada de `movidos.toml` tiene `ahora` igual a una ruta existente o a `"eliminado"`,
+   y `motivo` no vacío.
+
+`movidos.toml`: una tabla `[[movido]]` con `antes`, `ahora` y `motivo` por cada ruta de esta lista (hoy no existen):
+crates/pcode-backends/tests/fixtures/claude_code.jsonl, crates/pcode-backends/tests/fixtures/gemini_cli.json,
+crates/pcode-backends/tests/fixtures/copilot_cli.txt, crates/pcode-backends/tests/fixtures/opencode.txt,
+crates/pcode-cli/src/sandbox_cmd.rs, crates/pcode-cli/tests/backend.rs, crates/pcode-flow/tests/integrate.rs,
+crates/pcode-flow/tests/fixtures/ci_runs.json, crates/pcode-server/src/sessions.rs, crates/pcode-memory/src/proyecto.rs,
+crates/pcode-memory/src/lib.rs, crates/pcode-memory/tests/proyecto.rs, crates/pcode-server/src/outline.rs.
+Para averiguar dónde quedó cada una: `git log --all --oneline -- <ruta>` y busca el contenido (nombres de funciones o tests)
+con `grep -rn` en `crates/`. Si el contenido está en otro archivo, `ahora` es ese archivo; si nunca se creó o se borró,
+`ahora = "eliminado"` y el motivo lo explica en una frase.
+'''
+tests = ["test_crates_de_agents_existen", "test_archivos_de_tareas_hechas_existen", "test_movidos_apuntan_a_algo"]

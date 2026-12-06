@@ -26,12 +26,12 @@ por tarea y nada de pegamento escrito a mano alrededor.
 * Interfaces sobre un demonio único: **terminal** (CLI para scripts y TUI interactiva), **aplicación
   de escritorio** (Tauri 2 en Linux y Windows), **web**, **PWA móvil** de aprobaciones,
   **IDE** (ACP, VS Code y MCP) y **GitHub** ([interfaces.md](interfaces.md)).
+* Un **IDE nativo propio** (`pcode-ide`, ADR-0011) que sustituya a VS Code en el día a día. Hoja de
+  ruta en OpenSpec: [openspec/README.md](../openspec/README.md) (cambios p1–p8, tareas F10 en adelante).
 
 **Fuera (no-objetivos)**
 
 * Entrenar modelos propios. Se dejan trazas listas para hacerlo (F6.05), nada más.
-* Un IDE propio (la app de escritorio es un centro de control de agentes, no un editor: abre los
-  archivos en tu editor).
 * Reimplementar los 75+ proveedores de opencode: LiteLLM ya lo hace; aquí van nativos solo
   OpenAI-compatible, Anthropic y Gemini.
 * Un servicio en la nube. PublicCode es local-first: un demonio en tu máquina o en tu servidor.

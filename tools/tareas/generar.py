@@ -37,7 +37,7 @@ def validar(tareas):
             errores.append(f"{t.get('id')}: ejecutor debe ser haiku o coordinador")
         if t.get("ejecutor") == "haiku" and len(t.get("toca", [])) > 4:
             errores.append(f"{t['id']}: una tarea para haiku toca como mucho 4 archivos ({len(t['toca'])})")
-        if not re.fullmatch(r"F\d\.\d\d", t.get("id", "")):
+        if not re.fullmatch(r"F\d+\.\d\d", t.get("id", "")):
             errores.append(f"{t.get('id')}: id con formato F<fase>.<NN>")
     for t in tareas:
         for d in t.get("depende", []):
