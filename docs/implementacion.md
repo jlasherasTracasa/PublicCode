@@ -372,4 +372,6 @@ El estado se calcula solo: una tarea está `hecha` si existe su `informes/<id>.m
 | [F10.02-plan-y-repo-coherentes](../tareas/F10.02-plan-y-repo-coherentes.md) | Test de coherencia: crates de AGENTS.md y archivos de las tareas hechas existen (openspec p1 1.6) | haiku | — | pendiente |
 | [F10.03-texto-buffer](../tareas/F10.03-texto-buffer.md) | `pcode-text`: `Buffer` en cuerda con versión e índices carácter, byte, línea y UTF-16 (openspec p2 2.1) | haiku | — | pendiente |
 | [F10.04-texto-selecciones](../tareas/F10.04-texto-selecciones.md) | `pcode-text`: `Range` y `Selections` (varios cursores, ordenados, sin solapes) (openspec p2 2.2) | haiku | — | pendiente |
+| [F10.05-texto-transacciones](../tareas/F10.05-texto-transacciones.md) | `pcode-text`: `Transaction` (cambios a la vez, inversa, mapear posiciones y selecciones) (openspec p2 2.3) | haiku | F10.03, F10.04 | pendiente |
+| [F10.06-texto-historial](../tareas/F10.06-texto-historial.md) | `pcode-text`: `History`, deshacer en árbol con agrupación por tiempo (openspec p2 2.4) | haiku | F10.05 | pendiente |
 <!-- tabla:fin -->

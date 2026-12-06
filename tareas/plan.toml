@@ -5306,3 +5306,131 @@ impl Selections {
 }
 '''
 tests = ["seleccion_punto_vacio: point(3) está vacío y start = end = 3", "seleccion_normaliza_ordena_y_fusiona: [8..10, 0..2, 1..4, 5..5, 5..5] → [0..4, 5..5, 8..10]; 0..2 y 2..4 no se fusionan", "seleccion_principal_sigue_a_la_fusion: la principal estaba en un rango que se fusiona y sigue siendo ese", "seleccion_push_es_principal: push de un rango lo deja como principal", "seleccion_map_y_clamp: map desplaza +2 todos; clamp(5) recorta y fusiona los que quedan en 5", "seleccion_vacia_es_punto_cero: new(vec![], 7) → un único point(0) principal", "seleccion_conserva_direccion: fusionar un rango hacia atrás (anchor > head) con otro mantiene anchor > head"]
+
+[[tarea]]
+id = "F10.05"
+nombre = "texto-transacciones"
+titulo = "`pcode-text`: `Transaction` (cambios a la vez, inversa, mapear posiciones y selecciones) (openspec p2 2.3)"
+fase = "F10"
+ejecutor = "haiku"
+depende = ["F10.03", "F10.04"]
+toca = ["crates/pcode-text/src/transaction.rs", "crates/pcode-text/src/lib.rs", "crates/pcode-text/Cargo.toml"]
+acepta = "cargo test -p pcode-text transaction:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/buffer.rs (API pública)", "crates/pcode-text/src/selection.rs (API pública)", "openspec/changes/p2-editor-nucleo/design.md (fila «Ediciones»)"]
+objetivo = '''
+Una transacción es una lista de `Change` expresados sobre el texto **anterior** a aplicarla, ordenados por `start` y sin
+solapes. Es la única forma de editar: el deshacer, el LSP incremental y tree-sitter consumirán lo mismo.
+- `new`: ordena por `start` (estable). Error `Overlap` si `b.start < a.end` para dos consecutivos; dos inserciones
+  (start == end) en la misma posición se permiten y se aplican en el orden dado. Un `Change` con `start > end` → `Overlap`.
+- `apply`: `OutOfRange` (sin tocar el buffer) si algún `end > buf.len_chars()`. Si no, aplica cada cambio de **atrás
+  hacia delante** con `Buffer::remove` + `Buffer::insert` y devuelve la transacción inversa: aplicar la inversa deja el
+  texto exactamente como estaba. La inversa se expresa sobre el texto nuevo: el cambio i empieza en
+  `start_i + Σ_{j<i}(len(text_j) − (end_j − start_j))` (longitudes en caracteres).
+- `map_pos(pos, assoc)`: dónde queda `pos` tras aplicar. Antes de un cambio: igual. Después: desplazada. Dentro del
+  rango borrado: al principio (`Before`) o al final del texto insertado (`After`). En una inserción en la misma posición:
+  `Before` se queda delante y `After` pasa detrás.
+- `map_selections`: aplica `map_pos(.., After)` a anchor y head de cada rango y normaliza (usa `Selections::map`).
+- `from_selections(sel, text)`: un `Change` por rango que sustituye el rango por `text` (escribir con varios cursores).
+- Añade `pub mod transaction;` a `lib.rs` y su fila a la tabla del comentario del crate; `thiserror` (workspace) a Cargo.toml.
+'''
+firmas = '''
+use crate::buffer::Buffer;
+use crate::selection::Selections;
+
+/// Sustituir `[start, end)` (caracteres del texto anterior) por `text`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Change {
+    pub start: usize,
+    pub end: usize,
+    pub text: String,
+}
+
+/// Hacia qué lado se mueve una posición que coincide con un cambio.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Assoc {
+    Before,
+    After,
+}
+
+/// Error al construir o aplicar una transacción.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum TxError {
+    #[error("los cambios se solapan")]
+    Overlap,
+    #[error("un cambio queda fuera del texto")]
+    OutOfRange,
+}
+
+/// Cambios ordenados y sin solapes que se aplican a la vez.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Transaction { /* campo privado: changes: Vec<Change> */ }
+
+impl Transaction {
+    pub fn new(changes: Vec<Change>) -> Result<Transaction, TxError>;
+    pub fn insert(at: usize, text: &str) -> Transaction;
+    pub fn delete(start: usize, end: usize) -> Transaction;
+    pub fn from_selections(sel: &Selections, text: &str) -> Transaction;
+    pub fn changes(&self) -> &[Change];
+    pub fn is_empty(&self) -> bool;
+    pub fn apply(&self, buf: &mut Buffer) -> Result<Transaction, TxError>;
+    pub fn map_pos(&self, pos: usize, assoc: Assoc) -> usize;
+    pub fn map_selections(&self, sel: &Selections) -> Selections;
+}
+'''
+tests = ["transaccion_aplicar_e_invertir: tres cambios (insertar, borrar, sustituir) sobre un texto con tildes; aplicar la inversa devuelve el texto original", "transaccion_solape_es_error: [0..3, 2..4] → Overlap; start > end → Overlap", "transaccion_fuera_de_rango_no_toca: end > len → OutOfRange y el buffer y su versión no cambian", "transaccion_mapear_posiciones: antes, después, dentro de un borrado y en la misma posición de una inserción con Before y After", "transaccion_escribir_con_tres_cursores: from_selections con tres puntos y \"x\"; las selecciones mapeadas quedan detrás de cada x", "transaccion_ida_y_vuelta_aleatoria: con un generador lineal congruente de semilla fija (sin dependencias), 200 transacciones aleatorias válidas: apply + apply(inversa) deja el texto igual"]
+
+[[tarea]]
+id = "F10.06"
+nombre = "texto-historial"
+titulo = "`pcode-text`: `History`, deshacer en árbol con agrupación por tiempo (openspec p2 2.4)"
+fase = "F10"
+ejecutor = "haiku"
+depende = ["F10.05"]
+toca = ["crates/pcode-text/src/history.rs", "crates/pcode-text/src/lib.rs"]
+acepta = "cargo test -p pcode-text history:: && cargo clippy -p pcode-text --all-targets -- -D warnings"
+contexto = ["crates/pcode-text/src/transaction.rs (API pública)", "crates/pcode-text/src/selection.rs (API pública)", "openspec/changes/p2-editor-nucleo/specs/editor/spec.md (requisito «Ediciones como transacciones reversibles»)"]
+objetivo = '''
+Árbol de deshacer. El nodo 0 es la raíz (estado inicial, sin pasos). Cada nodo guarda su padre, sus hijos (en orden de
+creación), una lista de pasos `(transacción, inversa)`, las selecciones de antes y de después y la hora (ms) del último paso.
+- `commit(tx, inverse, before, after, now_ms)`: si el nodo actual no es la raíz, `now_ms − hora_actual < GROUP_MS`,
+  el nodo actual no tiene hijos y **todos** los cambios de `tx` y de los pasos del nodo actual son inserciones
+  (`start == end`) sin salto de línea en el texto, añade el paso al nodo actual (actualiza `after` y la hora). Si no, crea un
+  hijo del actual y pasa a él. Una `tx` vacía no hace nada.
+- `undo(buf)`: si el actual es la raíz → `None`. Si no, aplica las inversas de sus pasos en orden **inverso**, pasa al padre y
+  devuelve `Some(before)` del nodo deshecho.
+- `redo(buf)`: si el actual no tiene hijos → `None`. Si no, va al **último** hijo creado, aplica sus transacciones en orden y
+  devuelve `Some(after)`.
+- `jump_to(node, buf)`: deshace hasta el antepasado común y rehace el camino hasta `node`; devuelve las selecciones del
+  último paso (`after` de `node`, o `before` del último nodo deshecho si `node` es antepasado del actual). Nodo
+  inexistente → `None` sin tocar nada.
+- Los errores de `Transaction::apply` no deberían ocurrir; si ocurren, para y devuelve `None`.
+- Añade `pub mod history;` a `lib.rs` y su fila a la tabla del comentario.
+'''
+firmas = '''
+use crate::buffer::Buffer;
+use crate::selection::Selections;
+use crate::transaction::Transaction;
+
+/// Milisegundos dentro de los que se agrupan las inserciones seguidas en un solo paso de deshacer.
+pub const GROUP_MS: u64 = 500;
+
+/// Árbol de deshacer: no se pierde una rama al deshacer y volver a escribir.
+#[derive(Debug, Clone)]
+pub struct History { /* campos privados: nodes: Vec<Node>, current: usize */ }
+
+impl History {
+    pub fn new() -> History;
+    pub fn commit(&mut self, tx: Transaction, inverse: Transaction, before: Selections, after: Selections, now_ms: u64);
+    pub fn undo(&mut self, buf: &mut Buffer) -> Option<Selections>;
+    pub fn redo(&mut self, buf: &mut Buffer) -> Option<Selections>;
+    pub fn jump_to(&mut self, node: usize, buf: &mut Buffer) -> Option<Selections>;
+    pub fn can_undo(&self) -> bool;
+    pub fn can_redo(&self) -> bool;
+    pub fn current(&self) -> usize;
+    pub fn len(&self) -> usize;
+    pub fn is_empty(&self) -> bool;
+}
+
+impl Default for History { fn default() -> History; }
+'''
+tests = ["historial_deshacer_y_rehacer: dos ediciones separadas 1 s; undo dos veces vuelve al original; redo dos veces al final", "historial_agrupa_letras_seguidas: «h», «o», «l», «a» a 100 ms → un undo las quita todas", "historial_no_agrupa_saltos_de_linea_ni_borrados: un \\n o un borrado abre paso nuevo", "historial_rama_conservada: escribir A, undo, escribir B; jump_to(nodo de A) deja el texto con A", "historial_devuelve_selecciones: undo devuelve `before` y redo `after` del paso", "historial_raiz_sin_deshacer: en un historial nuevo undo y redo devuelven None y can_undo es false"]
