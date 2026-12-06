@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 19 | 11 | 1 | 10 | 27 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 30 | 0 | 0 | 35 | 153 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 31 | 0 | 0 | 34 | 153 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 7 | 0 | 0 | 0 | 22 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 2 | 0 | 0 | 1 | 32 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 3 | 0 | 0 | 1 | 31 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 1 | 0 | 0 | 2 | 2 | 0 | 5 |
-| **Total** | 172 | 11 | 1 | 85 | 351 | 7 | 627 |
+| **Total** | 174 | 11 | 1 | 84 | 350 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,9 +152,9 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 12 | 43 | 0 | 55 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 62 | 0 | 66 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 61 | 0 | 65 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 32 | 140 | 1 | 173 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 31 | 140 | 1 | 172 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -178,7 +178,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F4.10-busqueda-tools](../tareas/F4.10-busqueda-tools.md) | Búsqueda y deduplicación de tools: anunciar solo las relevantes | haiku | S | 1.3 | 0 |
 | [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | 0 |
-| [F11.01c-flow-comprobar-cli](../tareas/F11.01c-flow-comprobar-cli.md) | CLI: `pcode flow comprobar` con salida legible y `--formato json` | haiku | S | 1.4 | 62 |
+| [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | 61 |
 | [F5.04a-api-flujo-protocolo](../tareas/F5.04a-api-flujo-protocolo.md) | Protocolo: métodos `flow.run` y `flow.stop` y tipo `FlowStatusResult` | haiku | S | 1.4 | 6 |
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | 8 |
 | [F12.06a-sin-red-capa](../tareas/F12.06a-sin-red-capa.md) | Política: capa `Capabilities::offline()` (sin tools de red ni órdenes que salen a la red) | haiku | S | 1.5 | 8 |
 
-…y 60 más.
+…y 59 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -478,7 +478,7 @@ El estado se calcula solo (ver «Estados»).
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
 | [F8.01-studio-modulos](../tareas/F8.01-studio-modulos.md) | Studio: módulos JS servidos por el demonio y tests con el runner nativo de Node | haiku | S | 1.6 | F5.35, F8.01a, F8.01b, F8.01c | bloqueada |
-| [F8.01a-studio-assets](../tareas/F8.01a-studio-assets.md) | Studio: tabla de módulos `web_assets.rs`, ruta `/studio/<x>.js` y `window.Studio` | haiku | M | 1.6 | F5.35 | lista |
+| [F8.01a-studio-assets](../tareas/F8.01a-studio-assets.md) | Studio: tabla de módulos `web_assets.rs`, ruta `/studio/<x>.js` y `window.Studio` | haiku | M | 1.6 | F5.35 | hecha |
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | F5.35 | lista |
 | [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | bloqueada |
 | [F8.02-editor-plegado-minimapa](../tareas/F8.02-editor-plegado-minimapa.md) | Editor: plegado de código por sangría y minimapa | haiku | S | 1.6 | F8.01, F8.02a, F8.02b, F8.02c, F8.02d | bloqueada |
@@ -821,10 +821,10 @@ El estado se calcula solo (ver «Estados»).
 
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
-| [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | F3.10, F11.01a, F11.01b, F11.01c | bloqueada |
+| [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | F3.10, F11.01a, F11.01b, F11.01c | lista |
 | [F11.01a-tarea-secciones](../tareas/F11.01a-tarea-secciones.md) | Flujos: leer las secciones de una tarea (`Brief`) desde su Markdown | haiku | M | 1.4 | F3.10 | hecha |
 | [F11.01b-lint-tareas](../tareas/F11.01b-lint-tareas.md) | Flujos: reglas del lint de tareas (`lint_task`, `lint_all`) | haiku | M | 1.4 | F11.01a | hecha |
-| [F11.01c-flow-comprobar-cli](../tareas/F11.01c-flow-comprobar-cli.md) | CLI: `pcode flow comprobar` con salida legible y `--formato json` | haiku | S | 1.4 | F11.01b | lista |
+| [F11.01c-flow-comprobar-cli](../tareas/F11.01c-flow-comprobar-cli.md) | CLI: `pcode flow comprobar` con salida legible y `--formato json` | haiku | S | 1.4 | F11.01b | hecha |
 | [F11.02-flow-siguiente-estado](../tareas/F11.02-flow-siguiente-estado.md) | `pcode flow siguiente` y `pcode flow estado`: tablero de hechas, listas y bloqueadas con su motivo | haiku | S | 1.4 | F11.01, F11.02a, F11.02b | bloqueada |
 | [F11.02a-tablero-nucleo](../tareas/F11.02a-tablero-nucleo.md) | Flujos: tablero del plan (`board`, `next`, `render_board`), lógica pura | haiku | M | 1.4 | F11.01 | bloqueada |
 | [F11.02b-flow-siguiente-cli](../tareas/F11.02b-flow-siguiente-cli.md) | CLI: `pcode flow siguiente` y `pcode flow estado` con el tablero | haiku | M | 1.4 | F11.02a | bloqueada |
