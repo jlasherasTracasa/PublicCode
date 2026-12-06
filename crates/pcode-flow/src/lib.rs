@@ -10,6 +10,7 @@ pub mod lint;
 pub mod retry;
 pub mod runner;
 pub mod scheduler;
+pub mod scope;
 pub mod split;
 pub mod task;
 
