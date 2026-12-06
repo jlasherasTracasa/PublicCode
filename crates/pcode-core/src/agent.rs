@@ -414,42 +414,16 @@ impl Agent {
     /// los últimos mensajes. Corta siempre antes de un mensaje de usuario o de asistente, para no
     /// separar una llamada a tool de su resultado. Si algo falla, devuelve `messages` tal cual.
     pub async fn compact(&mut self, messages: Vec<Message>) -> Vec<Message> {
-        const KEEP: usize = 6;
-        if messages.len() < KEEP + 3 {
-            return messages;
-        }
-        let start = messages.len() - KEEP;
-        let Some(cut) = (2..=start)
-            .rev()
-            .find(|&i| matches!(messages[i].role, Role::User | Role::Assistant))
+        let ledger = self.context.clone();
+        let pinned = |m: &Message| ledger.as_ref().is_some_and(|l| l.message_pinned(m));
+        let pl = crate::compact::prefix_len(&messages);
+        let Some(plan) =
+            crate::compact::plan(&messages, pl, crate::compact::KEEP_RECENT_SEGMENTS, &pinned)
         else {
             return messages;
         };
-        let clip = |s: &str, n: usize| -> String {
-            if s.chars().count() > n {
-                format!("{}…", s.chars().take(n).collect::<String>())
-            } else {
-                s.to_string()
-            }
-        };
-        let mut text = String::new();
-        for m in &messages[1..cut] {
-            let role = match m.role {
-                Role::User => "usuario",
-                Role::Assistant => "asistente",
-                Role::Tool => "resultado de tool",
-                Role::System => "sistema",
-            };
-            let limit = if m.role == Role::Tool { 1500 } else { 4000 };
-            text.push_str(&format!("### {role}\n{}\n", clip(&m.content, limit)));
-            for c in &m.tool_calls {
-                text.push_str(&format!(
-                    "→ {}({})\n",
-                    c.name,
-                    clip(&c.arguments.to_string(), 300)
-                ));
-            }
-        }
+        let old: Vec<&Message> = plan.summarize.iter().map(|&i| &messages[i]).collect();
+        let text = crate::compact::transcript_text(&old);
         let req = ChatRequest {
             model: self.cfg.model.clone(),
             messages: vec![Message::system(COMPACT_PROMPT), Message::user(text)],
@@ -465,19 +439,11 @@ impl Agent {
                 return messages;
             }
         };
-        let dropped = cut - 1;
-        let head = format!("[Resumen de la conversación anterior]\n{summary}");
-        let mut out = vec![messages[0].clone()];
-        let mut rest = messages[cut..].to_vec();
-        if rest[0].role == Role::User {
-            rest[0].content = format!("{head}\n\n---\n{}", rest[0].content);
-        } else {
-            out.push(Message::user(head));
-        }
-        out.extend(rest);
+        let out = crate::compact::apply(&messages, &plan, &summary);
         self.last_input_tokens = 0;
         self.emit(AgentEvent::Info(format!(
-            "contexto compactado: {dropped} mensajes resumidos"
+            "contexto compactado: {} mensajes resumidos",
+            plan.summarize.len()
         )));
         out
     }
@@ -541,7 +507,12 @@ impl Agent {
         }
         loop {
             let limit = self.cfg.budget.max_context_tokens;
-            if limit > 0 && self.last_input_tokens > limit {
+            if limit > 0
+                && self
+                    .last_input_tokens
+                    .max(crate::compact::estimate_tokens(&messages))
+                    > limit
+            {
                 messages = self.compact(messages).await;
             }
             if steps >= self.cfg.budget.max_steps
@@ -1185,6 +1156,74 @@ mod tests {
         );
         let _ = big;
     }
+
+    #[tokio::test]
+    async fn compacta_respeta_resultados_fijados() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("x"), "contenido").unwrap();
+        let mut script = vec![];
+        for (name, args) in [
+            ("leer", json!({"path": "x"})),
+            ("contexto", json!({"op": "fijar", "ids": [1]})),
+            ("leer", json!({"path": "x"})),
+            ("leer", json!({"path": "x"})),
+            ("leer", json!({"path": "x"})),
+        ] {
+            let mut t = tool(name, args);
+            t.usage.input_tokens = 1_000;
+            script.push(t);
+        }
+        script.push(text("RESUMEN"));
+        script.push(text("hecho"));
+        let (a, p) = agent(&d, script, Capabilities::default(), None);
+        let mut a = a.with_context_tool();
+        a.cfg.budget.max_context_tokens = 500;
+        a.cfg.budget.max_steps = 10;
+        let r = a.run("tarea larga").await;
+        assert!(matches!(r.outcome, Outcome::Done { .. }), "{:?}", r.outcome);
+        let reqs = p.requests();
+        let sum = reqs
+            .iter()
+            .position(|q| q.tools.is_empty())
+            .expect("pidió un resumen");
+        let after = &reqs[sum + 1].messages;
+        // El resultado [r1] fijado sigue entero; el de la llamada a contexto ya no está.
+        let r1_antes = reqs[sum - 1]
+            .messages
+            .iter()
+            .find(|m| m.content.starts_with("[r1] "))
+            .expect("[r1] existía antes de compactar");
+        assert!(after.iter().any(|m| m.content == r1_antes.content));
+        assert!(
+            !after
+                .iter()
+                .any(|m| m.tool_call_id.as_deref() == Some("c-contexto"))
+        );
+    }
+
+    #[tokio::test]
+    async fn compacta_por_tokens_estimados() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("x"), "contenido").unwrap();
+        let mut script = vec![];
+        for _ in 0..4 {
+            // Sin usage: el disparo depende solo de la estimación por caracteres.
+            script.push(tool("leer", json!({"path": "x"})));
+        }
+        script.push(text("RESUMEN"));
+        script.push(text("hecho"));
+        let (mut a, p) = agent(&d, script, Capabilities::default(), None);
+        a.cfg.budget.max_context_tokens = 500;
+        a.cfg.budget.max_steps = 10;
+        let r = a.run(&"y".repeat(4000)).await;
+        assert!(matches!(r.outcome, Outcome::Done { .. }), "{:?}", r.outcome);
+        let reqs = p.requests();
+        assert!(
+            reqs.iter().any(|q| q.tools.is_empty()),
+            "alguna petición pidió el resumen"
+        );
+    }
+
     #[tokio::test]
     async fn modo_plan_oculta_y_deniega_lo_que_escribe() {
         let d = tempfile::tempdir().unwrap();
