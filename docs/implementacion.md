@@ -141,10 +141,10 @@ tools/tareas/generar.py --comprobar
 | F8 1.x: editor, agente y plataforma | 49 | 0 | 0 | 31 | 138 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 15 | 0 | 0 | 3 | 11 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 10 | 0 | 0 | 1 | 24 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 11 | 0 | 0 | 1 | 23 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 226 | 11 | 1 | 75 | 307 | 7 | 627 |
+| **Total** | 227 | 11 | 1 | 75 | 306 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,7 +152,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 16 | 0 | 23 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 5 | 48 | 0 | 50 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 5 | 47 | 0 | 49 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
@@ -173,7 +173,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | 1 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
-| [F11.04a-toca-alcance](../tareas/F11.04a-toca-alcance.md) | Flujos: rutas permitidas de una tarea y cambios fuera de alcance (lógica pura) | haiku | S | 1.4 | 54 |
+| [F11.04b-toca-en-el-runner](../tareas/F11.04b-toca-en-el-runner.md) | Flujos: el `Runner` rechaza un intento que cambia archivos fuera de `toca` | haiku | M | 1.4 | 53 |
 | [F5.17c-skills-banco-api](../tareas/F5.17c-skills-banco-api.md) | API: `skills.list`, `skills.export` y `bench.summary` | haiku | S | 1.4 | 3 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
@@ -832,8 +832,8 @@ El estado se calcula solo (ver «Estados»).
 | [F11.03a-desglose-nucleo](../tareas/F11.03a-desglose-nucleo.md) | Flujos: prompt de desglose, lectura de bloques y validación de subtareas (lógica pura) | haiku | M | 1.4 | F11.02 | hecha |
 | [F11.03b-flow-desglosar-cli](../tareas/F11.03b-flow-desglosar-cli.md) | CLI: `pcode flow desglosar <tarea>` escribe las subtareas como borrador | haiku | M | 1.4 | F11.03a | hecha |
 | [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | F11.03, F11.04a, F11.04b | bloqueada |
-| [F11.04a-toca-alcance](../tareas/F11.04a-toca-alcance.md) | Flujos: rutas permitidas de una tarea y cambios fuera de alcance (lógica pura) | haiku | S | 1.4 | F11.03 | lista |
-| [F11.04b-toca-en-el-runner](../tareas/F11.04b-toca-en-el-runner.md) | Flujos: el `Runner` rechaza un intento que cambia archivos fuera de `toca` | haiku | M | 1.4 | F11.04a | bloqueada |
+| [F11.04a-toca-alcance](../tareas/F11.04a-toca-alcance.md) | Flujos: rutas permitidas de una tarea y cambios fuera de alcance (lógica pura) | haiku | S | 1.4 | F11.03 | hecha |
+| [F11.04b-toca-en-el-runner](../tareas/F11.04b-toca-en-el-runner.md) | Flujos: el `Runner` rechaza un intento que cambia archivos fuera de `toca` | haiku | M | 1.4 | F11.04a | lista |
 | [F11.05-flow-reanudar](../tareas/F11.05-flow-reanudar.md) | Flujos: reanudar un flujo interrumpido y `pcode flow parar` | haiku | S | 1.4 | F11.04, F11.05a, F11.05b | bloqueada |
 | [F11.05a-reanudar-eventos](../tareas/F11.05a-reanudar-eventos.md) | Flujos: eventos `Interrumpida` y `Reanudada` y `Runner::recover` | haiku | M | 1.4 | F11.04 | bloqueada |
 | [F11.05b-reanudar-cli](../tareas/F11.05b-reanudar-cli.md) | CLI: `pcode flow run` retoma lo interrumpido, `--nuevo` y `pcode flow parar` | haiku | S | 1.4 | F11.05a | bloqueada |
