@@ -10,6 +10,7 @@ pub use pcode_tools::outline;
 mod server;
 pub mod settings;
 pub mod skills_api;
+pub mod test_discovery;
 pub mod web_assets;
 pub mod workspace;
 
