@@ -1504,11 +1504,7 @@ function agente(on) {
 $("b-agente").onclick = () => agente();
 
 /* ───────── Apertura rápida ───────── */
-function puntua(q, s) {
-  q = q.toLowerCase(); const t = s.toLowerCase(); let i = 0, p = 0, racha = 0, punt = 0;
-  for (const ch of q) { const j = t.indexOf(ch, i); if (j < 0) return -1; racha = j === i ? racha + 1 : 0; punt += 1 + racha * 2 + (j === 0 || "/._-".includes(t[j - 1]) ? 3 : 0); i = j + 1; p = j; }
-  return punt * 10 - p - (t.length - t.lastIndexOf("/")) / 4 + (base(t).startsWith(q) ? 30 : 0);
-}
+function puntua(q, s) { return Studio.difusa.score(q, s); }
 let selRapida = 0;
 async function abreRapido() {
   $("velo").classList.remove("oculto"); $("q-archivo").value = ""; $("q-archivo").focus();
@@ -2466,6 +2462,7 @@ async function inicio() {
 // Módulos de Studio (crates/pcode-server/web/studio/<x>.js, servidos en /studio/<x>.js).
 // Una línea por módulo, antes de inicio():  import * as x from "/studio/x.js"; Studio.x = x;
 window.Studio = {};
+import * as difusa from "/studio/difusa.js"; Studio.difusa = difusa;
 inicio();
 </script>
 </body>
