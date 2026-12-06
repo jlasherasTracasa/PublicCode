@@ -132,7 +132,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|---|
 | F0 Fundaciones | 8 | 0 | 0 | 2 | 1 | 0 | 11 |
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
-| F2 Backends, sandbox, skills y MCP | 19 | 0 | 0 | 8 | 16 | 0 | 43 |
+| F2 Backends, sandbox, skills y MCP | 20 | 0 | 0 | 8 | 15 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
 | F5 Interfaces | 32 | 11 | 1 | 8 | 16 | 1 | 69 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 338 | 12 | 1 | 79 | 195 | 7 | 632 |
+| **Total** | 339 | 12 | 1 | 79 | 194 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,7 +152,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 32 | 0 | 36 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 31 | 0 | 35 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 78 | 1 | 124 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
@@ -168,9 +168,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | 43 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
-| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
+| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | 1 |
 | [F5.17e-skills-studio](../tareas/F5.17e-skills-studio.md) | Studio: pestaña «Skills» con las tres listas, el `SKILL.md` y la exportación | haiku | M | 1.4 | 1 |
 | [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | 1 |
 | [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | 10 |
@@ -279,8 +279,8 @@ El estado se calcula solo (ver «Estados»).
 | [F2.16a-mcp-servidor-nucleo](../tareas/F2.16a-mcp-servidor-nucleo.md) | Crate `pcode-mcp`: `McpServer` responde initialize, tools/list y tools/call aplicando la política | haiku | M | 1.8 | F1.11, F1.13 | lista |
 | [F2.16b-mcp-servidor-cli](../tareas/F2.16b-mcp-servidor-cli.md) | `pcode mcp --servir [--politica <toml>]`: arrancar el servidor MCP por stdio | haiku | S | 1.8 | F2.16a | bloqueada |
 | [F2.17-sincronizar-instrucciones](../tareas/F2.17-sincronizar-instrucciones.md) | `pcode instrucciones sincronizar`: AGENTS.md → CLAUDE.md, GEMINI.md, copilot-instructions | haiku | S | 1.4 | F2.17a, F2.17b | bloqueada |
-| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | F2.14 | lista |
-| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | bloqueada |
+| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | F2.14 | hecha |
+| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | lista |
 | [F2.18-cli-backend-sandbox](../tareas/F2.18-cli-backend-sandbox.md) | CLI: `pcode run --backend X --sandbox N1` y `pcode sandbox …` | haiku | — | — | F2.07, F2.08, F2.09, F2.10, F2.12 | hecha |
 | [F2.19-proxy-salida](../tareas/F2.19-proxy-salida.md) | `pcode-netproxy`: proxy CONNECT en socket Unix con lista de dominios y auditoría | haiku | S | 1.5 | F2.19a, F2.19b, F2.19c | bloqueada |
 | [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | F2.03 | hecha |
