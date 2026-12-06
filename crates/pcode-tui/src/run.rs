@@ -357,6 +357,8 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     app.sessions = opts.sessions;
     app.keymap = opts.keymap;
     app.models = opts.models;
+    let hist = opts.root.join(".pcode/historial.jsonl");
+    app.history = crate::history::load(&hist);
     let mut load_session = opts.load_session;
     let mut extras = opts.extras;
     for n in opts.notices {
@@ -497,6 +499,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                 }
                 otro => otro,
             };
+            let n = app.history.len();
             for cmd in app.update(ev) {
                 match cmd {
                     Command::Quit => break 'outer,
@@ -648,6 +651,9 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                         }
                     }
                 }
+            }
+            if app.history.len() > n {
+                let _ = crate::history::append(&hist, app.history.last().unwrap());
             }
             if let Some(n) = note.take() {
                 app.entries.push(crate::Entry::Info(n));

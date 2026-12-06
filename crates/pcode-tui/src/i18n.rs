@@ -147,6 +147,10 @@ const ES: &[(&str, &str)] = &[
         "nothing_to_copy",
         "Aún no hay ninguna respuesta que copiar.",
     ),
+    (
+        "search",
+        " Historial (Ctrl+R anterior · Intro usa · Esc sale) ",
+    ),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -261,6 +265,7 @@ const EN: &[(&str, &str)] = &[
     ("reverted", "↶ Reverted:"),
     ("copied", "⎘ Last answer copied to the clipboard."),
     ("nothing_to_copy", "There is no answer to copy yet."),
+    ("search", " History (Ctrl+R older · Enter use · Esc close) "),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).

@@ -256,8 +256,13 @@ pub fn render(app: &App, f: &mut Frame) {
     let th = &app.theme;
     let area = f.area();
     let inner_w = area.width.saturating_sub(2).max(1);
-    let input_lines: Vec<Line> = app
-        .input
+    // Con la búsqueda del historial abierta, la caja muestra la entrada encontrada (o nada).
+    let texto: &str = match &app.search {
+        Some((_, Some(i))) => app.history[*i].as_str(),
+        Some(_) => "",
+        None => app.input.as_str(),
+    };
+    let input_lines: Vec<Line> = texto
         .split('\n')
         .flat_map(|l| wrap(Line::from(l.to_string()), inner_w))
         .collect();
@@ -326,7 +331,9 @@ pub fn render(app: &App, f: &mut Frame) {
     f.render_widget(Paragraph::new(lines).scroll((offset, 0)), body);
 
     // Entrada.
-    let title = if app.busy {
+    let title = if let Some((query, _)) = &app.search {
+        format!("{}«{}» ", t(app.lang, "search"), query)
+    } else if app.busy {
         format!(
             " {} {}",
             SPINNER[app.spinner % 4],
@@ -1041,5 +1048,16 @@ mod tests {
     #[test]
     fn raton_transcripcion_no_cambia() {
         assert_eq!(transcript_lines(&sample(), 80).len(), 12);
+    }
+
+    #[test]
+    fn historial_render_80x24_muestra_la_busqueda() {
+        let mut a = sample();
+        a.history = vec!["cargo test".to_string(), "git status".to_string()];
+        a.search = Some(("git".to_string(), Some(1)));
+        let s = screen(&a, 80, 24);
+        assert!(s[20].contains("Historial"), "fila 20: {:?}", s[20]);
+        assert!(s[20].contains("«git»"), "fila 20: {:?}", s[20]);
+        assert!(s[21].contains("git status"), "fila 21: {:?}", s[21]);
     }
 }

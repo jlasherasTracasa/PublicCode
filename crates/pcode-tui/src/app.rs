@@ -221,6 +221,8 @@ pub struct App {
     pub models: Vec<String>,
     /// Revisión de los cambios del último turno (`/cambios`), si está abierta.
     pub diff: Option<crate::diff::DiffView>,
+    /// Búsqueda en el historial: lo escrito y el índice de la entrada encontrada.
+    pub search: Option<(String, Option<usize>)>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -337,6 +339,7 @@ impl App {
             picker: None,
             models: vec![],
             diff: None,
+            search: None,
         }
     }
 
@@ -586,6 +589,9 @@ impl App {
                 }
             };
         }
+        if self.search.is_some() {
+            return self.search_key(k, ctrl);
+        }
         if self.leader {
             self.leader = false;
             return self.leader_key(k);
@@ -726,6 +732,10 @@ impl App {
                     vec![]
                 }
             }
+            KeyCode::Char('r') if ctrl => {
+                self.search = Some((String::new(), None));
+                vec![]
+            }
             KeyCode::Char(c) if !ctrl => {
                 self.input.push(c);
                 self.history_pos = None;
@@ -733,6 +743,42 @@ impl App {
             }
             _ => vec![],
         }
+    }
+
+    /// Teclas mientras la búsqueda del historial (Ctrl+R) está abierta.
+    ///
+    /// Ctrl+R busca una entrada más antigua; las letras y Retroceso cambian lo buscado y buscan
+    /// desde el final. Intro usa la entrada encontrada sin enviarla. Cualquier otra tecla cierra
+    /// la búsqueda sin tocar la entrada.
+    fn search_key(&mut self, k: KeyEvent, ctrl: bool) -> Vec<Command> {
+        let Some((mut query, found)) = self.search.take() else {
+            return vec![];
+        };
+        let len = self.history.len();
+        match k.code {
+            KeyCode::Char('r') if ctrl => {
+                let antes = found.unwrap_or(len);
+                let nueva = crate::history::search(&self.history, &query, antes).or(found);
+                self.search = Some((query, nueva));
+            }
+            KeyCode::Char(c) if !ctrl => {
+                query.push(c);
+                let nueva = crate::history::search(&self.history, &query, len);
+                self.search = Some((query, nueva));
+            }
+            KeyCode::Backspace => {
+                query.pop();
+                let nueva = crate::history::search(&self.history, &query, len);
+                self.search = Some((query, nueva));
+            }
+            KeyCode::Enter => {
+                if let Some(i) = found {
+                    self.input = self.history[i].clone();
+                }
+            }
+            _ => {}
+        }
+        vec![]
     }
 
     /// Segunda tecla tras Ctrl+X: atajos de órdenes frecuentes. Cualquier otra tecla cancela.
@@ -1246,6 +1292,64 @@ mod tests {
         a.update(key(KeyCode::Down));
         assert_eq!(a.input, "");
         let _ = KeyEventKind::Press;
+    }
+
+    #[test]
+    fn historial_ctrl_r_busca_mientras_se_escribe() {
+        let mut a = app();
+        a.history = vec![
+            "cargo test".to_string(),
+            "git status".to_string(),
+            "cargo build".to_string(),
+        ];
+        a.update(ctrl('r'));
+        assert_eq!(a.search, Some((String::new(), None)));
+        typed(&mut a, "cargo");
+        assert_eq!(a.search, Some(("cargo".to_string(), Some(2))));
+        a.update(ctrl('r'));
+        assert_eq!(a.search, Some(("cargo".to_string(), Some(0))));
+    }
+
+    #[test]
+    fn historial_intro_usa_la_encontrada_sin_enviar() {
+        let mut a = app();
+        a.history = vec![
+            "cargo test".to_string(),
+            "git status".to_string(),
+            "cargo build".to_string(),
+        ];
+        a.update(ctrl('r'));
+        typed(&mut a, "cargo");
+        a.update(ctrl('r'));
+        let cmds = a.update(key(KeyCode::Enter));
+        assert_eq!(a.input, "cargo test");
+        assert_eq!(a.search, None);
+        assert!(!cmds.iter().any(|c| matches!(c, Command::Send(_))));
+    }
+
+    #[test]
+    fn historial_esc_cierra_sin_cambiar_la_entrada() {
+        let mut a = app();
+        a.history = vec!["git status".to_string()];
+        typed(&mut a, "x");
+        a.update(ctrl('r'));
+        typed(&mut a, "g");
+        a.update(key(KeyCode::Esc));
+        assert_eq!(a.search, None);
+        assert_eq!(a.input, "x");
+    }
+
+    #[test]
+    fn historial_sin_coincidencias_no_falla() {
+        let mut a = app();
+        a.history = vec!["git status".to_string()];
+        typed(&mut a, "abc");
+        a.update(ctrl('r'));
+        typed(&mut a, "zzz");
+        assert_eq!(a.search, Some(("zzz".to_string(), None)));
+        a.update(key(KeyCode::Enter));
+        assert_eq!(a.input, "abc");
+        assert_eq!(a.search, None);
     }
 
     #[test]
