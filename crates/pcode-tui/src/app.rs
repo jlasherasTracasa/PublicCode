@@ -54,6 +54,8 @@ pub enum Entry {
 pub enum Event {
     /// Tecla.
     Key(KeyEvent),
+    /// Texto pegado de una vez.
+    Paste(String),
     /// Evento del agente.
     Agent(AgentEvent),
     /// El agente pide aprobación.
@@ -163,6 +165,47 @@ pub enum Command {
     Quit,
 }
 
+/// Marcador que se muestra en la entrada en lugar de un pegado grande.
+pub fn paste_marker(lang: Lang, n: usize, lines: usize) -> String {
+    format!(
+        "[{} #{}: {} {}]",
+        t(lang, "pasted"),
+        n,
+        lines,
+        t(lang, "lines")
+    )
+}
+
+/// Sustituye los marcadores por el texto pegado.
+///
+/// Recorre `text` una sola vez, así que el texto de un pegado nunca se vuelve a examinar.
+/// Los marcadores que no correspondan a un pegado existente se dejan tal cual.
+pub fn expand_pastes(text: &str, lang: Lang, pastes: &[String]) -> String {
+    let marcadores: Vec<(String, &String)> = pastes
+        .iter()
+        .enumerate()
+        .map(|(i, p)| (paste_marker(lang, i + 1, p.lines().count()), p))
+        .collect();
+    let mut out = String::with_capacity(text.len());
+    let mut resto = text;
+    while let Some(c) = resto.chars().next() {
+        match marcadores
+            .iter()
+            .find(|(m, _)| resto.starts_with(m.as_str()))
+        {
+            Some((m, p)) => {
+                out.push_str(p);
+                resto = &resto[m.len()..];
+            }
+            None => {
+                out.push(c);
+                resto = &resto[c.len_utf8()..];
+            }
+        }
+    }
+    out
+}
+
 /// Todo el estado de la TUI.
 #[derive(Debug, Clone)]
 pub struct App {
@@ -176,6 +219,8 @@ pub struct App {
     pub input: String,
     /// Posición del cursor en `input`, en bytes.
     pub cursor: usize,
+    /// Pegados grandes pendientes de enviar.
+    pub pastes: Vec<String>,
     /// Mensajes enviados (para ↑/↓).
     pub history: Vec<String>,
     /// Posición al recorrer el historial.
@@ -321,6 +366,7 @@ impl App {
             entries: vec![Entry::Welcome],
             input: String::new(),
             cursor: 0,
+            pastes: vec![],
             history: vec![],
             history_pos: None,
             scroll: 0,
@@ -409,6 +455,10 @@ impl App {
     pub fn update(&mut self, ev: Event) -> Vec<Command> {
         match ev {
             Event::Key(k) => self.key(k),
+            Event::Paste(s) => {
+                self.paste(s);
+                vec![]
+            }
             Event::Agent(e) => {
                 self.agent(e);
                 vec![]
@@ -550,6 +600,24 @@ impl App {
                 }
             }
         }
+    }
+
+    /// Inserta un pegado en el cursor. Nunca envía: los pegados grandes se resumen en un marcador.
+    fn paste(&mut self, s: String) {
+        if self.approval.is_some() {
+            return;
+        }
+        let s = s.replace("\r\n", "\n").replace('\r', "\n");
+        let lineas = s.lines().count();
+        if lineas > 5 || s.chars().count() > 800 {
+            self.pastes.push(s);
+            let marca = paste_marker(self.lang, self.pastes.len(), lineas);
+            edit::insert_str(&mut self.input, &mut self.cursor, &marca);
+        } else {
+            edit::insert_str(&mut self.input, &mut self.cursor, &s);
+        }
+        self.history_pos = None;
+        self.refresh_suggestions();
     }
 
     fn key(&mut self, k: KeyEvent) -> Vec<Command> {
@@ -956,6 +1024,7 @@ impl App {
                 },
                 "nuevo" | "new" => {
                     self.entries = vec![Entry::Info(t(self.lang, "new").into())];
+                    self.pastes.clear();
                     self.expanded.clear();
                     self.usage = Usage::default();
                     self.title.clear();
@@ -1107,7 +1176,9 @@ impl App {
         }
         self.entries.push(Entry::User(text.clone()));
         self.busy = true;
-        vec![Command::Send(text)]
+        let envio = expand_pastes(&text, self.lang, &self.pastes);
+        self.pastes.clear();
+        vec![Command::Send(envio)]
     }
 }
 
@@ -1936,5 +2007,72 @@ mod tests {
             !cmds.iter().any(|c| matches!(c, Command::Extra { .. })),
             "{cmds:?}"
         );
+    }
+
+    fn pegar(a: &mut App, s: &str) -> Vec<Command> {
+        a.update(Event::Paste(s.to_string()))
+    }
+    fn diez_lineas() -> String {
+        (1..=10)
+            .map(|i| format!("linea {i}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    #[test]
+    fn pegado_multilinea_no_envia() {
+        let mut a = app();
+        let cmds = pegar(&mut a, "a\nb");
+        assert_eq!(a.input, "a\nb");
+        assert!(cmds.is_empty(), "{cmds:?}");
+    }
+
+    #[test]
+    fn pegado_grande_se_resume() {
+        let mut a = app();
+        pegar(&mut a, &diez_lineas());
+        assert_eq!(a.input, "[pegado #1: 10 líneas]");
+        assert_eq!(a.pastes.len(), 1);
+    }
+
+    #[test]
+    fn pegado_grande_se_expande_al_enviar() {
+        let mut a = app();
+        pegar(&mut a, &diez_lineas());
+        typed(&mut a, " explica");
+        let cmds = a.update(key(KeyCode::Enter));
+        assert_eq!(
+            a.entries.last(),
+            Some(&Entry::User("[pegado #1: 10 líneas] explica".into()))
+        );
+        assert_eq!(
+            cmds,
+            vec![Command::Send(format!("{} explica", diez_lineas()))]
+        );
+        assert!(a.pastes.is_empty());
+    }
+
+    #[test]
+    fn pegado_normaliza_retornos_de_carro() {
+        let mut a = app();
+        pegar(&mut a, "x\r\ny");
+        assert_eq!(a.input, "x\ny");
+    }
+
+    #[test]
+    fn pegado_en_medio_respeta_el_cursor() {
+        let mut a = app();
+        a.input = "ab".into();
+        a.cursor = 1;
+        pegar(&mut a, "X");
+        assert_eq!(a.input, "aXb");
+    }
+
+    #[test]
+    fn pegado_con_aprobacion_pendiente_se_ignora() {
+        let mut a = app();
+        a.approval = Some(("accion".into(), "motivo".into()));
+        pegar(&mut a, "a\nb");
+        assert_eq!(a.input, "");
     }
 }

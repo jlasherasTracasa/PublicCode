@@ -393,20 +393,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                         let _ = key_tx.send(Msg::Ui(Event::Key(k)));
                     }
                     Ok(TermEvent::Paste(s)) => {
-                        for c in s.chars() {
-                            let code = if c == '\n' {
-                                event::KeyCode::Enter
-                            } else {
-                                event::KeyCode::Char(c)
-                            };
-                            let mods = if c == '\n' {
-                                event::KeyModifiers::ALT
-                            } else {
-                                event::KeyModifiers::NONE
-                            };
-                            let _ =
-                                key_tx.send(Msg::Ui(Event::Key(event::KeyEvent::new(code, mods))));
-                        }
+                        let _ = key_tx.send(Msg::Ui(Event::Paste(s)));
                     }
                     Ok(TermEvent::Mouse(m)) => match m.kind {
                         event::MouseEventKind::ScrollUp => {

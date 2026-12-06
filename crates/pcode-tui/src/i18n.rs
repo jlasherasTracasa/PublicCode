@@ -151,6 +151,7 @@ const ES: &[(&str, &str)] = &[
         "search",
         " Historial (Ctrl+R anterior · Intro usa · Esc sale) ",
     ),
+    ("pasted", "pegado"),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -266,6 +267,7 @@ const EN: &[(&str, &str)] = &[
     ("copied", "⎘ Last answer copied to the clipboard."),
     ("nothing_to_copy", "There is no answer to copy yet."),
     ("search", " History (Ctrl+R older · Enter use · Esc close) "),
+    ("pasted", "pasted"),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).
