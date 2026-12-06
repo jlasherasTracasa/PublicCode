@@ -16,6 +16,7 @@ pub mod picker;
 pub mod render;
 pub mod run;
 pub mod side;
+pub mod status;
 pub mod theme;
 pub mod tree;
 pub mod vi;
