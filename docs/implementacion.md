@@ -134,17 +134,17 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 15 | 0 | 0 | 6 | 23 | 0 | 44 |
+| F4 Contexto, memoria y router | 16 | 0 | 0 | 6 | 22 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 68 | 0 | 0 | 25 | 125 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 69 | 0 | 0 | 26 | 123 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 17 | 0 | 0 | 1 | 17 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 18 | 0 | 0 | 1 | 16 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 271 | 11 | 1 | 65 | 272 | 7 | 627 |
+| **Total** | 274 | 11 | 1 | 66 | 268 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,10 +152,10 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 41 | 0 | 42 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 40 | 0 | 41 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 130 | 1 | 158 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 32 | 0 | 42 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 128 | 1 | 157 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 31 | 0 | 41 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -166,7 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | 47 |
+| [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | 46 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
@@ -183,15 +183,15 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | 2 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | 108 |
-| [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | 9 |
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
+| [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | 5 |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 
-…y 40 más.
+…y 41 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -328,8 +328,8 @@ El estado se calcula solo (ver «Estados»).
 | [F4.01c-contexto-cableado](../tareas/F4.01c-contexto-cableado.md) | Bucle del agente: etiquetar resultados con `[rN]` e interceptar la tool `contexto` | haiku | M | 1.3 | F4.01b | hecha |
 | [F4.02-compactacion-prefijo](../tareas/F4.02-compactacion-prefijo.md) | Compactación por segmentos con prefijo estable (no rompe la caché) | haiku | S | 1.7 | F4.01, F4.02a, F4.02b, F4.02c | bloqueada |
 | [F4.02a-compactacion-plan](../tareas/F4.02a-compactacion-plan.md) | `compact.rs`: estimar tokens, segmentos y plan de compactación (lógica pura) | haiku | S | 1.7 | F1.21 | hecha |
-| [F4.02b-compactacion-resumen](../tareas/F4.02b-compactacion-resumen.md) | `compact.rs`: texto para el resumidor, rutas mencionadas y aplicar el resumen (lógica pura) | haiku | S | 1.7 | F4.02a | lista |
-| [F4.02c-compactacion-cableado](../tareas/F4.02c-compactacion-cableado.md) | `Agent::compact` usa `compact.rs`: segmentos, resultados fijados y disparo por tokens estimados | haiku | M | 1.7 | F4.02b, F4.01c | bloqueada |
+| [F4.02b-compactacion-resumen](../tareas/F4.02b-compactacion-resumen.md) | `compact.rs`: texto para el resumidor, rutas mencionadas y aplicar el resumen (lógica pura) | haiku | S | 1.7 | F4.02a | hecha |
+| [F4.02c-compactacion-cableado](../tareas/F4.02c-compactacion-cableado.md) | `Agent::compact` usa `compact.rs`: segmentos, resultados fijados y disparo por tokens estimados | haiku | M | 1.7 | F4.02b, F4.01c | lista |
 | [F4.03-memoria-facetas](../tareas/F4.03-memoria-facetas.md) | `pcode-memory`: memoria de archivos por facetas invalidada por hash | haiku | S | 1.7 | F1.19, F4.03a, F4.03b, F4.03c, F4.03d | bloqueada |
 | [F4.03a-memoria-crate](../tareas/F4.03a-memoria-crate.md) | Crear el crate `pcode-memory` con `sha256_hex` y `sha256_file` | haiku | S | 1.7 | F1.19 | lista |
 | [F4.03b-memoria-facetas-store](../tareas/F4.03b-memoria-facetas-store.md) | `FacetStore`: facetas de un archivo en SQLite, válidas solo si el hash coincide | haiku | M | 1.7 | F4.03a | bloqueada |
@@ -525,8 +525,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | hecha |
 | [F8.10-git-blame-historial](../tareas/F8.10-git-blame-historial.md) | Git: blame en línea e historial de un archivo | haiku | S | 1.6 | F5.32, F8.01, F8.10a, F8.10b, F8.10c, F8.10d, F8.10e | bloqueada |
 | [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
-| [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | lista |
-| [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | F8.10b | bloqueada |
+| [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | hecha |
+| [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | F8.10b | lista |
 | [F8.10d-git-historial-js](../tareas/F8.10d-git-historial-js.md) | Studio: módulo `historial.js` (texto del blame y fechas relativas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | bloqueada |
 | [F8.11-git-ramas](../tareas/F8.11-git-ramas.md) | Git: ramas, pull y push con aprobación | haiku | S | 1.6 | F8.10, F8.01, F8.11a, F8.11b, F8.11c, F8.11d, F8.11e, F8.11f | bloqueada |
@@ -682,7 +682,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | bloqueada |
 | [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | bloqueada |
 | [F8.62-git-ver-commit](../tareas/F8.62-git-ver-commit.md) | Git: ver un commit completo (autor, mensaje, archivos y diff) | haiku | S | 1.6 | F8.10, F8.01, F8.62a, F8.62b, F8.62c, F8.62d | bloqueada |
-| [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | bloqueada |
+| [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | lista |
 | [F8.62b-git-commit-api](../tareas/F8.62b-git-commit-api.md) | API: método `git.commitInfo` | haiku | S | 1.6 | F8.62a, F8.10c | bloqueada |
 | [F8.62c-git-commit-js](../tareas/F8.62c-git-commit-js.md) | Studio: módulo `commit.js` (cabecera y resumen de archivos de un commit, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.62d-git-commit-studio](../tareas/F8.62d-git-commit-studio.md) | Studio: abrir un commit completo en una pestaña (desde el historial, el blame o la paleta) | haiku | M | 1.6 | F8.62b, F8.62c, F8.10e | bloqueada |
@@ -839,8 +839,8 @@ El estado se calcula solo (ver «Estados»).
 | [F11.05b-reanudar-cli](../tareas/F11.05b-reanudar-cli.md) | CLI: `pcode flow run` retoma lo interrumpido, `--nuevo` y `pcode flow parar` | haiku | S | 1.4 | F11.05a | hecha |
 | [F11.06-flow-presupuesto](../tareas/F11.06-flow-presupuesto.md) | Flujos: presupuesto por flujo (tokens, euros y tiempo) con parada limpia | haiku | S | 1.4 | F11.05, F11.06a, F11.06b, F11.06c | bloqueada |
 | [F11.06a-presupuesto-nucleo](../tareas/F11.06a-presupuesto-nucleo.md) | Flujos: `FlowBudget` y `Spent` (lógica pura) | haiku | S | 1.4 | F11.05 | hecha |
-| [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | F11.06a | lista |
-| [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | bloqueada |
+| [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | F11.06a | hecha |
+| [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | lista |
 | [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | bloqueada |
 | [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | bloqueada |
 | [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | bloqueada |
