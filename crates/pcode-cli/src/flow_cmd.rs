@@ -1,8 +1,9 @@
-//! `pcode flow run|estado|comprobar`.
+//! `pcode flow run|estado|siguiente|comprobar`.
 use crate::backend_run::build_backend;
 use anyhow::Context;
 use pcode_backends::Backend;
 use pcode_config::Config;
+use pcode_flow::board::{board, next, render_board};
 use pcode_flow::retry::RetryPolicy;
 use pcode_flow::runner::{Runner, RunnerCfg};
 use pcode_flow::scheduler::Limits;
@@ -46,6 +47,24 @@ pub enum FlowCmd {
         /// Directorio con las tareas `.md`.
         #[arg(long, default_value = "tareas")]
         tareas: PathBuf,
+        /// Formato de salida: `texto` o `json`.
+        #[arg(long = "formato", default_value = "texto")]
+        format: String,
+    },
+    /// Muestra las tareas listas que más desbloquean.
+    Siguiente {
+        /// Directorio con las tareas `.md`.
+        #[arg(long, default_value = "tareas")]
+        tareas: PathBuf,
+        /// Número máximo de tareas.
+        #[arg(short, default_value_t = 5)]
+        n: usize,
+        /// Imprime solo los ids, uno por línea.
+        #[arg(long)]
+        ids: bool,
+        /// Formato de salida: `texto` o `json`.
+        #[arg(long = "formato", default_value = "texto")]
+        format: String,
     },
     /// Comprueba que las tareas son aptas para un modelo pequeño.
     Comprobar {
@@ -67,6 +86,23 @@ pub fn done_ids(root: &Path, tasks: &[pcode_flow::TaskDef]) -> std::collections:
         .collect()
 }
 
+/// Tareas del directorio y eventos guardados del flujo (vacíos si aún no hay `.pcode/flow.db`).
+pub fn load_flow(
+    tareas: &Path,
+) -> anyhow::Result<(Vec<pcode_flow::TaskDef>, Vec<pcode_flow::FlowEvent>)> {
+    let tasks = task::load_dir(tareas).map_err(anyhow::Error::msg)?;
+    let db = std::env::current_dir()?.join(".pcode/flow.db");
+    if !db.exists() {
+        return Ok((tasks, Vec::new()));
+    }
+    let store = Store::open(&db)?;
+    let Some(s) = store.sessions(50)?.into_iter().find(|s| s.task == "flujo") else {
+        return Ok((tasks, Vec::new()));
+    };
+    let eventos = pcode_flow::events::load(&store, s.id)?;
+    Ok((tasks, eventos))
+}
+
 fn session(store: &Store) -> anyhow::Result<i64> {
     if let Some(s) = store.sessions(50)?.into_iter().find(|s| s.task == "flujo") {
         return Ok(s.id);
@@ -84,6 +120,14 @@ fn runner(
     let store = Store::open(&std::env::current_dir()?.join(".pcode/flow.db"))?;
     let sid = session(&store)?;
     Ok(Runner::new(dag, store, sid, backends, cfg))
+}
+
+/// Acepta solo los formatos `texto` y `json`.
+fn comprobar_formato(format: &str) -> anyhow::Result<()> {
+    if format != "texto" && format != "json" {
+        anyhow::bail!("formato desconocido: {format} (usa texto o json)");
+    }
+    Ok(())
 }
 
 /// Ejecuta un subcomando de flujo.
@@ -138,33 +182,56 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             );
             Ok(if s.blocked.is_empty() { 0 } else { 3 })
         }
-        FlowCmd::Estado { tareas } => {
-            let cfg = RunnerCfg {
-                repo: std::env::current_dir()?,
-                limits: Limits {
-                    max_parallel: 1,
-                    max_attempts: 3,
-                },
-                default_backend: String::new(),
-                retry: RetryPolicy {
-                    max_attempts: 3,
-                    escalate_to: None,
-                },
-                task_timeout: Duration::from_secs(1),
-                network: Network::None,
-            };
-            print!(
-                "{}",
-                runner(&tareas, cfg, HashMap::new())?
-                    .status_md()
-                    .map_err(anyhow::Error::msg)?
+        FlowCmd::Estado { tareas, format } => {
+            comprobar_formato(&format)?;
+            let (tasks, eventos) = load_flow(&tareas)?;
+            let root = std::env::current_dir()?;
+            let rows = board(
+                &tasks,
+                &done_ids(&root, &tasks),
+                &pcode_flow::FlowState::replay(&eventos),
             );
+            if format == "json" {
+                println!("{}", serde_json::to_string(&rows)?);
+            } else {
+                print!("{}", render_board(&rows));
+            }
+            Ok(0)
+        }
+        FlowCmd::Siguiente {
+            tareas,
+            n,
+            ids,
+            format,
+        } => {
+            comprobar_formato(&format)?;
+            let (tasks, eventos) = load_flow(&tareas)?;
+            let root = std::env::current_dir()?;
+            let rows = board(
+                &tasks,
+                &done_ids(&root, &tasks),
+                &pcode_flow::FlowState::replay(&eventos),
+            );
+            let sel = next(&rows, n);
+            if sel.is_empty() {
+                eprintln!("no hay tareas listas");
+                return Ok(0);
+            }
+            if ids {
+                for r in &sel {
+                    println!("{}", r.id);
+                }
+            } else if format == "json" {
+                println!("{}", serde_json::to_string(&sel)?);
+            } else {
+                for r in &sel {
+                    println!("▶ {}\tdesbloquea {}", r.id, r.unblocks);
+                }
+            }
             Ok(0)
         }
         FlowCmd::Comprobar { tareas, format } => {
-            if format != "texto" && format != "json" {
-                anyhow::bail!("formato desconocido: {format} (usa texto o json)");
-            }
+            comprobar_formato(&format)?;
             let tasks = task::load_dir(&tareas).map_err(anyhow::Error::msg)?;
             let root = std::env::current_dir()?;
             let done = done_ids(&root, &tasks);
