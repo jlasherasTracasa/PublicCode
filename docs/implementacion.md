@@ -136,7 +136,7 @@ tools/tareas/generar.py --comprobar
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 18 | 0 | 0 | 5 | 21 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
+| F6 Aprendizaje | 2 | 0 | 0 | 2 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 71 | 0 | 0 | 25 | 122 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 280 | 11 | 1 | 64 | 264 | 7 | 627 |
+| **Total** | 281 | 11 | 1 | 63 | 264 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,7 +155,7 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 127 | 1 | 155 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 9 | 30 | 0 | 39 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 8 | 30 | 0 | 38 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 39 más.
+…y 38 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -447,7 +447,7 @@ El estado se calcula solo (ver «Estados»).
 |---|---|---|---|---|---|---|
 | [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | bloqueada |
 | [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | hecha |
-| [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | lista |
+| [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | hecha |
 | [F6.01c-destilador-candidatas](../tareas/F6.01c-destilador-candidatas.md) | Destilador: tareas candidatas (aceptadas tras 2 o más intentos) desde los eventos del flujo | haiku | S | 1.7 | F3.06 | lista |
 | [F6.02-puerta-regresion](../tareas/F6.02-puerta-regresion.md) | Puerta de regresión: una skill sale de cuarentena solo si mejora sin romper nada | haiku | S | 1.7 | F6.02a, F6.02b | bloqueada |
 | [F6.02a-puerta-decision](../tareas/F6.02a-puerta-decision.md) | Puerta de regresión: decidir con los resultados del banco antes y después (lógica pura) | haiku | S | 1.7 | F6.01b, F3.13 | bloqueada |
