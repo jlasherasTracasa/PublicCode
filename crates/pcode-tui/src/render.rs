@@ -429,6 +429,35 @@ pub fn render(app: &App, f: &mut Frame) {
             r,
         );
     }
+
+    // Ayuda de atajos (F1).
+    if app.help_open {
+        let filas: Vec<Line> = app
+            .keymap
+            .bindings()
+            .into_iter()
+            .map(|(accion, atajo)| {
+                Line::from(format!(
+                    "{:<12} {}",
+                    atajo,
+                    t(app.lang, &format!("act_{}", accion.name()))
+                ))
+            })
+            .collect();
+        let w = body.width.saturating_sub(2).min(60);
+        let h = filas.len() as u16 + 2;
+        let r = centered(body, w, h);
+        f.render_widget(Clear, r);
+        f.render_widget(
+            Paragraph::new(filas).block(
+                Block::bordered()
+                    .border_type(BorderType::Rounded)
+                    .title(Span::styled(t(app.lang, "help_title"), th.strong()))
+                    .border_style(th.strong()),
+            ),
+            r,
+        );
+    }
 }
 
 #[cfg(test)]
@@ -595,6 +624,33 @@ mod tests {
             "a 120 columnas cabe la ayuda: {}",
             s[39]
         );
+    }
+
+    #[test]
+    fn ayuda_f1_render_80x24_lista_los_atajos() {
+        let mut a = sample();
+        a.help_open = true;
+        let all = screen(&a, 80, 24).join("\n");
+        assert!(all.contains("Atajos · cualquier tecla cierra"));
+        assert!(all.contains("ctrl+c       interrumpe al agente"));
+    }
+
+    #[test]
+    fn ayuda_f1_muestra_el_atajo_remapeado() {
+        let mut a = sample();
+        a.keymap = crate::keys::KeyMap::from_toml("[atajos]\nsalir = \"ctrl+q\"\n").unwrap();
+        a.help_open = true;
+        let all = screen(&a, 80, 24).join("\n");
+        assert!(all.contains("ctrl+q       sale"));
+    }
+
+    #[test]
+    fn ayuda_f1_cabe_en_120x40() {
+        let mut a = sample();
+        a.help_open = true;
+        let all = screen(&a, 120, 40).join("\n");
+        assert!(all.contains("f1"));
+        assert!(all.contains("esta ayuda"));
     }
 
     #[test]

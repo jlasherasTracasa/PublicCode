@@ -174,6 +174,8 @@ pub struct App {
     pub sessions: Vec<crate::tree::SessionItem>,
     /// Atajos.
     pub keymap: crate::keys::KeyMap,
+    /// Ventana de ayuda de atajos abierta.
+    pub help_open: bool,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -285,6 +287,7 @@ impl App {
             show_side: false,
             sessions: vec![],
             keymap: crate::keys::KeyMap::default_map(),
+            help_open: false,
         }
     }
 
@@ -477,6 +480,10 @@ impl App {
                 None => vec![],
             };
         }
+        if self.help_open {
+            self.help_open = false;
+            return vec![];
+        }
         if self.leader {
             self.leader = false;
             return self.leader_key(k);
@@ -572,7 +579,10 @@ impl App {
                 self.show_side = !self.show_side;
                 vec![]
             }
-            Action::Help => return None,
+            Action::Help => {
+                self.help_open = true;
+                vec![]
+            }
         })
     }
 
@@ -847,6 +857,16 @@ mod tests {
         typed(&mut a, "hola");
         assert_eq!(a.update(ctrl('q')), vec![]);
         assert_eq!(a.input, "hola");
+    }
+
+    #[test]
+    fn ayuda_f1_abre_y_cualquier_tecla_cierra() {
+        let mut a = app();
+        assert_eq!(a.update(key(KeyCode::F(1))), vec![]);
+        assert!(a.help_open);
+        assert_eq!(a.update(key(KeyCode::Char('x'))), vec![]);
+        assert!(!a.help_open);
+        assert_eq!(a.input, "");
     }
 
     #[test]

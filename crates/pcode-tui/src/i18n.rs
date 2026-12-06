@@ -109,6 +109,21 @@ const ES: &[(&str, &str)] = &[
     ("side_context", "Contexto"),
     ("side_changes", "Cambios"),
     ("none", "(ninguno)"),
+    ("help_title", " Atajos · cualquier tecla cierra "),
+    (
+        "act_interrumpir",
+        "interrumpe al agente, borra la entrada o sale",
+    ),
+    ("act_salir", "sale"),
+    ("act_salidas", "despliega las salidas de las tools"),
+    ("act_borrar", "borra la entrada"),
+    ("act_plan", "modo plan o normal"),
+    ("act_subir", "sube en la conversación"),
+    ("act_bajar", "baja en la conversación"),
+    ("act_nueva_linea", "nueva línea"),
+    ("act_lider", "tecla líder"),
+    ("act_lateral", "barra lateral"),
+    ("act_ayuda", "esta ayuda"),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -194,6 +209,18 @@ const EN: &[(&str, &str)] = &[
     ("side_context", "Context"),
     ("side_changes", "Changes"),
     ("none", "(none)"),
+    ("help_title", " Shortcuts · any key closes "),
+    ("act_interrumpir", "interrupt, clear or quit"),
+    ("act_salir", "quit"),
+    ("act_salidas", "expand tool outputs"),
+    ("act_borrar", "clear the input"),
+    ("act_plan", "plan or build mode"),
+    ("act_subir", "scroll up"),
+    ("act_bajar", "scroll down"),
+    ("act_nueva_linea", "new line"),
+    ("act_lider", "leader key"),
+    ("act_lateral", "sidebar"),
+    ("act_ayuda", "this help"),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).
