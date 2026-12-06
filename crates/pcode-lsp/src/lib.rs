@@ -3,6 +3,7 @@
 //! pyright, gopls, clangd…). Las posiciones van en unidades UTF-16, como en el navegador.
 pub mod completion;
 pub mod edits;
+pub mod workspace_edit;
 
 use serde::Serialize;
 use serde_json::{Value, json};
