@@ -6,6 +6,7 @@ use pcode_backends::Backend;
 use pcode_config::Config;
 use pcode_flow::board::{board, next, render_board};
 use pcode_flow::brief::parse_brief;
+use pcode_flow::budget::FlowBudget;
 use pcode_flow::lint::lint_task;
 use pcode_flow::retry::RetryPolicy;
 use pcode_flow::runner::{Runner, RunnerCfg};
@@ -52,6 +53,21 @@ pub enum FlowCmd {
         /// Empieza un flujo nuevo en lugar de retomar el anterior.
         #[arg(long)]
         nuevo: bool,
+        /// Tokens totales (entrada más salida) que puede gastar el flujo.
+        #[arg(long)]
+        max_tokens: Option<u64>,
+        /// Coste máximo estimado del flujo, en euros.
+        #[arg(long)]
+        max_euros: Option<f64>,
+        /// Duración máxima del flujo, en minutos.
+        #[arg(long)]
+        max_minutos: Option<u64>,
+        /// Euros por millón de tokens de entrada.
+        #[arg(long, default_value_t = 0.0)]
+        precio_entrada: f64,
+        /// Euros por millón de tokens de salida.
+        #[arg(long, default_value_t = 0.0)]
+        precio_salida: f64,
     },
     /// Pide parar el flujo: no se lanzan más tareas.
     Parar,
@@ -178,6 +194,11 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             config,
             sin_toca,
             nuevo,
+            max_tokens,
+            max_euros,
+            max_minutos,
+            precio_entrada,
+            precio_salida,
         } => {
             let conf = Config::load(&config)?;
             let mut backends: HashMap<String, Arc<dyn Backend>> = HashMap::new();
@@ -202,6 +223,13 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                     Network::None
                 },
                 enforce_scope: !sin_toca,
+                budget: FlowBudget {
+                    max_tokens,
+                    max_eur: max_euros,
+                    max_minutes: max_minutos,
+                    eur_per_mtok_in: precio_entrada,
+                    eur_per_mtok_out: precio_salida,
+                },
             };
             let mut r = runner(&tareas, cfg, backends, nuevo)?;
             let _ = std::fs::remove_file(".pcode/STOP");
@@ -227,6 +255,10 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                 s.failed.len(),
                 s.blocked.len()
             );
+            if let Some(motivo) = &s.budget_stop {
+                eprintln!("parado: {motivo}");
+                return Ok(3);
+            }
             Ok(if s.blocked.is_empty() { 0 } else { 3 })
         }
         FlowCmd::Parar => {

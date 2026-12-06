@@ -31,6 +31,8 @@ pub struct RunnerCfg {
     pub network: Network,
     /// Rechazar los intentos que cambian archivos fuera de `toca`.
     pub enforce_scope: bool,
+    /// Presupuesto del flujo entero.
+    pub budget: crate::budget::FlowBudget,
 }
 
 /// Resumen de un ciclo.
@@ -46,6 +48,8 @@ pub struct TickSummary {
     pub failed: Vec<String>,
     /// Bloqueadas.
     pub blocked: Vec<String>,
+    /// Motivo si el flujo se paró por presupuesto.
+    pub budget_stop: Option<String>,
 }
 
 /// Mensaje de rechazo si `changes` toca rutas fuera de la lista de la tarea (None = todo en regla).
@@ -94,6 +98,12 @@ struct Done {
     ok: bool,
     handoff: Option<Handoff>,
     summary: String,
+    /// Tokens de entrada del intento (0 si el backend no los informa).
+    tokens_in: u64,
+    /// Tokens de salida del intento (0 si el backend no los informa).
+    tokens_out: u64,
+    /// Segundos desde antes de ejecutar el backend hasta después de la aceptación.
+    seconds: u64,
 }
 
 impl Runner {
@@ -167,6 +177,7 @@ impl Runner {
         job.accept = Some(t.accept.clone());
         job.skills = t.skills.clone();
         job.handoff = self.handoffs.get(&id).cloned();
+        let inicio = std::time::Instant::now();
         let res = backend
             .run(&job, &sandbox)
             .await
@@ -175,6 +186,12 @@ impl Runner {
             .run_capture(&["sh".into(), "-c".into(), t.accept.clone()], &[])
             .await
             .map_err(|e| e.to_string())?;
+        let seconds = inicio.elapsed().as_secs();
+        let (tokens_in, tokens_out) = res
+            .usage
+            .as_ref()
+            .map(|u| (u.input_tokens, u.output_tokens))
+            .unwrap_or((0, 0));
         let key = crate::accept::key_lines(&out, 20);
         let changes = sandbox.changes().map_err(|e| e.to_string())?;
         let fuera = scope_failure(t, &changes, self.cfg.enforce_scope);
@@ -201,12 +218,24 @@ impl Runner {
             ok,
             handoff,
             summary: key.join("\n"),
+            tokens_in,
+            tokens_out,
+            seconds,
         })
     }
 
     /// Un ciclo completo. Las tareas lanzadas se ejecutan en paralelo.
     pub async fn tick(&mut self) -> Result<TickSummary, String> {
         let state = self.state()?;
+        if !state.stop
+            && let Some(m) = self.cfg.budget.exceeded(&state.spent)
+        {
+            self.emit(FlowEvent::PresupuestoAgotado { motivo: m.clone() })?;
+            return Ok(TickSummary {
+                budget_stop: Some(m),
+                ..Default::default()
+            });
+        }
         let flags = Flags {
             kernel_busy: self.cfg.repo.join("ci/KERNEL-OCUPADO").exists(),
             stop: state.stop || self.cfg.repo.join(".pcode/STOP").exists(),
@@ -248,6 +277,15 @@ impl Runner {
         }
         let results = futures::future::join_all(jobs).await;
         for r in results {
+            if let Ok(d) = &r {
+                self.emit(FlowEvent::Consumo {
+                    tarea: d.id.clone(),
+                    intento: d.attempt,
+                    entrada: d.tokens_in,
+                    salida: d.tokens_out,
+                    segundos: d.seconds,
+                })?;
+            }
             match r {
                 Err(e) => return Err(e),
                 Ok(d) if d.ok => {
@@ -301,6 +339,9 @@ impl Runner {
         for _ in 0..max_ticks {
             let s = self.tick().await?;
             let idle = s.launched.is_empty() && s.blocked.is_empty();
+            if s.budget_stop.is_some() {
+                total.budget_stop = s.budget_stop.clone();
+            }
             total.launched.extend(s.launched);
             total.accepted.extend(s.accepted);
             total.integrated.extend(s.integrated);
@@ -419,6 +460,7 @@ mod tests {
             task_timeout: Duration::from_secs(60),
             network: Network::None,
             enforce_scope: true,
+            budget: Default::default(),
         };
         Some((d, Runner::new(Dag::new(tasks).unwrap(), store, sid, b, cfg)))
     }
@@ -522,6 +564,7 @@ mod tests {
                 task_timeout: Duration::from_secs(1),
                 network: Network::None,
                 enforce_scope: true,
+                budget: Default::default(),
             },
         )
     }
@@ -586,6 +629,7 @@ mod tests {
                 task_timeout: Duration::from_secs(1),
                 network: Network::None,
                 enforce_scope: true,
+                budget: Default::default(),
             },
         );
         let md = r.status_md().unwrap();
@@ -643,5 +687,81 @@ mod tests {
             !d.path().join("otro.txt").exists(),
             "un intento fuera de toca no debe tocar el repo"
         );
+    }
+
+    /// Runner con presupuesto de 10 tokens y un consumo ya guardado de 13 tokens (sin sandbox).
+    fn runner_con_consumo_agotado() -> Runner {
+        let store = Store::open_in_memory().unwrap();
+        let sid = store.create_session("flow", "t").unwrap();
+        persist(
+            &store,
+            sid,
+            &FlowEvent::Consumo {
+                tarea: "A".into(),
+                intento: 1,
+                entrada: 8,
+                salida: 5,
+                segundos: 1,
+            },
+        )
+        .unwrap();
+        let mut r = runner_sin_backends(vec![t("A", &[], "true", Mode::Isolated)], store, sid);
+        r.cfg.budget = crate::budget::FlowBudget {
+            max_tokens: Some(10),
+            ..Default::default()
+        };
+        r
+    }
+
+    #[tokio::test]
+    async fn presupuesto_runner_agotado_no_lanza() {
+        let mut r = runner_con_consumo_agotado();
+        let s = r.tick().await.unwrap();
+        assert_eq!(
+            s.budget_stop.as_deref(),
+            Some("presupuesto de tokens agotado: 13 de 10")
+        );
+        assert!(s.launched.is_empty(), "{s:?}");
+        let st = r.state().unwrap();
+        assert!(st.stop);
+        assert_eq!(
+            st.budget_stop.as_deref(),
+            Some("presupuesto de tokens agotado: 13 de 10")
+        );
+    }
+
+    #[tokio::test]
+    async fn presupuesto_runner_no_repite_el_evento() {
+        let mut r = runner_con_consumo_agotado();
+        r.tick().await.unwrap();
+        r.tick().await.unwrap();
+        let eventos = load(&r.store, r.session).unwrap();
+        let n = eventos
+            .iter()
+            .filter(|e| matches!(e, FlowEvent::PresupuestoAgotado { .. }))
+            .count();
+        assert_eq!(n, 1, "{eventos:?}");
+    }
+
+    #[tokio::test]
+    async fn presupuesto_runner_sin_limites_sigue() {
+        let store = Store::open_in_memory().unwrap();
+        let sid = store.create_session("flow", "t").unwrap();
+        persist(
+            &store,
+            sid,
+            &FlowEvent::Consumo {
+                tarea: "A".into(),
+                intento: 1,
+                entrada: 8,
+                salida: 5,
+                segundos: 1,
+            },
+        )
+        .unwrap();
+        // Sin tareas no se lanza nada: solo importa que no haya parada por presupuesto.
+        let mut r = runner_sin_backends(vec![], store, sid);
+        let s = r.tick().await.unwrap();
+        assert_eq!(s.budget_stop, None);
     }
 }
