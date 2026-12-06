@@ -1,0 +1,68 @@
+# Rutas que aparecen en `toca` de tareas con informe y que ya no existen tal cual.
+# antes: ruta que figura en el plan. ahora: dónde quedó su contenido, o "eliminado".
+# motivo: una frase. Lo comprueba tools/tareas/test_coherencia.py.
+
+[[movido]]
+antes = "crates/pcode-backends/tests/fixtures/claude_code.jsonl"
+ahora = "eliminado"
+motivo = "Nunca se creó el fixture; los tests del backend Claude Code van en línea en crates/pcode-backends/src/claude_code.rs."
+
+[[movido]]
+antes = "crates/pcode-backends/tests/fixtures/gemini_cli.json"
+ahora = "eliminado"
+motivo = "Nunca se creó el fixture; los tests del backend Gemini CLI van en línea en crates/pcode-backends/src/gemini_cli.rs."
+
+[[movido]]
+antes = "crates/pcode-backends/tests/fixtures/copilot_cli.txt"
+ahora = "eliminado"
+motivo = "Nunca se creó el fixture; los tests del backend Copilot CLI van en línea en crates/pcode-backends/src/copilot_cli.rs."
+
+[[movido]]
+antes = "crates/pcode-backends/tests/fixtures/opencode.txt"
+ahora = "eliminado"
+motivo = "Nunca se creó el fixture; los tests del backend opencode van en línea en crates/pcode-backends/src/opencode.rs."
+
+[[movido]]
+antes = "crates/pcode-cli/src/sandbox_cmd.rs"
+ahora = "crates/pcode-cli/src/backend_run.rs"
+motivo = "La función sandbox_cmd está en backend_run.rs, no en un archivo propio."
+
+[[movido]]
+antes = "crates/pcode-cli/tests/backend.rs"
+ahora = "crates/pcode-cli/tests/run.rs"
+motivo = "Los tests de backend (backend_modelo_en_sandbox..., backend_con_aceptacion...) están en run.rs."
+
+[[movido]]
+antes = "crates/pcode-flow/tests/integrate.rs"
+ahora = "crates/pcode-flow/src/integrate.rs"
+motivo = "La integración tiene sus tests en línea dentro de integrate.rs."
+
+[[movido]]
+antes = "crates/pcode-flow/tests/fixtures/ci_runs.json"
+ahora = "crates/pcode-flow/src/ci.rs"
+motivo = "Los datos de ejecuciones de CI son JSON en línea (json!) en los tests de ci.rs; nunca hubo fixture."
+
+[[movido]]
+antes = "crates/pcode-server/src/sessions.rs"
+ahora = "crates/pcode-server/src/server.rs"
+motivo = "La gestión de sesiones (create_session, run_session...) está en server.rs."
+
+[[movido]]
+antes = "crates/pcode-memory/src/proyecto.rs"
+ahora = "crates/pcode-core/src/memory.rs"
+motivo = "La memoria del proyecto (F8.19) vive en pcode-core; el crate pcode-memory nunca se creó."
+
+[[movido]]
+antes = "crates/pcode-memory/src/lib.rs"
+ahora = "eliminado"
+motivo = "El crate pcode-memory nunca se creó (está previsto en AGENTS.md); la memoria está en pcode-core."
+
+[[movido]]
+antes = "crates/pcode-memory/tests/proyecto.rs"
+ahora = "crates/pcode-core/tests/preguntas_memoria.rs"
+motivo = "Los tests de la memoria del proyecto (F8.19) están en preguntas_memoria.rs."
+
+[[movido]]
+antes = "crates/pcode-server/src/outline.rs"
+ahora = "crates/pcode-tools/src/outline.rs"
+motivo = "El esquema de símbolos está en pcode-tools; pcode-server lo reexporta (pub use pcode_tools::outline)."
