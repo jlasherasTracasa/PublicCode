@@ -9,6 +9,7 @@ pub mod events;
 pub mod integrate;
 pub mod lint;
 pub mod pairs;
+pub mod report;
 pub mod retry;
 pub mod runner;
 pub mod scheduler;

@@ -5,7 +5,7 @@ pub const JS_MIME: &str = "text/javascript; charset=utf-8";
 
 /// Módulos de Studio embebidos en el binario: (nombre, contenido). Una línea por módulo:
 /// `("difusa.js", include_str!("../web/studio/difusa.js")),`
-pub const ASSETS: &[(&str, &str)] = &[];
+pub const ASSETS: &[(&str, &str)] = &[("difusa.js", include_str!("../web/studio/difusa.js"))];
 
 /// Comprueba que `name` es un nombre de módulo válido: acaba en `.js` y lo anterior son
 /// minúsculas, cifras o `_` (sin barras, `..`, mayúsculas ni cadena vacía).
@@ -86,5 +86,34 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[tokio::test]
+    async fn la_ruta_sirve_difusa_con_tipo_javascript() {
+        use axum::body::Body;
+        use axum::http::{Request, StatusCode, header};
+        use http_body_util::BodyExt;
+        use tower::ServiceExt;
+
+        let st = crate::AppState::new(std::env::temp_dir(), "/bin/true".into(), None);
+        let r = crate::router(st)
+            .oneshot(
+                Request::get("/studio/difusa.js")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::OK);
+        let tipo = r
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_string();
+        assert!(tipo.starts_with("text/javascript"), "tipo: {tipo}");
+        let cuerpo = r.into_body().collect().await.unwrap().to_bytes();
+        assert!(String::from_utf8_lossy(&cuerpo).contains("export function score"));
     }
 }
