@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 70 | 0 | 0 | 25 | 123 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 71 | 0 | 0 | 25 | 122 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 279 | 11 | 1 | 64 | 265 | 7 | 627 |
+| **Total** | 280 | 11 | 1 | 64 | 264 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 128 | 1 | 156 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 127 | 1 | 155 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 9 | 30 | 0 | 39 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -537,8 +537,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.11e-git-ramas-js](../tareas/F8.11e-git-ramas-js.md) | Studio: módulo `ramas.js` (opciones del selector de ramas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.11f-git-ramas-studio](../tareas/F8.11f-git-ramas-studio.md) | Studio: selector de ramas, rama nueva, pull y push en el panel de git | haiku | M | 1.6 | F8.11d, F8.11e | bloqueada |
 | [F8.12-git-conflictos](../tareas/F8.12-git-conflictos.md) | Git: resolver conflictos de merge en tres paneles | haiku | S | 1.6 | F8.11, F8.01, F8.12a, F8.12b, F8.12c, F8.12d | bloqueada |
-| [F8.12a-git-conflictos-nucleo](../tareas/F8.12a-git-conflictos-nucleo.md) | Git: parsear y resolver bloques de conflicto (lógica pura) | haiku | M | 1.6 | F5.32 | lista |
-| [F8.12b-git-conflictos-api](../tareas/F8.12b-git-conflictos-api.md) | API: `git.conflict` (bloques de un archivo) y `git.resolveConflict` (escribe y hace `git add`) | haiku | S | 1.6 | F8.12a | bloqueada |
+| [F8.12a-git-conflictos-nucleo](../tareas/F8.12a-git-conflictos-nucleo.md) | Git: parsear y resolver bloques de conflicto (lógica pura) | haiku | M | 1.6 | F5.32 | hecha |
+| [F8.12b-git-conflictos-api](../tareas/F8.12b-git-conflictos-api.md) | API: `git.conflict` (bloques de un archivo) y `git.resolveConflict` (escribe y hace `git add`) | haiku | S | 1.6 | F8.12a | lista |
 | [F8.12c-git-conflictos-js](../tareas/F8.12c-git-conflictos-js.md) | Studio: módulo `conflictos.js` (elecciones y vista previa, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.12d-git-conflictos-studio](../tareas/F8.12d-git-conflictos-studio.md) | Studio: vista de conflictos en tres columnas (nuestro, suyo, resultado) | haiku | M | 1.6 | F8.12b, F8.12c | bloqueada |
 | [F8.13-depurador-dap](../tareas/F8.13-depurador-dap.md) | Depurador (DAP): puntos de ruptura, pila y variables | haiku | S | 1.6 | F8.01, F9.21, F8.13a, F8.13b, F8.13c | bloqueada |
