@@ -126,6 +126,22 @@ pub enum Command {
         /// Rehacer en lugar de deshacer.
         redo: bool,
     },
+    /// Abrir la revisión de los cambios del último turno.
+    OpenDiff,
+    /// Cargar el diff de un archivo en la revisión abierta.
+    LoadDiff {
+        /// Turno de los cambios.
+        turn: u64,
+        /// Ruta del archivo.
+        path: String,
+    },
+    /// Dejar un archivo como estaba antes del turno.
+    RevertFile {
+        /// Turno de los cambios.
+        turn: u64,
+        /// Ruta del archivo.
+        path: String,
+    },
     /// Retomar la conversación guardada con ese id.
     Resume(i64),
     /// Salir.
@@ -191,6 +207,8 @@ pub struct App {
     pub picker: Option<(PickerKind, crate::picker::Picker)>,
     /// Modelos que se ofrecen en `/modelos`.
     pub models: Vec<String>,
+    /// Revisión de los cambios del último turno (`/cambios`), si está abierta.
+    pub diff: Option<crate::diff::DiffView>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -305,6 +323,7 @@ impl App {
             help_open: false,
             picker: None,
             models: vec![],
+            diff: None,
         }
     }
 
@@ -501,6 +520,20 @@ impl App {
             self.help_open = false;
             return vec![];
         }
+        if let Some(v) = self.diff.as_mut() {
+            let turn = v.turn;
+            return match v.key(k) {
+                crate::diff::DiffAction::None => vec![],
+                crate::diff::DiffAction::Close => {
+                    self.diff = None;
+                    vec![]
+                }
+                crate::diff::DiffAction::Load(path) => vec![Command::LoadDiff { turn, path }],
+                crate::diff::DiffAction::Revert(path) => {
+                    vec![Command::RevertFile { turn, path }]
+                }
+            };
+        }
         if let Some((kind, picker)) = self.picker.as_mut() {
             let kind = *kind;
             return match picker.key(k) {
@@ -682,6 +715,7 @@ impl App {
             KeyCode::Char('h') => "/ayuda",
             KeyCode::Char('q') => "/salir",
             KeyCode::Char('l') => "/sesiones",
+            KeyCode::Char('d') => "/cambios",
             KeyCode::Char('m') if !self.models.is_empty() => "/modelos",
             KeyCode::Char('m') => {
                 self.input = "/modelo ".into();
@@ -816,6 +850,13 @@ impl App {
                         )));
                     }
                     vec![]
+                }
+                "cambios" | "changes" | "diff" => {
+                    if self.busy {
+                        self.entries.push(Entry::Info(t(self.lang, "wait").into()));
+                        return vec![];
+                    }
+                    vec![Command::OpenDiff]
                 }
                 "sesiones" | "sessions" => {
                     if self.sessions.is_empty() {
@@ -1434,5 +1475,54 @@ mod tests {
         a.update(key(KeyCode::Char('l')));
         assert!(matches!(a.picker, Some((PickerKind::Sessions, _))));
         assert!(!a.leader);
+    }
+
+    fn cambio(path: &str) -> pcode_core::FileChange {
+        pcode_core::FileChange {
+            path: path.into(),
+            added: 3,
+            removed: 1,
+            created: false,
+            deleted: false,
+        }
+    }
+
+    #[test]
+    fn diff_orden_cambios_pide_abrir() {
+        let mut a = app();
+        typed(&mut a, "/cambios");
+        assert_eq!(a.update(key(KeyCode::Enter)), vec![Command::OpenDiff]);
+        let mut b = app();
+        b.busy = true;
+        typed(&mut b, "/cambios");
+        assert!(b.update(key(KeyCode::Enter)).is_empty());
+        assert!(b.diff.is_none());
+    }
+
+    #[test]
+    fn diff_teclas_van_a_la_vista() {
+        let mut a = app();
+        a.diff = Some(crate::diff::DiffView::new(
+            1,
+            vec![cambio("a.rs"), cambio("b.rs")],
+        ));
+        assert_eq!(
+            a.update(key(KeyCode::Down)),
+            vec![Command::LoadDiff {
+                turn: 1,
+                path: "b.rs".into()
+            }]
+        );
+        assert_eq!(
+            a.update(key(KeyCode::Char('r'))),
+            vec![Command::RevertFile {
+                turn: 1,
+                path: "b.rs".into()
+            }]
+        );
+        assert!(a.update(key(KeyCode::Char('x'))).is_empty());
+        assert!(a.input.is_empty());
+        assert!(a.update(key(KeyCode::Esc)).is_empty());
+        assert!(a.diff.is_none());
     }
 }

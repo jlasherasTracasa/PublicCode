@@ -176,6 +176,22 @@ pub fn undo_redo(root: &std::path::Path, redo: bool, lang: Lang) -> String {
     }
 }
 
+/// Revisión del último turno aplicado del proyecto (`Err` con el aviso si no cambió nada).
+pub fn open_diff(root: &std::path::Path, lang: Lang) -> Result<crate::diff::DiffView, String> {
+    let cp = pcode_core::Checkpoints::open(root);
+    let Some(turno) = cp.list().into_iter().find(|x| !x.undone) else {
+        return Err(t(lang, "no_changes").into());
+    };
+    let files = cp.changes(turno.turn);
+    let Some(primero) = files.first() else {
+        return Err(t(lang, "no_changes").into());
+    };
+    let diff = cp.file_diff(turno.turn, &primero.path).unwrap_or_default();
+    let mut view = crate::diff::DiffView::new(turno.turn, files);
+    view.diff = diff;
+    Ok(view)
+}
+
 /// Añade al mensaje el contenido de los `@archivo` mencionados (hasta 100 KB cada uno) y las
 /// salidas de `!orden` pendientes.
 pub fn expand_message(root: &std::path::Path, text: &str, shell: &[String]) -> String {
@@ -507,6 +523,40 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                         app.entries
                             .push(crate::Entry::Info(undo_redo(&root, redo, lang)));
                     }
+                    Command::OpenDiff => match open_diff(&root, lang) {
+                        Ok(view) => app.diff = Some(view),
+                        Err(m) => app.entries.push(crate::Entry::Info(m)),
+                    },
+                    Command::LoadDiff { turn, path } => {
+                        if let Some(view) = app.diff.as_mut() {
+                            view.diff = pcode_core::Checkpoints::open(&root)
+                                .file_diff(turn, &path)
+                                .unwrap_or_default();
+                        }
+                    }
+                    Command::RevertFile { turn, path } => {
+                        let mut cp = pcode_core::Checkpoints::open(&root);
+                        match cp.revert_file(turn, &path) {
+                            Ok(true) => {
+                                app.entries.push(crate::Entry::Info(format!(
+                                    "{} {path}",
+                                    t(lang, "reverted")
+                                )));
+                                if let Some(view) = app.diff.as_mut() {
+                                    view.files = cp.changes(turn);
+                                    view.selected =
+                                        view.selected.min(view.files.len().saturating_sub(1));
+                                    view.diff = view
+                                        .files
+                                        .get(view.selected)
+                                        .and_then(|c| cp.file_diff(turn, &c.path))
+                                        .unwrap_or_default();
+                                }
+                            }
+                            Ok(false) => {}
+                            Err(e) => app.entries.push(crate::Entry::Info(format!("✗ {e}"))),
+                        }
+                    }
                 }
             }
             if let Some(n) = note.take() {
@@ -633,6 +683,26 @@ mod tests {
             std::fs::read_to_string(d.path().join("a.txt")).unwrap(),
             "después"
         );
+    }
+
+    #[test]
+    fn diff_sin_cambios_no_abre() {
+        let d = tempfile::tempdir().unwrap();
+        let err = open_diff(d.path(), Lang::Es).unwrap_err();
+        assert_eq!(err, "El último turno no cambió ningún archivo.");
+    }
+
+    #[test]
+    fn diff_abre_el_ultimo_turno() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("a.txt"), "uno\n").unwrap();
+        let mut cp = pcode_core::Checkpoints::open(d.path());
+        cp.begin_turn("cambia a");
+        cp.save("a.txt").unwrap();
+        std::fs::write(d.path().join("a.txt"), "dos\n").unwrap();
+        let v = open_diff(d.path(), Lang::Es).unwrap();
+        assert_eq!(v.files.len(), 1);
+        assert!(v.diff.contains("+dos"), "{}", v.diff);
     }
 
     #[test]

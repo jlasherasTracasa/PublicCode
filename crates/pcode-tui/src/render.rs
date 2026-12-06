@@ -1,5 +1,6 @@
 //! Dibujo de la TUI: transcripción, entrada, barra de estado y ventana de aprobación.
 use crate::app::{App, Entry, ToolState};
+use crate::diff::diff_lines;
 use crate::i18n::t;
 use crate::markdown::{render_markdown_lines, wrap};
 use crate::side::{SIDE_WIDTH, side_lines, side_visible};
@@ -480,6 +481,38 @@ pub fn render(app: &App, f: &mut Frame) {
             r,
         );
     }
+
+    // Revisión de los cambios del turno (`/cambios`): archivos arriba y el diff debajo.
+    if let Some(v) = &app.diff {
+        f.render_widget(Clear, body);
+        let bloque = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .title(Span::styled(t(app.lang, "diff_title"), th.strong()))
+            .border_style(th.strong());
+        let dentro = bloque.inner(body);
+        f.render_widget(bloque, body);
+        let filas = v.file_rows(dentro.width);
+        let alto_filas = filas.len().min(6) as u16;
+        let [lista, _, detalle] = Layout::vertical([
+            Constraint::Length(alto_filas),
+            Constraint::Length(1),
+            Constraint::Min(1),
+        ])
+        .areas(dentro);
+        let lineas: Vec<Line> = filas
+            .into_iter()
+            .take(6)
+            .map(|(texto, sel)| {
+                let estilo = if sel { th.bubble() } else { th.text() };
+                Line::from(Span::styled(texto, estilo))
+            })
+            .collect();
+        f.render_widget(Paragraph::new(lineas), lista);
+        f.render_widget(
+            Paragraph::new(diff_lines(&v.diff, dentro.width, th, app.lang)).scroll((v.scroll, 0)),
+            detalle,
+        );
+    }
 }
 
 #[cfg(test)]
@@ -866,5 +899,48 @@ mod tests {
             assert!(all.contains("Sesiones · escribe para filtrar"), "{w}x{h}");
             assert!(all.contains("› arregla el test  6 mensajes"), "{w}x{h}");
         }
+    }
+
+    fn revision() -> App {
+        use pcode_core::FileChange;
+        let mut a = sample();
+        let files = vec![
+            FileChange {
+                path: "a.rs".into(),
+                added: 3,
+                removed: 1,
+                created: false,
+                deleted: false,
+            },
+            FileChange {
+                path: "b.rs".into(),
+                added: 2,
+                removed: 0,
+                created: true,
+                deleted: false,
+            },
+        ];
+        let mut v = crate::diff::DiffView::new(1, files);
+        v.diff = "--- a/a.rs\n+++ b/a.rs\n@@ -1 +1,3 @@\n-uno\n+dos\n".into();
+        a.diff = Some(v);
+        a
+    }
+
+    #[test]
+    fn diff_render_80x24() {
+        let a = revision();
+        let all = screen(&a, 80, 24).join("\n");
+        assert!(all.contains("Cambios del turno"), "{all}");
+        assert!(all.contains("› M a.rs +3 −1"), "{all}");
+        assert!(all.contains("+dos"), "{all}");
+    }
+
+    #[test]
+    fn diff_render_120x40() {
+        let a = revision();
+        let all = screen(&a, 120, 40).join("\n");
+        assert!(all.contains("Cambios del turno"), "{all}");
+        assert!(all.contains("› M a.rs +3 −1"), "{all}");
+        assert!(all.contains("+dos"), "{all}");
     }
 }
