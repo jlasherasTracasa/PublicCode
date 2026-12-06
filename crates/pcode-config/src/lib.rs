@@ -72,6 +72,9 @@ pub struct ResourcesCfg {
     /// Minutos sin usarse tras los que se para un servidor de lenguaje (0 = nunca).
     #[serde(rename = "lsp_inactivo_min")]
     pub lsp_idle_min: Option<u64>,
+    /// Tareas de un flujo en paralelo como máximo.
+    #[serde(rename = "flujo_paralelo")]
+    pub flow_parallel: Option<usize>,
 }
 
 /// Lo que se sabe del equipo para elegir el perfil.
@@ -142,6 +145,12 @@ impl ResourcesCfg {
             lsp_max: self.lsp_max.unwrap_or(max).max(1),
             lsp_idle_min: self.lsp_idle_min.unwrap_or(idle),
         }
+    }
+
+    /// Tareas de un flujo en paralelo como máximo: lo configurado o, si no, 1 en perfil ligero y 4 en normal.
+    pub fn flow_parallel_limit(&self, sys: SystemInfo) -> usize {
+        let por_perfil = if self.resolve(sys).light { 1 } else { 4 };
+        self.flow_parallel.unwrap_or(por_perfil).max(1)
     }
 }
 
@@ -550,6 +559,32 @@ mod tests {
             Some(3735)
         );
         assert_eq!(parse_meminfo_total_mb("nada"), None);
+    }
+
+    #[test]
+    fn flujo_paralelo_por_perfil() {
+        let modesto = SystemInfo {
+            mem_total_mb: Some(3735),
+            cpus: 2,
+        };
+        let grande = SystemInfo {
+            mem_total_mb: Some(32 * 1024),
+            cpus: 16,
+        };
+        assert_eq!(ResourcesCfg::default().flow_parallel_limit(modesto), 1);
+        assert_eq!(ResourcesCfg::default().flow_parallel_limit(grande), 4);
+    }
+
+    #[test]
+    fn flujo_paralelo_configurado_manda() {
+        let modesto = SystemInfo {
+            mem_total_mb: Some(3735),
+            cpus: 2,
+        };
+        let c = Config::from_str("[recursos]\nflujo_paralelo = 8\n").unwrap();
+        assert_eq!(c.resources.flow_parallel_limit(modesto), 8);
+        let cero = Config::from_str("[recursos]\nflujo_paralelo = 0\n").unwrap();
+        assert_eq!(cero.resources.flow_parallel_limit(modesto), 1);
     }
 
     #[test]

@@ -30,9 +30,9 @@ pub enum FlowCmd {
         /// Directorio con las tareas `.md`.
         #[arg(long, default_value = "tareas")]
         tareas: PathBuf,
-        /// Tareas en paralelo como máximo.
-        #[arg(long, default_value_t = 4)]
-        paralelo: usize,
+        /// Tareas en paralelo como máximo (por defecto, el límite del perfil de recursos).
+        #[arg(long)]
+        paralelo: Option<usize>,
         /// Intentos máximos por tarea.
         #[arg(long, default_value_t = 3)]
         intentos: u32,
@@ -192,6 +192,11 @@ fn comprobar_formato(format: &str) -> anyhow::Result<()> {
 }
 
 /// Ejecuta un subcomando de flujo.
+/// Paralelismo real: lo pedido con `--paralelo`, sin pasar del límite del perfil.
+pub fn effective_parallel(flag: Option<usize>, limit: usize) -> usize {
+    flag.unwrap_or(limit).min(limit).max(1)
+}
+
 pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
     match c {
         FlowCmd::Run {
@@ -211,6 +216,14 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             precio_salida,
         } => {
             let conf = Config::load(&config)?;
+            let limit = conf
+                .resources
+                .flow_parallel_limit(pcode_config::SystemInfo::detect());
+            if paralelo.is_some_and(|p| p > limit) {
+                eprintln!(
+                    "paralelo limitado a {limit} por el perfil de recursos (súbelo con [recursos] flujo_paralelo)"
+                );
+            }
             let mut backends: HashMap<String, Arc<dyn Backend>> = HashMap::new();
             for name in std::iter::once(&backend).chain(escalar.iter()) {
                 backends.insert(name.clone(), Arc::from(build_backend(name, &conf, None)?));
@@ -218,7 +231,7 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             let cfg = RunnerCfg {
                 repo: std::env::current_dir()?,
                 limits: Limits {
-                    max_parallel: paralelo,
+                    max_parallel: effective_parallel(paralelo, limit),
                     max_attempts: intentos,
                 },
                 default_backend: backend,
@@ -456,8 +469,17 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
 
 #[cfg(test)]
 mod tests {
-    use super::session;
+    use super::{effective_parallel, session};
     use pcode_store::Store;
+
+    /// El paralelismo pedido nunca pasa del límite del perfil y como mínimo es 1.
+    #[test]
+    fn paralelo_efectivo_respeta_el_limite() {
+        assert_eq!(effective_parallel(None, 4), 4);
+        assert_eq!(effective_parallel(Some(2), 4), 2);
+        assert_eq!(effective_parallel(Some(9), 4), 4);
+        assert_eq!(effective_parallel(Some(0), 4), 1);
+    }
 
     /// Reutiliza la sesión del flujo y solo crea una nueva al pedirla con `fresh`.
     #[test]
