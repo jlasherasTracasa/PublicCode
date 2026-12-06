@@ -23,6 +23,21 @@ pub struct Change {
     pub kind: ChangeKind,
 }
 
+/// ¿Aplicar este cambio dejaría código que git ejecuta fuera de la sandbox (hooks, config)?
+pub fn is_escape_path(path: &str) -> bool {
+    let components: Vec<&str> = path
+        .split('/')
+        .filter(|component| !component.is_empty())
+        .collect();
+    components.iter().enumerate().any(|(index, component)| {
+        if *component != ".git" {
+            return false;
+        }
+        let remaining = &components[index + 1..];
+        remaining.is_empty() || remaining.first() == Some(&"hooks") || remaining == ["config"]
+    })
+}
+
 /// ¿Es una marca de borrado del overlay (dispositivo de caracteres 0/0)?
 #[cfg(unix)]
 fn is_whiteout(md: &std::fs::Metadata) -> bool {
@@ -223,5 +238,44 @@ mod tests {
         let f = filter_ignored(&lo, c).unwrap();
         assert_eq!(f.len(), 1);
         assert_eq!(f[0].path, "src/a.rs");
+    }
+    #[test]
+    fn escape_rutas_protegidas() {
+        for path in [
+            ".git/hooks/pre-commit",
+            ".git/config",
+            "sub/.git/hooks",
+            ".git",
+        ] {
+            assert!(is_escape_path(path), "{path}");
+        }
+    }
+
+    #[test]
+    fn escape_rutas_normales() {
+        for path in [
+            ".git/objects/ab/cdef",
+            ".git/refs/heads/main",
+            "src/.gitignore",
+            "docs/hooks/config",
+        ] {
+            assert!(!is_escape_path(path), "{path}");
+        }
+    }
+
+    #[test]
+    fn detecta_rutas_protegidas_por_git() {
+        let casos = [
+            (".git", true),
+            (".git/", true),
+            (".git/hooks", true),
+            (".git/hooks/", true),
+            (".git/config", true),
+            ("no_git/", false),
+            (".gitignore", false),
+        ];
+        for (ruta, es_protegida) in &casos {
+            assert_eq!(is_escape_path(ruta), *es_protegida);
+        }
     }
 }

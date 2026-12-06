@@ -157,6 +157,55 @@ impl Capabilities {
             ..Default::default()
         }
     }
+    /// Capa del modo sin red: oculta las tools con efecto de red y deniega las órdenes de shell que
+    /// salen a la red (mejor esfuerzo; el aislamiento real es la sandbox N1 sin red).
+    pub fn offline() -> Capabilities {
+        let v = |items: &[&str]| items.iter().map(|item| item.to_string()).collect();
+        Capabilities {
+            deny_effects: vec![Effect::Network],
+            deny_commands: v(&[
+                "curl*",
+                "wget*",
+                "ssh *",
+                "scp *",
+                "sftp *",
+                "rsync *",
+                "nc *",
+                "ncat *",
+                "telnet *",
+                "ftp *",
+                "git push*",
+                "git fetch*",
+                "git pull*",
+                "git clone*",
+                "git ls-remote*",
+                "git submodule update*",
+                "pip install*",
+                "pip3 install*",
+                "npm install*",
+                "npm i *",
+                "npm ci*",
+                "npx *",
+                "yarn add*",
+                "yarn install*",
+                "pnpm add*",
+                "pnpm install*",
+                "cargo install*",
+                "cargo add*",
+                "cargo fetch*",
+                "cargo update*",
+                "go get*",
+                "go install*",
+                "apt *",
+                "apt-get *",
+                "brew *",
+                "docker pull*",
+                "docker push*",
+                "gh *",
+            ]),
+            ..Default::default()
+        }
+    }
     /// Dominio de red.
     pub fn check_domain(&self, host: &str) -> Decision {
         if set(&self.net_allow).is_match(host) {
@@ -363,5 +412,66 @@ mod tests {
         let c: Capabilities =
             toml::from_str("denegar_ordenes = [\"git push*\"]\nescribir = [\"**\"]").unwrap();
         assert_eq!(c.deny_commands.len(), 1);
+    }
+
+    fn offline_policy() -> Policy {
+        Policy::new(Capabilities::default()).child(Capabilities::offline())
+    }
+
+    #[test]
+    fn sin_red_deniega_descargas() {
+        let policy = offline_policy();
+        assert!(matches!(
+            policy.check_command("curl -s https://example.com"),
+            Decision::Deny(_)
+        ));
+        assert!(matches!(policy.check_command("wget x"), Decision::Deny(_)));
+    }
+
+    #[test]
+    fn sin_red_deniega_git_remoto() {
+        let policy = offline_policy();
+        for command in [
+            "git push origin main",
+            "git fetch",
+            "git clone https://x",
+            "bash -c 'git fetch'",
+        ] {
+            assert!(
+                matches!(policy.check_command(command), Decision::Deny(_)),
+                "{command}"
+            );
+        }
+    }
+
+    #[test]
+    fn sin_red_deniega_instalaciones() {
+        let policy = offline_policy();
+        for command in ["pip install requests", "npm install", "cargo add serde"] {
+            assert!(
+                matches!(policy.check_command(command), Decision::Deny(_)),
+                "{command}"
+            );
+        }
+    }
+
+    #[test]
+    fn sin_red_permite_lo_local() {
+        let policy = offline_policy();
+        for command in ["cargo test", "git status", "git commit -m x", "ls"] {
+            assert_eq!(policy.check_command(command), Decision::Allow, "{command}");
+        }
+    }
+
+    #[test]
+    fn sin_red_oculta_tools_de_red() {
+        let policy = offline_policy();
+        assert!(!policy.tool_visible("mcp_x", &[Effect::Network]));
+        assert!(policy.tool_visible("leer", &[Effect::Read]));
+    }
+
+    #[test]
+    fn sin_red_no_cambia_escrituras() {
+        assert_eq!(offline_policy().check_write("src/a.rs"), Decision::Allow);
     }
 }

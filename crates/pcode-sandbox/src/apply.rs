@@ -1,5 +1,5 @@
 //! Aplicar, descartar y diff de los cambios de una sandbox.
-use crate::layer::{Change, ChangeKind};
+use crate::layer::{Change, ChangeKind, is_escape_path};
 use crate::run::{Sandbox, SandboxError};
 use similar::TextDiff;
 use std::path::Path;
@@ -42,13 +42,22 @@ fn remove_any(p: &Path) {
 impl Sandbox {
     /// Lleva los cambios al repo y borra la capa.
     pub fn apply(self) -> Result<Vec<Change>, SandboxError> {
-        let changes = self.changes()?;
+        let (applicable, blocked): (Vec<_>, Vec<_>) = self
+            .changes()?
+            .into_iter()
+            .partition(|change| !is_escape_path(&change.path));
+        for change in &blocked {
+            tracing::warn!(
+                "cambio no aplicado (ruta de git protegida): {}",
+                change.path
+            );
+        }
         let up = if self.n0 {
             crate::worktree::wt_dir(&self.state)
         } else {
             self.state.join("upper")
         };
-        for c in &changes {
+        for c in &applicable {
             let (src, dst) = (up.join(&c.path), self.root.join(&c.path));
             match c.kind {
                 ChangeKind::Deleted => remove_any(&dst),
@@ -60,7 +69,15 @@ impl Sandbox {
             }
         }
         self.discard()?;
-        Ok(changes)
+        Ok(applicable)
+    }
+    /// Cambios de la capa que `apply` no llevará al repo por ser rutas de git protegidas.
+    pub fn blocked_changes(&self) -> Result<Vec<Change>, SandboxError> {
+        Ok(self
+            .changes()?
+            .into_iter()
+            .filter(|change| is_escape_path(&change.path))
+            .collect())
     }
     /// Borra la capa sin tocar el repo.
     pub fn discard(self) -> Result<(), SandboxError> {
@@ -119,6 +136,76 @@ mod tests {
     use super::*;
     use crate::run::{Network, SandboxSpec, userns_available};
     use std::time::Duration;
+
+    fn manual_sandbox() -> (tempfile::TempDir, Sandbox) {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("repo");
+        std::fs::create_dir_all(&root).unwrap();
+        let sandbox = Sandbox::create_n1(SandboxSpec {
+            root,
+            state: Some(dir.path().join("state")),
+            network: Network::None,
+            writable: vec![],
+            timeout: Duration::from_secs(20),
+        })
+        .unwrap();
+        (dir, sandbox)
+    }
+
+    fn write_layer(sandbox: &Sandbox, path: &str, contents: &str) {
+        let file = sandbox.state.join("upper").join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, contents).unwrap();
+    }
+
+    #[test]
+    fn escape_apply_no_trae_el_hook() {
+        let (dir, sandbox) = manual_sandbox();
+        write_layer(&sandbox, ".git/hooks/pre-commit", "salir");
+        write_layer(&sandbox, "nuevo.txt", "ok");
+        let applied = sandbox.apply().unwrap();
+        assert_eq!(
+            applied.iter().map(|c| c.path.as_str()).collect::<Vec<_>>(),
+            ["nuevo.txt"]
+        );
+        let root = dir.path().join("repo");
+        assert!(root.join("nuevo.txt").is_file());
+        assert!(!root.join(".git/hooks/pre-commit").exists());
+    }
+
+    #[test]
+    fn escape_apply_no_trae_config() {
+        let (dir, sandbox) = manual_sandbox();
+        write_layer(&sandbox, ".git/config", "[core]\n	hooksPath = /tmp");
+        sandbox.apply().unwrap();
+        assert!(!dir.path().join("repo/.git/config").exists());
+    }
+
+    #[test]
+    fn escape_blocked_changes_los_lista() {
+        let (_dir, sandbox) = manual_sandbox();
+        write_layer(&sandbox, ".git/hooks/pre-commit", "salir");
+        write_layer(&sandbox, "nuevo.txt", "ok");
+        let blocked = sandbox.blocked_changes().unwrap();
+        assert_eq!(blocked.len(), 1);
+        assert_eq!(blocked[0].path, ".git/hooks/pre-commit");
+    }
+
+    #[test]
+    fn escape_apply_si_trae_objetos() {
+        let (dir, sandbox) = manual_sandbox();
+        write_layer(&sandbox, ".git/objects/ab/cd", "objeto");
+        let applied = sandbox.apply().unwrap();
+        assert!(
+            applied
+                .iter()
+                .any(|change| change.path == ".git/objects/ab/cd")
+        );
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join("repo/.git/objects/ab/cd")).unwrap(),
+            "objeto"
+        );
+    }
 
     async fn sandbox(cmd: &str) -> Option<(tempfile::TempDir, Sandbox)> {
         if !userns_available() {

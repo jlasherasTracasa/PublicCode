@@ -13,7 +13,8 @@ globset.workspace = true
 shell-words.workspace = true
 sha2.workspace = true
 hex.workspace = true
+toml.workspace = true
+regex.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-toml.workspace = true
