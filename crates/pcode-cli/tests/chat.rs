@@ -12,7 +12,10 @@ fn pcode(d: &std::path::Path, script: serde_json::Value) -> Command {
     let mut c = Command::cargo_bin("pcode").unwrap();
     c.current_dir(d)
         .env("PCODE_MOCK_SCRIPT", p)
-        .env("NO_COLOR", "1");
+        .env("NO_COLOR", "1")
+        // Los textos que se comprueban están en español: el idioma no depende del equipo.
+        .env("LANG", "es_ES.UTF-8")
+        .env_remove("LC_ALL");
     c
 }
 
