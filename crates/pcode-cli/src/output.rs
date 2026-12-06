@@ -1,5 +1,3 @@
-#![allow(dead_code)] // se usa en F5.06b
-
 //! Formatos de salida de `pcode run`: construye valores JSON sin hacer E/S.
 
 use pcode_core::{AgentEvent, FileChange, RunReport};

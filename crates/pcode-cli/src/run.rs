@@ -38,6 +38,9 @@ pub struct RunArgs {
     /// Archivo de configuración.
     #[arg(long = "config", default_value = "pcode.toml")]
     pub config: PathBuf,
+    /// Salida: `texto` (por defecto), `json` (un objeto al final) o `stream-json` (un evento por línea).
+    #[arg(long = "formato", default_value = "texto")]
+    pub format: String,
 }
 
 #[derive(serde::Deserialize, Default)]
@@ -82,8 +85,12 @@ pub fn load_capabilities(path: &std::path::Path) -> Capabilities {
 
 /// Ejecuta la tarea y devuelve el código de salida.
 pub async fn run(a: RunArgs) -> anyhow::Result<i32> {
+    let format = crate::output::RunFormat::parse(&a.format).map_err(anyhow::Error::msg)?;
     let (cfg, _) = Config::load_layered(&a.config)?;
     if let Some(b) = &a.backend {
+        if format != crate::output::RunFormat::Text {
+            anyhow::bail!("--formato json y stream-json no están disponibles con --backend");
+        }
         return crate::backend_run::run_with_backend(
             &cfg,
             b,
@@ -130,6 +137,11 @@ pub async fn run(a: RunArgs) -> anyhow::Result<i32> {
         },
         ToolContext { root, timeout: Duration::from_secs(600) },
     );
+    if format == crate::output::RunFormat::StreamJson {
+        agent = agent.with_observer(std::sync::Arc::new(|e| {
+            println!("{}", crate::output::event_json(e))
+        }));
+    }
     let report = agent.run(&a.task).await;
     for m in &report.transcript {
         store.append_event(sid, "mensaje", &serde_json::to_value(m)?)?;
@@ -141,13 +153,22 @@ pub async fn run(a: RunArgs) -> anyhow::Result<i32> {
         Outcome::Stuck(m) => ("atascado", 4, m.clone()),
     };
     store.finish_session(sid, label)?;
-    if !text.is_empty() {
-        println!("{text}");
+    match format {
+        crate::output::RunFormat::Text => {
+            if !text.is_empty() {
+                println!("{text}");
+            }
+            eprintln!(
+                "resultado: {label} · pasos: {} · tokens: {}↑ {}↓",
+                report.steps, report.usage.input_tokens, report.usage.output_tokens
+            );
+        }
+        crate::output::RunFormat::Json | crate::output::RunFormat::StreamJson => {
+            let resumen =
+                crate::output::summary_json(label, code, &text, &report, &agent.turn_changes());
+            println!("{resumen}");
+        }
     }
-    eprintln!(
-        "resultado: {label} · pasos: {} · tokens: {}↑ {}↓",
-        report.steps, report.usage.input_tokens, report.usage.output_tokens
-    );
     Ok(code)
 }
 
