@@ -206,8 +206,6 @@ impl Approver for TerminalApprover {
     }
 }
 
-const AYUDA: &str = "Comandos:\n  /ayuda          esta ayuda\n  /nuevo          empieza otra conversación (olvida el historial)\n  /modelo [m]     muestra o cambia el modelo\n  /uso            tokens gastados en esta sesión\n  /coste          coste en dólares de esta sesión y presupuesto\n  /compactar      resume la conversación para liberar contexto\n  /deshacer       revierte los archivos del último turno del agente (/rehacer lo reaplica)\n  /recuerda <t>   guarda una decisión en la memoria del proyecto (/memoria la muestra, /olvida <n> borra)\n  /plan           modo plan: solo lee y propone (/construir vuelve)\n  @archivo        adjunta un archivo al mensaje\n  !orden          ejecuta una orden y adjunta su salida al próximo mensaje\n  /salir          termina (también Ctrl-D)\nUna línea que acaba en \\ continúa en la siguiente. Ctrl-C interrumpe al agente.";
-
 /// Persiste en SQLite los mensajes nuevos de cada vuelta.
 struct Persist {
     store: Store,
@@ -947,6 +945,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
         Some(a.prompt.join(" "))
     };
     let mut exit_code = 0;
+    let lang = pcode_tui::i18n::Lang::from_env();
     let root = std::env::current_dir()?;
     let custom = pcode_skills::load_commands(&command_dirs(&root));
     let mut shell_context: Vec<String> = vec![];
@@ -1009,7 +1008,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
             match name {
                 "salir" | "exit" | "quit" => break,
                 "ayuda" | "help" => {
-                    println!("{AYUDA}");
+                    println!("{}", crate::i18n::t(lang, "chat.help"));
                     let propias = custom_help(&custom);
                     if !propias.is_empty() {
                         println!("{propias}");
@@ -1063,17 +1062,14 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
                 "coste" | "cost" => println!("{}", cost_line(spent, price.as_ref(), budget_usd)),
                 "recuerda" | "remember" | "memoria" | "memory" | "olvida" | "forget" => println!(
                     "{}",
-                    pcode_tui::run::memory_command(&root, cmd, pcode_tui::i18n::Lang::Es)
-                        .unwrap_or_default()
+                    pcode_tui::run::memory_command(&root, cmd, lang).unwrap_or_default()
                 ),
-                "deshacer" | "undo" => println!(
-                    "{}",
-                    pcode_tui::run::undo_redo(&root, false, pcode_tui::i18n::Lang::Es)
-                ),
-                "rehacer" | "redo" => println!(
-                    "{}",
-                    pcode_tui::run::undo_redo(&root, true, pcode_tui::i18n::Lang::Es)
-                ),
+                "deshacer" | "undo" => {
+                    println!("{}", pcode_tui::run::undo_redo(&root, false, lang))
+                }
+                "rehacer" | "redo" => {
+                    println!("{}", pcode_tui::run::undo_redo(&root, true, lang))
+                }
                 _ => match custom.iter().find(|c| c.name == name) {
                     Some(c) => {
                         if c.plan {
@@ -1172,9 +1168,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
                 exit_code
             };
         }
-        if interactive
-            && let Some(n) =
-                pcode_tui::run::changes_summary(pcode_tui::i18n::Lang::Es, &agent.turn_changes())
+        if interactive && let Some(n) = pcode_tui::run::changes_summary(lang, &agent.turn_changes())
         {
             println!("{}", style.dim(&n));
         }

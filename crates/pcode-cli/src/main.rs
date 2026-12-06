@@ -6,6 +6,7 @@ mod doctor;
 mod exportar;
 mod ext_remote;
 mod flow_cmd;
+mod i18n;
 mod launcher;
 mod output;
 mod provider;
@@ -178,7 +179,8 @@ async fn main() -> anyhow::Result<()> {
             eprintln!("pcoded: http://{host}:{puerto}/?t={token}");
             if !escuchar.is_loopback() {
                 eprintln!(
-                    "aviso: escuchando fuera de loopback sin TLS; úsalo solo en una red de confianza o tras un túnel (WireGuard, Tailscale)"
+                    "{}",
+                    i18n::t(pcode_tui::i18n::Lang::from_env(), "daemon.no_tls")
                 );
             }
             pcode_server::serve(st, std::net::SocketAddr::new(escuchar, puerto)).await?;
@@ -202,7 +204,8 @@ async fn main() -> anyhow::Result<()> {
             apply_lsp_config(&st);
             let l = tokio::net::TcpListener::bind(("127.0.0.1", puerto)).await?;
             let url = format!("http://{}/?t={token}", l.local_addr()?);
-            eprintln!("PublicCode Studio: {url}\n(Ctrl+C para cerrar)");
+            let close = i18n::t(pcode_tui::i18n::Lang::from_env(), "studio.close_hint");
+            eprintln!("PublicCode Studio: {url}\n{close}");
             if !no_open {
                 open_browser(&url);
             }
