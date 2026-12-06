@@ -134,9 +134,9 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 20 | 0 | 0 | 4 | 20 | 0 | 44 |
+| F4 Contexto, memoria y router | 21 | 0 | 0 | 3 | 20 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 3 | 0 | 0 | 2 | 11 | 0 | 16 |
+| F6 Aprendizaje | 4 | 0 | 0 | 1 | 11 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 72 | 0 | 0 | 24 | 122 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 285 | 11 | 1 | 61 | 262 | 7 | 627 |
+| **Total** | 287 | 11 | 1 | 59 | 262 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,7 +155,7 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 127 | 1 | 154 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 7 | 28 | 0 | 35 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 5 | 28 | 0 | 33 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 36 más.
+…y 34 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -346,7 +346,7 @@ El estado se calcula solo (ver «Estados»).
 | [F4.05d-comprimir-codigo](../tareas/F4.05d-comprimir-codigo.md) | `compress_code`: conservar firmas y cuerpos relevantes, omitir el resto (lógica pura) | haiku | M | 1.7 | F4.05a, F4.05b | bloqueada |
 | [F4.05e-buscar-codigo-tool](../tareas/F4.05e-buscar-codigo-tool.md) | Tool `buscar_codigo`: búsqueda aproximada en el código con `RepoIndex` | haiku | S | 1.7 | F4.05c | bloqueada |
 | [F4.05f-buscar-codigo-chat](../tareas/F4.05f-buscar-codigo-chat.md) | Registrar la tool `buscar_codigo` en el agente del chat y de la TUI | haiku | S | 1.7 | F4.05e, F4.03 | bloqueada |
-| [F4.06-contexto-por-rol](../tareas/F4.06-contexto-por-rol.md) | Contexto por rol para subagentes y tablero compartido acotado | haiku | S | 1.7 | F2.06, F4.06a, F4.06b | lista |
+| [F4.06-contexto-por-rol](../tareas/F4.06-contexto-por-rol.md) | Contexto por rol para subagentes y tablero compartido acotado | haiku | S | 1.7 | F2.06, F4.06a, F4.06b | hecha |
 | [F4.06a-contexto-roles](../tareas/F4.06a-contexto-roles.md) | `roles.rs`: mensajes iniciales de un subagente según su rol y capacidades de cada rol | haiku | M | 1.7 | F2.06 | hecha |
 | [F4.06b-tablero-compartido](../tareas/F4.06b-tablero-compartido.md) | `Board`: tablero clave-valor acotado que comparten los subagentes de un flujo | haiku | S | 1.7 | F2.06 | hecha |
 | [F4.07-router-historico](../tareas/F4.07-router-historico.md) | Router por histórico del banco y rol crítico opcional | haiku | S | 1.7 | F3.13, F4.07a, F4.07b | bloqueada |
@@ -445,7 +445,7 @@ El estado se calcula solo (ver «Estados»).
 
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
-| [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | lista |
+| [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | hecha |
 | [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | hecha |
 | [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | hecha |
 | [F6.01c-destilador-candidatas](../tareas/F6.01c-destilador-candidatas.md) | Destilador: tareas candidatas (aceptadas tras 2 o más intentos) desde los eventos del flujo | haiku | S | 1.7 | F3.06 | hecha |
