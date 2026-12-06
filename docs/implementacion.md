@@ -135,7 +135,7 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 15 | 0 | 0 | 6 | 22 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 13 | 0 | 0 | 6 | 25 | 0 | 44 |
-| F5 Interfaces | 24 | 11 | 1 | 7 | 25 | 1 | 69 |
+| F5 Interfaces | 25 | 11 | 1 | 6 | 25 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 46 | 0 | 0 | 33 | 139 | 0 | 218 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 7 | 0 | 0 | 1 | 27 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 206 | 11 | 1 | 77 | 325 | 7 | 627 |
+| **Total** | 207 | 11 | 1 | 76 | 325 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,7 +152,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 7 | 26 | 0 | 33 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 55 | 0 | 59 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 55 | 0 | 58 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 29 | 138 | 1 | 168 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
@@ -175,7 +175,6 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
 | [F11.03a-desglose-nucleo](../tareas/F11.03a-desglose-nucleo.md) | Flujos: prompt de desglose, lectura de bloques y validación de subtareas (lógica pura) | haiku | M | 1.4 | 57 |
 | [F5.04c-api-flujo-servidor](../tareas/F5.04c-api-flujo-servidor.md) | Demonio: métodos `flow.status`, `flow.run` y `flow.stop` y evento `TaskUpdated` | haiku | M | 1.4 | 4 |
-| [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
 | [F0.04a-bench-conjunto-validador](../tareas/F0.04a-bench-conjunto-validador.md) | Banco: formato de `bench/*.jsonl` y validador `tools/bench/conjunto.py` | haiku | S | 1.4 | 3 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
+| [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | 2 |
 
-…y 52 más.
+…y 51 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -407,7 +407,7 @@ El estado se calcula solo (ver «Estados»).
 | [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | F5.15b | bloqueada |
 | [F5.16-ui-ajustes](../tareas/F5.16-ui-ajustes.md) | UI y demonio: ajustes de backends (detección e inicio de sesión), proveedores, tema e idioma | haiku | — | — | F5.13 | sustituida |
 | [F5.17-ui-skills-banco](../tareas/F5.17-ui-skills-banco.md) | UI: gestor de skills y gráficas del banco | haiku | S | 1.4 | F2.14, F8.01, F5.17a, F5.17b, F5.17c, F5.17d, F5.17e, F5.17f | bloqueada |
-| [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | F2.14 | lista |
+| [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | F2.14 | hecha |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | F5.02 | lista |
 | [F5.17c-skills-banco-api](../tareas/F5.17c-skills-banco-api.md) | API: `skills.list`, `skills.export` y `bench.summary` | haiku | S | 1.4 | F5.17a, F5.17b | bloqueada |
 | [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | F8.01 | bloqueada |
