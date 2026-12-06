@@ -135,16 +135,16 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 22 | 0 | 0 | 7 | 14 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
-| F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
+| F5 Interfaces | 35 | 11 | 1 | 8 | 13 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 4 | 0 | 0 | 0 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 125 | 1 | 0 | 38 | 59 | 0 | 223 |
-| F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
+| F9 Equipos modestos, remoto e IDE nativo | 46 | 0 | 0 | 11 | 19 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 24 | 0 | 0 | 1 | 10 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 366 | 12 | 1 | 74 | 172 | 7 | 632 |
+| **Total** | 368 | 12 | 1 | 74 | 170 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -153,8 +153,8 @@ tools/tareas/generar.py --comprobar
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 26 | 0 | 29 | 3 |
-| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 30 | 0 | 42 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 42 | 62 | 1 | 105 | 0 |
+| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 29 | 0 | 41 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 42 | 61 | 1 | 104 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -180,8 +180,8 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.20b-puente-cli](../tareas/F2.20b-puente-cli.md) | CLI: subcomando oculto `pcode __puente` | haiku | M | 1.5 | 4 |
 | [F2.05a-sandbox-limites](../tareas/F2.05a-sandbox-limites.md) | Límites de recursos del proceso de la sandbox (`setrlimit`) | haiku | S | 1.5 | 2 |
 | [F2.05b-sandbox-seccomp](../tareas/F2.05b-sandbox-seccomp.md) | Seccomp: filtro que devuelve EPERM en las syscalls peligrosas | haiku | M | 1.5 | 2 |
-| [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
+| [F5.20b-llavero-cli](../tareas/F5.20b-llavero-cli.md) | Llavero real (`keyring`) al cargar la configuración y `pcode secreto poner|quitar|listar` | haiku | M | 1.5 | 1 |
 | [F8.50b-sesion-web-servidor](../tareas/F8.50b-sesion-web-servidor.md) | Enlace de un solo uso: `index` canjea el token, `authorized` acepta la cookie de sesión y `pcode studio` lo activa | haiku | M | 1.5 | 1 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.06c-lsp-formato-api](../tareas/F8.06c-lsp-formato-api.md) | API: método `lsp.format` (devuelve el texto formateado) | haiku | S | 1.6 | 6 |
@@ -416,8 +416,8 @@ El estado se calcula solo (ver «Estados»).
 | [F5.18-escritorio-base](../tareas/F5.18-escritorio-base.md) | `apps/desktop`: Tauri 2 con `apps/ui`, `pcoded` como sidecar y transporte Tauri | haiku | — | — | F5.12, F5.05 | sustituida |
 | [F5.19-escritorio-sistema](../tareas/F5.19-escritorio-sistema.md) | Escritorio: bandeja con estado, notificaciones nativas, enlaces `pcode://` y arranque con el sistema | haiku | — | — | F5.18, F5.03 | descartada |
 | [F5.20-escritorio-credenciales](../tareas/F5.20-escritorio-credenciales.md) | Claves en el llavero del sistema: `{llavero:nombre}` en la configuración y `pcode secreto` | haiku | S | 1.5 | F5.18, F1.01, F5.20a, F5.20b | bloqueada |
-| [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | F1.01 | lista |
-| [F5.20b-llavero-cli](../tareas/F5.20b-llavero-cli.md) | Llavero real (`keyring`) al cargar la configuración y `pcode secreto poner|quitar|listar` | haiku | M | 1.5 | F5.20a | bloqueada |
+| [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | F1.01 | hecha |
+| [F5.20b-llavero-cli](../tareas/F5.20b-llavero-cli.md) | Llavero real (`keyring`) al cargar la configuración y `pcode secreto poner|quitar|listar` | haiku | M | 1.5 | F5.20a | lista |
 | [F5.21-escritorio-empaquetado](../tareas/F5.21-escritorio-empaquetado.md) | Empaquetado del escritorio para Linux y Windows, y actualizaciones firmadas | coordinador | — | — | F5.19, F5.20 | sustituida |
 | [F5.22-web-servida](../tareas/F5.22-web-servida.md) | El demonio sirve `apps/ui` con token de un solo uso y CSP estricta | haiku | — | — | F5.13 | sustituida |
 | [F5.23-pwa-movil](../tareas/F5.23-pwa-movil.md) | PWA para el móvil: estado y aprobaciones | haiku | — | — | F5.22, F5.14 | sustituida |
@@ -745,8 +745,8 @@ El estado se calcula solo (ver «Estados»).
 | [F9.29g-opencode-cabecera-lateral](../tareas/F9.29g-opencode-cabecera-lateral.md) | TUI: dibujar la barra lateral (Ctrl+X b) y el título de la sesión en la cabecera | haiku | M | 1.2 | F9.29f | hecha |
 | [F9.29h-opencode-lanzador](../tareas/F9.29h-opencode-lanzador.md) | Lanzador: acción «Modo terminal (como opencode)» en el menú de aplicaciones | haiku | S | 1.2 | F9.29d | hecha |
 | [F9.30-ide-cambios-sin-guardar](../tareas/F9.30-ide-cambios-sin-guardar.md) | IDE: preguntar antes de cerrar una pestaña o la ventana con cambios sin guardar (cierre) | haiku | S | 1.6 | F9.05, F9.30a, F9.30b | bloqueada |
-| [F9.30a-ide-cierre-nucleo](../tareas/F9.30a-ide-cierre-nucleo.md) | IDE: qué pestañas con cambios afecta un cierre (lógica pura) | haiku | S | 1.6 | F9.05 | lista |
-| [F9.30b-ide-cierre-dialogo](../tareas/F9.30b-ide-cierre-dialogo.md) | IDE: diálogo «¿Guardar los cambios?» al cerrar una pestaña, al salir y al cerrar la ventana | haiku | M | 1.6 | F9.30a | bloqueada |
+| [F9.30a-ide-cierre-nucleo](../tareas/F9.30a-ide-cierre-nucleo.md) | IDE: qué pestañas con cambios afecta un cierre (lógica pura) | haiku | S | 1.6 | F9.05 | hecha |
+| [F9.30b-ide-cierre-dialogo](../tareas/F9.30b-ide-cierre-dialogo.md) | IDE: diálogo «¿Guardar los cambios?» al cerrar una pestaña, al salir y al cerrar la ventana | haiku | M | 1.6 | F9.30a | lista |
 | [F9.31-ide-reemplazar-en-proyecto](../tareas/F9.31-ide-reemplazar-en-proyecto.md) | IDE: buscar en el proyecto con reemplazo en todos los archivos (cierre) | haiku | S | 1.6 | F9.09, F9.31a, F9.31b | bloqueada |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | F9.09 | lista |
 | [F9.31b-ide-reemplazar-en-proyecto-barra](../tareas/F9.31b-ide-reemplazar-en-proyecto-barra.md) | IDE: campo «Reemplazar» en la búsqueda del proyecto, con confirmación y recarga de las pestañas | haiku | M | 1.6 | F9.31a | bloqueada |
