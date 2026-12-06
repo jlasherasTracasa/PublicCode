@@ -58,7 +58,9 @@ pub fn host_of(url: &str) -> Option<String> {
     let resto = lower
         .strip_prefix("https://")
         .or_else(|| lower.strip_prefix("http://"))?;
-    let autoridad = resto.split(['/', '?', '#']).next().unwrap_or("");
+    // `\` también acaba la autoridad: el cliente HTTP lo trata como `/` en URLs http(s), así que
+    // `http://malo.com\@bueno.com` conecta con `malo.com` y no puede leerse como `bueno.com`.
+    let autoridad = resto.split(['/', '?', '#', '\\']).next().unwrap_or("");
     let sin_usuario = autoridad.rsplit('@').next().unwrap_or("");
     let host = if let Some(dentro) = sin_usuario.strip_prefix('[') {
         dentro.split(']').next().unwrap_or("")
@@ -113,7 +115,23 @@ impl Tool for WebTool {
             return ToolOutput::error("solo URLs http(s)");
         };
         let timeout = ctx.timeout.min(MAX_TIMEOUT);
-        let mut builder = reqwest::Client::builder().timeout(timeout);
+        // Solo se siguen redirecciones al mismo host (como mucho 5): la política de red se decide con
+        // el host de la URL inicial y una redirección a otro dominio se la saltaría.
+        let host_inicial = host.clone();
+        let redirecciones = reqwest::redirect::Policy::custom(move |intento| {
+            let mismo_host =
+                host_of(intento.url().as_str()).as_deref() == Some(host_inicial.as_str());
+            if intento.previous().len() >= 5 {
+                intento.error("demasiadas redirecciones")
+            } else if mismo_host {
+                intento.follow()
+            } else {
+                intento.stop()
+            }
+        });
+        let mut builder = reqwest::Client::builder()
+            .timeout(timeout)
+            .redirect(redirecciones);
         // Lo local no pasa por el proxy de la empresa.
         if host == "127.0.0.1" || host == "localhost" {
             builder = builder.no_proxy();
