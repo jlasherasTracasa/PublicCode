@@ -8,6 +8,7 @@ use pcode_flow::board::{board, next, render_board};
 use pcode_flow::brief::parse_brief;
 use pcode_flow::budget::FlowBudget;
 use pcode_flow::lint::lint_task;
+use pcode_flow::report::flow_report;
 use pcode_flow::retry::RetryPolicy;
 use pcode_flow::runner::{Runner, RunnerCfg};
 use pcode_flow::scheduler::Limits;
@@ -124,6 +125,15 @@ pub enum FlowCmd {
         #[arg(long = "config", default_value = "pcode.toml")]
         config: PathBuf,
     },
+    /// Informe final del flujo: qué se integró, intentos, coste y bloqueos.
+    Informe {
+        /// Directorio con las tareas `.md`.
+        #[arg(long, default_value = "tareas")]
+        tareas: PathBuf,
+        /// Archivo donde escribir el informe (por defecto, stdout).
+        #[arg(long)]
+        salida: Option<PathBuf>,
+    },
 }
 
 /// Ids de las tareas que ya tienen informe en `root/informes/<id>.md` (y no está bloqueado).
@@ -231,6 +241,7 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                     eur_per_mtok_out: precio_salida,
                 },
             };
+            let presupuesto = cfg.budget;
             let mut r = runner(&tareas, cfg, backends, nuevo)?;
             let _ = std::fs::remove_file(".pcode/STOP");
             let retomadas = r.recover().map_err(anyhow::Error::msg)?;
@@ -249,6 +260,12 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
             let md = r.status_md().map_err(anyhow::Error::msg)?;
             std::fs::create_dir_all(".pcode")?;
             std::fs::write(".pcode/estado.md", &md)?;
+            let (tasks, eventos) = load_flow(&tareas)?;
+            std::fs::write(
+                ".pcode/informe-flujo.md",
+                flow_report(&tasks, &eventos, &presupuesto),
+            )?;
+            eprintln!("informe: .pcode/informe-flujo.md");
             eprintln!(
                 "integradas: {} · fallos: {} · bloqueadas: {}",
                 s.integrated.len(),
@@ -417,6 +434,21 @@ pub async fn flow_cmd(c: FlowCmd) -> anyhow::Result<i32> {
                 "Revísalas y muévelas a {} cuando estén bien.",
                 tareas.display()
             );
+            Ok(0)
+        }
+        FlowCmd::Informe { tareas, salida } => {
+            let (tasks, eventos) = load_flow(&tareas)?;
+            let md = flow_report(&tasks, &eventos, &FlowBudget::default());
+            match salida {
+                Some(ruta) => {
+                    if let Some(carpeta) = ruta.parent().filter(|p| !p.as_os_str().is_empty()) {
+                        std::fs::create_dir_all(carpeta)?;
+                    }
+                    std::fs::write(&ruta, &md)?;
+                    println!("informe: {}", ruta.display());
+                }
+                None => print!("{md}"),
+            }
             Ok(0)
         }
     }
