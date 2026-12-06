@@ -57,7 +57,9 @@ pub fn flow_status(repo: &Path, running: bool) -> Result<FlowStatusResult, Strin
     let state = FlowState::replay(&eventos);
     let done: HashSet<String> = tasks
         .iter()
-        .filter(|t| repo.join("informes").join(format!("{}.md", t.id)).is_file())
+        .filter(|t| {
+            pcode_flow::task::report_done(&repo.join("informes").join(format!("{}.md", t.id)))
+        })
         .map(|t| t.id.clone())
         .collect();
     let dtos = task_dtos(&tasks, &state, &done);

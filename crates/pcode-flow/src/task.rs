@@ -152,6 +152,18 @@ pub fn load_dir(dir: &Path) -> Result<Vec<TaskDef>, String> {
     Ok(v)
 }
 
+/// `true` si el informe de una tarea existe y no dice `Estado: bloqueada` en sus primeras líneas
+/// (un informe bloqueado no cuenta como tarea hecha, igual que en `tools/tareas/generar.py`).
+pub fn report_done(path: &Path) -> bool {
+    let Ok(texto) = std::fs::read_to_string(path) else {
+        return false;
+    };
+    !texto
+        .lines()
+        .take(3)
+        .any(|l| l.trim() == "Estado: bloqueada")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -200,5 +212,17 @@ mod tests {
         assert!(v.iter().any(
             |t| t.id == "F1.16-bucle" && t.depends.contains(&"F1.03-provider-mock".to_string())
         ));
+    }
+
+    #[test]
+    fn informe_bloqueado_no_cuenta_como_hecho() {
+        let d = tempfile::tempdir().unwrap();
+        let hecho = d.path().join("a.md");
+        let bloqueado = d.path().join("b.md");
+        std::fs::write(&hecho, "# a\n## Hecho\n").unwrap();
+        std::fs::write(&bloqueado, "# b\nEstado: bloqueada\n").unwrap();
+        assert!(report_done(&hecho));
+        assert!(!report_done(&bloqueado));
+        assert!(!report_done(&d.path().join("no-existe.md")));
     }
 }

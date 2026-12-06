@@ -77,11 +77,11 @@ pub enum FlowCmd {
     },
 }
 
-/// Ids de las tareas que ya tienen informe en `root/informes/<id>.md`.
+/// Ids de las tareas que ya tienen informe en `root/informes/<id>.md` (y no está bloqueado).
 pub fn done_ids(root: &Path, tasks: &[pcode_flow::TaskDef]) -> std::collections::HashSet<String> {
     tasks
         .iter()
-        .filter(|t| root.join("informes").join(format!("{}.md", t.id)).exists())
+        .filter(|t| task::report_done(&root.join("informes").join(format!("{}.md", t.id))))
         .map(|t| t.id.clone())
         .collect()
 }
