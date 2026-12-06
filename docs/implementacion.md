@@ -135,7 +135,7 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 15 | 0 | 0 | 6 | 22 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 10 | 0 | 0 | 8 | 26 | 0 | 44 |
-| F5 Interfaces | 19 | 11 | 1 | 10 | 27 | 1 | 69 |
+| F5 Interfaces | 20 | 11 | 1 | 10 | 26 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 31 | 0 | 0 | 34 | 153 | 0 | 218 |
@@ -144,7 +144,7 @@ tools/tareas/generar.py --comprobar
 | F11 Planificación y flujos para modelos pequeños | 3 | 0 | 0 | 1 | 31 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 1 | 0 | 0 | 2 | 2 | 0 | 5 |
-| **Total** | 174 | 11 | 1 | 84 | 350 | 7 | 627 |
+| **Total** | 175 | 11 | 1 | 84 | 349 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,7 +152,7 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 12 | 43 | 0 | 55 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 61 | 0 | 65 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 60 | 0 | 64 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 31 | 140 | 1 | 172 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
@@ -179,7 +179,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F4.10-busqueda-tools](../tareas/F4.10-busqueda-tools.md) | Búsqueda y deduplicación de tools: anunciar solo las relevantes | haiku | S | 1.3 | 0 |
 | [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | 0 |
 | [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | 61 |
-| [F5.04a-api-flujo-protocolo](../tareas/F5.04a-api-flujo-protocolo.md) | Protocolo: métodos `flow.run` y `flow.stop` y tipo `FlowStatusResult` | haiku | S | 1.4 | 6 |
+| [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | 5 |
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
 | [F0.04a-bench-conjunto-validador](../tareas/F0.04a-bench-conjunto-validador.md) | Banco: formato de `bench/*.jsonl` y validador `tools/bench/conjunto.py` | haiku | S | 1.4 | 3 |
@@ -375,8 +375,8 @@ El estado se calcula solo (ver «Estados»).
 | [F5.02-demonio](../tareas/F5.02-demonio.md) | `pcode-server`: demonio `pcoded` con JSON-RPC, eventos SSE y sesiones | haiku | — | — | F5.01, F2.18 | hecha |
 | [F5.03-aprobaciones](../tareas/F5.03-aprobaciones.md) | Cola de aprobaciones: las decisiones `Ask` esperan a un humano desde cualquier cliente | haiku | — | — | F5.02 | hecha |
 | [F5.04-api-flujo](../tareas/F5.04-api-flujo.md) | Métodos y eventos de flujos en el demonio | haiku | S | 1.4 | F5.02, F3.10, F5.04a, F5.04b, F5.04c | bloqueada |
-| [F5.04a-api-flujo-protocolo](../tareas/F5.04a-api-flujo-protocolo.md) | Protocolo: métodos `flow.run` y `flow.stop` y tipo `FlowStatusResult` | haiku | S | 1.4 | F5.02 | lista |
-| [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | F5.04a, F3.10 | bloqueada |
+| [F5.04a-api-flujo-protocolo](../tareas/F5.04a-api-flujo-protocolo.md) | Protocolo: métodos `flow.run` y `flow.stop` y tipo `FlowStatusResult` | haiku | S | 1.4 | F5.02 | hecha |
+| [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | F5.04a, F3.10 | lista |
 | [F5.04c-api-flujo-servidor](../tareas/F5.04c-api-flujo-servidor.md) | Demonio: métodos `flow.status`, `flow.run` y `flow.stop` y evento `TaskUpdated` | haiku | M | 1.4 | F5.04b | bloqueada |
 | [F5.05-cliente-rust](../tareas/F5.05-cliente-rust.md) | `pcode-client`: cliente Rust del demonio con arranque automático | haiku | — | — | F5.02 | sustituida |
 | [F5.06-cli-maquinas](../tareas/F5.06-cli-maquinas.md) | CLI: `--formato json|stream-json`, autocompletado y `pcode` sin argumentos abre la TUI | haiku | S | 1.3 | F5.06a, F5.06b, F5.06c | lista |

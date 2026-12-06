@@ -9,7 +9,7 @@ export type TaskDto = {
  */
 id: string, 
 /**
- * Estado.
+ * Estado: `pending`, `running`, `accepted`, `integrated`, `blocked` o `done` (hecha fuera del flujo: tiene informe).
  */
 state: string, 
 /**
