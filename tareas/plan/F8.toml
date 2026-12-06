@@ -10601,6 +10601,9 @@ id = "F8.22"
 nombre = "modelos-locales"
 titulo = "Modelos locales: sin clave, usar Ollama o LM Studio si están en marcha"
 fase = "F8"
+estado = "sustituida"
+por = ["F8.65"]
+motivo = "F8.65 detecta también llama.cpp y SGLang, reconoce el motor y su contexto, guarda la elección en la configuración del usuario y, si no hay nada local, abre un asistente en vez del error."
 hito = "1.7"
 talla = "S"
 ejecutor = "haiku"
@@ -10643,4 +10646,334 @@ tests = [
   "local_ninguno_es_none: lista vacía → None",
   "local_detecta_ollama_falso: config vacía, sin claves y servidor falso con `{\"data\":[{\"id\":\"qwen3\"}]}` → `Selected` con `default_model == Some(\"qwen3\")`",
   "local_sin_servidor_no_espera: config vacía, sin claves y candidato en un puerto cerrado → Err en menos de 2 s",
+]
+
+[[tarea]]
+id = "F8.65"
+nombre = "primer-arranque"
+titulo = "Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente"
+fase = "F8"
+hito = "1.8"
+talla = "S"
+ejecutor = "haiku"
+depende = ["F1.26"]
+toca = []
+acepta = "cargo test -p pcode-models local_engine:: && cargo test -p pcode-models detecta_motor && cargo test -p pcode-cli asistente_ && cargo test -p pcode-cli primer_arranque"
+contexto = ["los informes de sus subtareas"]
+objetivo = '''
+1. Ejecuta `acepta`.
+2. Comprueba que existe el informe de cada subtarea (F8.65a a F8.65d).
+3. Escribe el informe con la salida de `acepta`.
+'''
+sin_firmas = "tarea de cierre"
+tests = ["(sin tests): la aceptación comprueba el conjunto"]
+
+[[tarea]]
+id = "F8.65a"
+nombre = "motores-locales-nucleo"
+titulo = "Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura)"
+fase = "F8"
+hito = "1.8"
+talla = "S"
+ejecutor = "haiku"
+depende = ["F1.26"]
+toca = ["crates/pcode-models/src/local_engine.rs", "crates/pcode-models/src/lib.rs", "crates/pcode-models/src/discover.rs"]
+acepta = "cargo test -p pcode-models local_engine::"
+contexto = [
+  "crates/pcode-models/src/discover.rs (`LOCAL_CANDIDATES` y `LocalServer`)",
+  "crates/pcode-models/src/lib.rs (lista de `pub mod`)",
+]
+objetivo = '''
+Hoy `discover.rs` solo prueba Ollama (11434), LM Studio (1234) y vLLM (8000) y no sabe qué motor responde.
+1. Crea `local_engine.rs` con `Engine` y las funciones de *Firmas*. Todo puro: recibe JSON ya leído.
+2. `engine_from_models(body)`: mira `body["data"][0]["owned_by"]` (texto, en minúsculas):
+   `"llamacpp"` → `LlamaCpp`; `"vllm"` → `Vllm`; `"sglang"` → `Sglang`; `"library"` → `Ollama`;
+   `"organization_owner"` → `LmStudio`; cualquier otra cosa, o si falta, → `Unknown`.
+3. `context_from_models(body)`: del primer modelo de `data`, `max_model_len` (vLLM y SGLang) y si no,
+   `meta.n_ctx_train` (llama.cpp); número entero positivo o `None`.
+4. `context_from_llamacpp_props(body)`: `body["default_generation_settings"]["n_ctx"]` y, si no está,
+   `body["n_ctx"]`; entero positivo o `None`.
+5. `engine_from_port(url)`: por el puerto de la URL (`http://127.0.0.1:8080/v1` → 8080):
+   11434 `Ollama`, 1234 `LmStudio`, 8080 `LlamaCpp`, 8000 `Vllm`, 30000 `Sglang`; otro o sin puerto → `Unknown`.
+   Saca el puerto a mano: lo que hay entre el último `:` del host y la siguiente `/` (sin dependencias nuevas).
+6. `Engine::provider_name` y `Engine::label` según la tabla de *Ejemplo*.
+7. En `lib.rs` añade `pub mod local_engine;` en orden alfabético y `pub use local_engine::Engine;`.
+8. En `discover.rs` añade a `LOCAL_CANDIDATES`, al final y en este orden,
+   `("llamacpp", "llama.cpp", "http://127.0.0.1:8080/v1")` y `("sglang", "SGLang", "http://127.0.0.1:30000/v1")`.
+   No cambies nada más de `discover.rs`.
+'''
+firmas = '''
+// crates/pcode-models/src/local_engine.rs
+/// Motor de un servidor de modelos local OpenAI-compatible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub enum Engine { Ollama, LmStudio, LlamaCpp, Vllm, Sglang, Unknown }
+
+impl Engine {
+    /// Nombre del proveedor en `pcode.toml`.
+    pub fn provider_name(self) -> &'static str;
+    /// Nombre para mostrar.
+    pub fn label(self) -> &'static str;
+}
+
+/// Motor según la respuesta de `GET /v1/models` (campo `owned_by`).
+pub fn engine_from_models(body: &serde_json::Value) -> Engine;
+/// Ventana de contexto según `GET /v1/models` (`max_model_len` o `meta.n_ctx_train`).
+pub fn context_from_models(body: &serde_json::Value) -> Option<u64>;
+/// Ventana real de llama.cpp según `GET /props`.
+pub fn context_from_llamacpp_props(body: &serde_json::Value) -> Option<u64>;
+/// Motor habitual del puerto de `url` (cuando la respuesta no lo dice).
+pub fn engine_from_port(url: &str) -> Engine;
+'''
+ejemplo = '''
+| Engine   | provider_name | label     |
+|----------|---------------|-----------|
+| Ollama   | ollama        | Ollama    |
+| LmStudio | lmstudio      | LM Studio |
+| LlamaCpp | llamacpp      | llama.cpp |
+| Vllm     | vllm          | vLLM      |
+| Sglang   | sglang        | SGLang    |
+| Unknown  | local         | servidor local |
+
+engine_from_models({"data":[{"id":"qwen","owned_by":"vllm","max_model_len":32768}]}) → Vllm
+context_from_models(lo mismo) → Some(32768)
+context_from_models({"data":[{"id":"m.gguf","owned_by":"llamacpp","meta":{"n_ctx_train":131072}}]}) → Some(131072)
+context_from_llamacpp_props({"default_generation_settings":{"n_ctx":8192}}) → Some(8192)
+engine_from_port("http://127.0.0.1:30000/v1") → Sglang
+'''
+no_hagas = [
+  "No hagas peticiones HTTP: eso es F8.65b",
+  "No cambies `LocalServer` ni `detect_local`",
+  "No añadas dependencias",
+]
+tests = [
+  "local_engine_por_owned_by: cada valor de owned_by del paso 2 da su motor y uno desconocido da Unknown",
+  "local_engine_sin_data_es_unknown: `{}` y `{\"data\":[]}` dan Unknown y contexto None",
+  "local_engine_contexto_vllm_y_llamacpp: los dos ejemplos de contexto dan 32768 y 131072",
+  "local_engine_props_llamacpp: `{\"default_generation_settings\":{\"n_ctx\":8192}}` → 8192; `{\"n_ctx\":4096}` → 4096; `{\"n_ctx\":0}` → None",
+  "local_engine_por_puerto: 11434, 1234, 8080, 8000 y 30000 dan su motor; `http://127.0.0.1:9999/v1` y `http://localhost/v1` dan Unknown",
+  "local_engine_nombres: provider_name y label de los seis motores coinciden con la tabla",
+]
+
+[[tarea]]
+id = "F8.65b"
+nombre = "motores-locales-detectar"
+titulo = "Motores locales: sondear cada candidato y devolver motor, modelos y contexto"
+fase = "F8"
+hito = "1.8"
+talla = "S"
+ejecutor = "haiku"
+depende = ["F8.65a"]
+toca = ["crates/pcode-models/src/discover.rs"]
+acepta = "cargo test -p pcode-models detecta_motor"
+contexto = [
+  "crates/pcode-models/src/discover.rs (`client`, `detect_local`, `LocalServer` y el servidor falso `server` de sus tests)",
+  "crates/pcode-models/src/local_engine.rs (`Engine`, `engine_from_models`, `context_from_models`, `context_from_llamacpp_props`, `engine_from_port`)",
+]
+objetivo = '''
+1. En `discover.rs` añade `LocalEngine` y `detect_engines` (*Firmas*), después de `detect_local`.
+2. `detect_engines` sondea todos los candidatos en paralelo (`futures::future::join_all`, como `detect_local`).
+   Para cada `(name, label, url)`:
+   a. `GET {url}/models` con `client(timeout, &endpoint)`. Si falla, no responde 2xx o no es JSON → se descarta.
+   b. `models`: los `id` de `data` en orden, sin repetidos (si falta `id`, se salta el elemento).
+   c. `engine = engine_from_models(&body)`; si es `Unknown`, `engine_from_port(url)`.
+   d. `context = context_from_models(&body)`.
+   e. Si el motor es `LlamaCpp`: `GET {raíz}/props`, donde la raíz es `url` sin un `/v1` final; si responde JSON y
+      `context_from_llamacpp_props` da `Some`, ese valor sustituye a `context` (es la ventana real, no la de entrenamiento).
+      Si `/props` falla, se queda el de antes.
+   f. `server = LocalServer { name, label, url, models }` con los textos del candidato.
+3. Devuelve los que respondieron, en el orden de `candidates`.
+4. Tests en el módulo de tests de `discover.rs`. El servidor falso que hay responde lo mismo en todas las rutas;
+   añade al lado `server_rutas(rutas: Vec<(&'static str, &'static str)>) -> String` que devuelve 404 si la ruta
+   pedida no está en la lista (mira la primera línea de la petición: `GET /ruta HTTP/1.1`).
+'''
+firmas = '''
+// crates/pcode-models/src/discover.rs
+/// Un servidor local con su motor reconocido y su ventana de contexto.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct LocalEngine {
+    /// Servidor, URL y modelos.
+    pub server: LocalServer,
+    /// Motor reconocido.
+    pub engine: crate::local_engine::Engine,
+    /// Ventana de contexto del modelo, si el servidor la dice.
+    pub context: Option<u64>,
+}
+
+/// Sondea los candidatos (en paralelo, como mucho `timeout` cada petición) y reconoce el motor de cada uno.
+pub async fn detect_engines(candidates: &[(&str, &str, &str)], timeout: Duration) -> Vec<LocalEngine>;
+'''
+ejemplo = '''
+Servidor falso con rutas
+  /v1/models → {"data":[{"id":"q.gguf","owned_by":"llamacpp","meta":{"n_ctx_train":131072}}]}
+  /props     → {"default_generation_settings":{"n_ctx":8192}}
+detect_engines(&[("x", "X", "<url>/v1")], 1 s)
+  → [LocalEngine { server: { name: "x", label: "X", url: "<url>/v1", models: ["q.gguf"] }, engine: LlamaCpp, context: Some(8192) }]
+'''
+no_hagas = [
+  "No cambies `detect_local` ni `LocalServer`: los usan `doctor.rs` y otros",
+  "No uses red real: solo servidores falsos en 127.0.0.1",
+]
+tests = [
+  "detecta_motor_llamacpp_con_props: el ejemplo da LlamaCpp, modelos [q.gguf] y contexto 8192",
+  "detecta_motor_llamacpp_sin_props: sin la ruta /props el contexto es 131072 (el de /v1/models)",
+  "detecta_motor_vllm: /v1/models con owned_by vllm y max_model_len 32768 → Vllm y Some(32768)",
+  "detecta_motor_por_puerto_si_no_lo_dice: owned_by desconocido en un candidato cuya URL no es de un puerto conocido → Unknown",
+  "detecta_motor_descarta_caidos: un candidato en un puerto cerrado y otro vivo → solo el vivo, en menos de 2 s",
+]
+
+[[tarea]]
+id = "F8.65c"
+nombre = "asistente-nucleo"
+titulo = "Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura)"
+fase = "F8"
+hito = "1.8"
+talla = "S"
+ejecutor = "haiku"
+depende = ["F8.65b"]
+toca = ["crates/pcode-cli/src/wizard.rs", "crates/pcode-cli/src/main.rs"]
+acepta = "cargo test -p pcode-cli asistente_"
+contexto = [
+  "crates/pcode-models/src/discover.rs (`LocalEngine { server: LocalServer { name, label, url, models }, engine, context }`)",
+  "crates/pcode-models/src/local_engine.rs (`Engine::provider_name`, `Engine::label`)",
+  "crates/pcode-server/src/settings.rs (`Preset { name, label, hint, kind, url, key_env, model, local }` y `PRESETS`)",
+  "crates/pcode-config/src/edit.rs (`ProviderInput { name, kind, url, key_env, model }`)",
+  "crates/pcode-cli/src/main.rs (lista de `mod`)",
+]
+objetivo = '''
+Hoy `pcode` sin ningún modelo termina con «no hay ningún modelo configurado…». Esta tarea crea la lógica del
+asistente que lo sustituye; F8.65d lo conecta.
+1. Crea `wizard.rs` con `WizardOption` y las funciones de *Firmas*. Todo puro (sin E/S).
+2. `wizard_options(found, presets)`: primero, por cada `LocalEngine` con algún modelo, una opción local:
+   `label = "<Engine::label> en este equipo · <primer modelo>"`,
+   `input = ProviderInput { name: engine.provider_name(), kind: "openai-compatible", url: server.url, key_env: "", model: primer modelo }`,
+   `context` el del motor, `needs_key = false`. Si dos servidores dan el mismo `provider_name`, el segundo usa
+   `server.name` como nombre. Después, por cada `Preset` con `local == false`, en su orden:
+   `label = "<preset.label> · <preset.hint>"`, `input` con los campos del preset, `context = None`,
+   `needs_key = !preset.key_env.is_empty()`.
+3. `auto_choice(found)`: la primera opción local de `wizard_options(found, &[])` o `None`. Es lo que se guarda sin preguntar.
+4. `menu_text(opts, env_has_key)`: una línea de cabecera «PublicCode necesita un modelo. Elige uno:», después una línea
+   por opción `"  <n>) <label>"` (n desde 1) y, si `needs_key` y `env_has_key(&opt.input.key_env)` es false, al final
+   de esa línea ` (necesita <key_env>)`. Termina con `"Número [1]: "` sin salto de línea.
+5. `parse_choice(answer, n)`: quita espacios; vacío → `Ok(0)`; un número de 1 a n → `Ok(número − 1)`; cualquier otra
+   cosa → `Err(format!("elige un número del 1 al {n}"))`.
+6. En `main.rs` añade `mod wizard;` en orden alfabético. Como aún no se usa, pon `#![allow(dead_code)]` al principio de
+   `wizard.rs` con el comentario `// Lo usa F8.65d (primer arranque).`
+'''
+firmas = '''
+// crates/pcode-cli/src/wizard.rs
+/// Una opción del asistente de primer arranque.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WizardOption {
+    /// Texto que se enseña.
+    pub label: String,
+    /// Proveedor que se guarda si se elige.
+    pub input: pcode_config::edit::ProviderInput,
+    /// Ventana de contexto conocida (modelos locales).
+    pub context: Option<u64>,
+    /// Necesita una clave de API (en la variable `input.key_env`).
+    pub needs_key: bool,
+}
+
+/// Opciones: primero los servidores locales detectados y después las plantillas remotas.
+pub fn wizard_options(found: &[pcode_models::discover::LocalEngine], presets: &[pcode_server::settings::Preset]) -> Vec<WizardOption>;
+/// Lo que se configura sin preguntar: el primer servidor local con algún modelo.
+pub fn auto_choice(found: &[pcode_models::discover::LocalEngine]) -> Option<WizardOption>;
+/// Menú numerado; `env_has_key` dice si una variable de entorno tiene valor.
+pub fn menu_text(opts: &[WizardOption], env_has_key: &dyn Fn(&str) -> bool) -> String;
+/// Índice elegido a partir de la respuesta (vacía = la primera).
+pub fn parse_choice(answer: &str, n: usize) -> Result<usize, String>;
+'''
+ejemplo = '''
+found = [LocalEngine { server: { name: "vllm", label: "vLLM", url: "http://127.0.0.1:8000/v1", models: ["qwen3"] }, engine: Vllm, context: Some(32768) }]
+presets = [Preset { name: "anthropic", label: "Anthropic", hint: "Claude", kind: "anthropic", url: "", key_env: "ANTHROPIC_API_KEY", model: "claude-sonnet-5-5", local: false }]
+wizard_options → [
+  { label: "vLLM en este equipo · qwen3", input: { name: "vllm", kind: "openai-compatible", url: "http://127.0.0.1:8000/v1", key_env: "", model: "qwen3" }, context: Some(32768), needs_key: false },
+  { label: "Anthropic · Claude", input: { name: "anthropic", kind: "anthropic", url: "", key_env: "ANTHROPIC_API_KEY", model: "claude-sonnet-5-5" }, context: None, needs_key: true } ]
+menu_text(.., |_| false) →
+"PublicCode necesita un modelo. Elige uno:\n  1) vLLM en este equipo · qwen3\n  2) Anthropic · Claude (necesita ANTHROPIC_API_KEY)\nNúmero [1]: "
+'''
+no_hagas = [
+  "No leas la entrada ni escribas en la terminal: eso es F8.65d",
+  "No guardes nada en archivos",
+]
+tests = [
+  "asistente_opciones_locales_primero: el ejemplo da las dos opciones en ese orden y con esos campos",
+  "asistente_local_sin_modelos_no_sale: un LocalEngine con `models` vacío no da opción",
+  "asistente_nombre_repetido_usa_el_del_candidato: dos LocalEngine con motor Vllm y server.name `vllm` y `vllm2` → nombres `vllm` y `vllm2`",
+  "asistente_auto_elige_el_primero_local: con el ejemplo → la opción de vLLM; sin servidores → None",
+  "asistente_menu_marca_la_clave: el menú del ejemplo es exactamente el texto de *Ejemplo*; con `|_| true` no lleva `(necesita …)`",
+  "asistente_respuesta: \"\" → 0, \" 2 \" → 1, \"3\" con n = 2 → Err(\"elige un número del 1 al 2\"), \"x\" → Err",
+]
+
+[[tarea]]
+id = "F8.65d"
+nombre = "asistente-cableado"
+titulo = "Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error"
+fase = "F8"
+hito = "1.8"
+talla = "M"
+ejecutor = "haiku"
+depende = ["F8.65c"]
+toca = ["crates/pcode-cli/src/provider.rs", "crates/pcode-cli/src/chat.rs", "crates/pcode-cli/src/run.rs", "crates/pcode-cli/src/ask.rs"]
+acepta = "cargo test -p pcode-cli primer_arranque"
+contexto = [
+  "crates/pcode-cli/src/provider.rs (`build_provider`, `Selected`; el `bail!` final «no hay ningún modelo configurado»)",
+  "crates/pcode-cli/src/wizard.rs (`wizard_options`, `auto_choice`, `menu_text`, `parse_choice`, `WizardOption`)",
+  "crates/pcode-models/src/discover.rs (`detect_engines`, `LOCAL_CANDIDATES`)",
+  "crates/pcode-server/src/settings.rs (`save_provider(paths, \"global\", &input, true)`, `ConfigPaths`, `PRESETS`)",
+  "crates/pcode-config/src/edit.rs (`update_file`, `set_defaults(texto, proveedor, modelo, Some(contexto))`)",
+  "crates/pcode-config/src/lib.rs (`Config::load_layered`, `user_config_path`)",
+]
+objetivo = '''
+1. En `provider.rs` añade `first_run_setup` (*Firmas*). Solo actúa si `cfg.providers` está vacío y `build_provider(cfg, None)`
+   da error; si no, devuelve `Ok(false)` sin sondear nada.
+   a. `found = detect_engines(candidates, timeout)`.
+   b. Si `wizard::auto_choice(&found)` es `Some(opt)`: la guarda (paso 2), escribe en `out`
+      «Configurado <opt.label> (guardado en <user_cfg>)» y devuelve `Ok(true)`. No pregunta nada.
+   c. Si no y `interactive` es false: devuelve `Ok(false)` (el error de siempre sigue saliendo, con la pista
+      «o ejecuta `pcode` en una terminal para abrir el asistente» añadida al final del texto del `bail!`).
+   d. Si no: `opts = wizard_options(&found, PRESETS)`; escribe `menu_text(&opts, &|v| std::env::var(v).is_ok_and(|x| !x.is_empty()))`;
+      lee una línea de `input`; con `parse_choice` repite como mucho 3 veces (escribiendo el error y el menú otra vez);
+      a la tercera mala, `bail!` con el error. Con la opción elegida: la guarda y, si `needs_key` y la variable no tiene
+      valor, escribe «Falta la clave: añade `export <VAR>=…` a tu ~/.bashrc y vuelve a abrir pcode» y devuelve `Ok(true)`.
+2. Guardar = `save_provider(&ConfigPaths { global: Some(user_cfg.into()), project: "pcode.toml".into() }, "global", &opt.input, true)`
+   y, si `opt.context` es `Some(c)` con c ≥ 1000, `update_file(user_cfg, |t| set_defaults(t, Some(nombre), Some(modelo), Some(c)))`.
+   Los errores de guardado se devuelven como `anyhow`.
+3. Añade `build_provider_or_setup(config, name)`: carga la config con `Config::load_layered(config)`; si `name` es `None`, llama a
+   `first_run_setup(&cfg, stdin y stdout son terminal, &user_config_path()?, &mut stdin.lock(), &mut stderr, LOCAL_CANDIDATES, 400 ms)`
+   y, si devuelve `true`, vuelve a cargar la config. Después `build_provider(&cfg, name)` y devuelve `(cfg, sel)`.
+4. En `chat.rs` (`prepare`), `run.rs` y `ask.rs` cambia el par `Config::load_layered(…)` + `build_provider(…)?` por
+   `build_provider_or_setup(…).await?`. No toques los demás usos de `build_provider`.
+5. Tests en `provider.rs` (nombres en *Tests*) con un servidor falso en 127.0.0.1 (copia el de `discover.rs`), un
+   `tempfile::TempDir` como carpeta de configuración, `input` desde `std::io::Cursor` y `out` a un `Vec<u8>`.
+'''
+firmas = '''
+// crates/pcode-cli/src/provider.rs
+/// Primer arranque: si no hay ningún modelo, configura solo un servidor local o, en una terminal, pregunta
+/// con el asistente; guarda la elección en `user_cfg`. Devuelve `true` si guardó algo.
+pub async fn first_run_setup(
+    cfg: &Config,
+    interactive: bool,
+    user_cfg: &std::path::Path,
+    input: &mut dyn std::io::BufRead,
+    out: &mut dyn std::io::Write,
+    candidates: &[(&str, &str, &str)],
+    timeout: std::time::Duration,
+) -> anyhow::Result<bool>;
+
+/// Carga la configuración y elige el proveedor; si no hay ninguno, primero el primer arranque.
+pub async fn build_provider_or_setup(config: &std::path::Path, name: Option<&str>) -> anyhow::Result<(Config, Selected)>;
+'''
+no_hagas = [
+  "No guardes claves de API en archivos: solo el nombre de su variable (`key_env`)",
+  "No abras el asistente si stdin o stdout no son una terminal (scripts y CI)",
+  "No cambies la firma de `build_provider`",
+  "Aísla los tests del entorno: si `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `OPENAI_API_KEY` o `PCODE_MOCK_SCRIPT` están definidas, el test termina sin comprobar (la CI no las tiene)",
+]
+tests = [
+  "primer_arranque_configura_solo_el_local: config vacía y servidor falso con `{\"data\":[{\"id\":\"qwen3\",\"owned_by\":\"vllm\",\"max_model_len\":32768}]}` → Ok(true), sin leer `input`; el archivo guardado tiene `[proveedores.vllm]`, `modelo = \"qwen3\"` y `contexto_max = 32768`",
+  "primer_arranque_asistente_elige_remoto: sin servidores (puerto cerrado), interactive true e input \"1\\n\" → Ok(true), la salida contiene \"Elige uno\" y el archivo tiene el primer preset remoto",
+  "primer_arranque_reintenta_respuesta_mala: input \"9\\n1\\n\" → Ok(true) y la salida contiene \"elige un número\"",
+  "primer_arranque_sin_terminal_no_pregunta: sin servidores e interactive false → Ok(false) y la salida vacía",
+  "primer_arranque_con_proveedor_no_hace_nada: config con un proveedor → Ok(false) sin sondear (candidato en un puerto cerrado, termina en menos de 1 s)",
 ]

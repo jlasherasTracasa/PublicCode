@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 82 | 0 | 0 | 48 | 88 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 82 | 1 | 0 | 48 | 92 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 312 | 11 | 1 | 86 | 210 | 7 | 627 |
+| **Total** | 312 | 12 | 1 | 86 | 214 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -155,8 +155,8 @@ tools/tareas/generar.py --comprobar
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 51 | 91 | 1 | 143 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 24 | 0 | 27 | 0 |
-| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
+| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 34 | 0 | 40 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
 ### Qué se puede empezar ahora
@@ -574,7 +574,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.21a-imagenes-tipo](../tareas/F8.21a-imagenes-tipo.md) | `Message` con imágenes (base64 propio, sin dependencias) y su envío a Anthropic | haiku | M | 1.3 | F1.25 | hecha |
 | [F8.21b-imagenes-gemini-openai](../tareas/F8.21b-imagenes-gemini-openai.md) | Imágenes en Gemini (`inline_data`) y en OpenAI-compatible (`image_url` con data URL) | haiku | S | 1.3 | F8.21a | hecha |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | F8.21a | hecha |
-| [F8.22-modelos-locales](../tareas/F8.22-modelos-locales.md) | Modelos locales: sin clave, usar Ollama o LM Studio si están en marcha | haiku | S | 1.7 | F1.26 | lista |
+| [F8.22-modelos-locales](../tareas/F8.22-modelos-locales.md) | Modelos locales: sin clave, usar Ollama o LM Studio si están en marcha | haiku | S | 1.7 | F1.26 | sustituida |
 | [F8.23-exportar-sesion](../tareas/F8.23-exportar-sesion.md) | Exportar y compartir una sesión (Markdown y HTML autocontenido) | haiku | S | 1.3 | F5.29, F8.23a, F8.23b, F8.23c | hecha |
 | [F8.23a-exportar-markdown](../tareas/F8.23a-exportar-markdown.md) | Exportar: conversación a Markdown y enmascarado de claves y rutas (lógica pura) | haiku | M | 1.3 | F5.29, F5.06 | hecha |
 | [F8.23b-exportar-html](../tareas/F8.23b-exportar-html.md) | Exportar: conversación a HTML autocontenido (lógica pura) | haiku | S | 1.3 | F8.23a | hecha |
@@ -695,6 +695,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.64b-completado-modelo-api](../tareas/F8.64b-completado-modelo-api.md) | API: método `assist.inline` (propuesta del modelo para el cursor) | haiku | S | 1.6 | F8.64a | bloqueada |
 | [F8.64c-completado-modelo-js](../tareas/F8.64c-completado-modelo-js.md) | Studio: módulo `fantasma.js` (cuándo sugerir, aceptar y avanzar la sugerencia, puro) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.64d-completado-modelo-studio](../tareas/F8.64d-completado-modelo-studio.md) | Studio: texto fantasma en el editor (Tab acepta, Esc descarta), desactivado por defecto | haiku | M | 1.6 | F8.64b, F8.64c | bloqueada |
+| [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | bloqueada |
+| [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | lista |
+| [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | bloqueada |
+| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | bloqueada |
+| [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | bloqueada |
 
 ### F9 — Equipos modestos, remoto e IDE nativo
 
