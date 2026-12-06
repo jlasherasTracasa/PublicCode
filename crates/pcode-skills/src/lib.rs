@@ -14,4 +14,5 @@ pub use custom_commands::{CustomCommand, load_commands};
 pub use distill::{AttemptPair, distill_prompt, extract_skill_md};
 pub use export::{Target, check, export};
 pub use lint_security::{SecurityFinding, lint_security};
+pub use quarantine::{list_quarantine, quarantine_dir, write_quarantine};
 pub use registry::{Registry, Skill, SkillError, parse_skill_md};
