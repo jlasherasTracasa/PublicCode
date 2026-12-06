@@ -137,6 +137,7 @@ pub struct Agent {
     verify_reminder: bool,
     context: Option<crate::context::ContextLedger>,
     catalog: Option<pcode_tools::catalog::ToolCatalog>,
+    script: bool,
 }
 
 /// Instrucción para resumir la conversación al compactar. Recoge los modos de fallo de la compresión
@@ -189,6 +190,7 @@ impl Agent {
             verify_reminder: false,
             context: None,
             catalog: None,
+            script: false,
         }
     }
     /// Ofrece la tool `preguntar` (F4.11) con este modo y el presupuesto por defecto.
@@ -214,6 +216,11 @@ impl Agent {
     /// Con más de `max_visible` tools, anuncia solo las nativas y `buscar_tools` (F4.10).
     pub fn with_tool_search(mut self, max_visible: usize) -> Self {
         self.catalog = Some(pcode_tools::catalog::ToolCatalog::new(max_visible));
+        self
+    }
+    /// Ofrece la tool `guion`: varias órdenes en una llamada, cada una por la política (F4.12).
+    pub fn with_script_tool(mut self) -> Self {
+        self.script = true;
         self
     }
     /// Si el turno cambió archivos y no ejecutó ninguna comprobación, antes de terminar se le pide al
@@ -547,6 +554,14 @@ impl Agent {
             if self.context.is_some() && self.policy.tool_visible(CONTEXT_TOOL, &[]) {
                 specs.push(crate::context::context_spec());
             }
+            if self.script
+                && self.can_exec()
+                && self
+                    .policy
+                    .tool_visible(crate::script::SCRIPT_TOOL, &[Effect::Exec])
+            {
+                specs.push(crate::script::script_spec());
+            }
             let mut msgs = messages.clone();
             if ro {
                 msgs.push(Message::system(PLAN_NOTE));
@@ -685,6 +700,49 @@ impl Agent {
                         is_error: false,
                         content: content.clone(),
                     });
+                    messages.push(Message::tool_result(call.id.clone(), content));
+                    continue;
+                }
+                if call.name == crate::script::SCRIPT_TOOL && self.script {
+                    let content = if ro {
+                        "modo plan: solo lectura (vuelve al modo normal para aplicarlo)".to_string()
+                    } else if let Decision::Deny(why) = self.policy.check_effects(&[Effect::Exec]) {
+                        format!("denegado por la política: {why}")
+                    } else {
+                        match crate::script::parse_steps(&call.arguments) {
+                            Err(e) => e,
+                            Ok((steps, stop)) => {
+                                let results = crate::script::run_script(
+                                    &steps,
+                                    stop,
+                                    &self.policy,
+                                    &self.ctx,
+                                )
+                                .await;
+                                ran_check = true;
+                                for r in &results {
+                                    let decision =
+                                        if r.denied.is_some() { "deny" } else { "allow" };
+                                    let as_bash = ToolCall {
+                                        id: call.id.clone(),
+                                        name: "bash".into(),
+                                        arguments: serde_json::json!({"command": r.command}),
+                                    };
+                                    self.audit(&as_bash, decision);
+                                }
+                                crate::script::render(&results, steps.len())
+                            }
+                        }
+                    };
+                    self.emit(AgentEvent::ToolResult {
+                        name: call.name.clone(),
+                        is_error: false,
+                        content: content.clone(),
+                    });
+                    let content = match self.context.as_mut() {
+                        Some(l) => l.tag(&content),
+                        None => content,
+                    };
                     messages.push(Message::tool_result(call.id.clone(), content));
                     continue;
                 }
@@ -935,6 +993,60 @@ mod tests {
         let primera = anunciadas(&p.requests()[0]);
         assert!(primera.contains(&"clima_hoy".to_string()));
         assert!(!primera.contains(&"buscar_tools".to_string()));
+    }
+
+    #[tokio::test]
+    async fn guion_ejecuta_y_resume_con_mock() {
+        let d = tempfile::tempdir().unwrap();
+        let script = vec![
+            tool("guion", json!({"pasos": ["echo uno", "echo dos"]})),
+            text("fin"),
+        ];
+        let (a, p) = agent(&d, script, Capabilities::default(), None);
+        let mut a = a.with_script_tool();
+        let r = a.run("comprueba").await;
+        assert!(anunciadas(&p.requests()[0]).contains(&"guion".to_string()));
+        let tool_msg = r.transcript.iter().find(|m| m.role == Role::Tool).unwrap();
+        assert!(tool_msg.content.contains("[1/2] ✓ echo uno"));
+        assert!(tool_msg.content.contains("[2/2] ✓ echo dos"));
+        assert!(tool_msg.content.contains("guion: 2 de 2 pasos correctos"));
+    }
+
+    #[tokio::test]
+    async fn guion_politica_deniega_un_paso() {
+        let d = tempfile::tempdir().unwrap();
+        let caps = Capabilities {
+            deny_commands: vec!["git push*".into()],
+            ..Default::default()
+        };
+        let script = vec![
+            tool("guion", json!({"pasos": ["echo a", "git push origin x"]})),
+            text("fin"),
+        ];
+        let (a, _) = agent(&d, script, caps, None);
+        let mut a = a.with_script_tool();
+        let r = a.run("sube").await;
+        let tool_msg = r.transcript.iter().find(|m| m.role == Role::Tool).unwrap();
+        assert!(tool_msg.content.contains("⛔"));
+        assert!(tool_msg.content.contains("guion: 1 de 2 pasos correctos"));
+    }
+
+    #[tokio::test]
+    async fn guion_no_se_ofrece_en_modo_plan() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, p) = agent(&d, vec![text("plan")], Capabilities::default(), None);
+        let mut a = a.with_script_tool();
+        a.set_read_only(true);
+        a.run("planifica").await;
+        assert!(!anunciadas(&p.requests()[0]).contains(&"guion".to_string()));
+    }
+
+    #[tokio::test]
+    async fn guion_sin_activar_no_se_anuncia() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut a, p) = agent(&d, vec![text("hecho")], Capabilities::default(), None);
+        a.run("nada").await;
+        assert!(!anunciadas(&p.requests()[0]).contains(&"guion".to_string()));
     }
 
     #[tokio::test]

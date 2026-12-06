@@ -404,7 +404,8 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
     .with_memory()
     .with_context_tool()
     .with_tool_search(pcode_tools::catalog::DEFAULT_MAX_VISIBLE)
-    .with_verify_reminder();
+    .with_verify_reminder()
+    .with_script_tool();
     Ok(Prepared {
         agent,
         model,
