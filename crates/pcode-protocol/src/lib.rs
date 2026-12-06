@@ -460,6 +460,12 @@ pub mod methods {
     pub const CHECKPOINT_REDO: &str = "checkpoint.redo";
     /// Últimas acciones del agente (auditoría): `{limit?}` → `{items, intact}`.
     pub const WORKSPACE_ACTIVITY: &str = "workspace.activity";
+    /// Skills del proyecto por estado: `{}` → `{name, description, state, path, body, evidence?}[]`.
+    pub const SKILLS_LIST: &str = "skills.list";
+    /// Exporta las skills activas a un agente: `{target: claude|agents|copilot|gemini|opencode}` → rutas escritas.
+    pub const SKILLS_EXPORT: &str = "skills.export";
+    /// Resumen de los resultados del banco por backend: `{}` → `{backend, file, tasks, okFirst, okFinal, tokens, ms}[]`.
+    pub const BENCH_SUMMARY: &str = "bench.summary";
     /// Prompt con contexto para el agente: `{kind, path?, diagnostics?, text?, lines?}` → texto.
     pub const ASSIST_PROMPT: &str = "assist.prompt";
     /// Respuesta directa del modelo (sin tools): mismos parámetros → `{text}`.

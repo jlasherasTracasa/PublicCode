@@ -1183,6 +1183,22 @@ async fn rpc(
                 .await,
             )
         }
+        methods::SKILLS_LIST => {
+            let root = st.repo.clone();
+            ws_reply(id, blocking(move || crate::skills_api::list(&root)).await)
+        }
+        methods::SKILLS_EXPORT => {
+            let (root, target) = (st.repo.clone(), str_param(&p, "target"));
+            let r = blocking(move || crate::skills_api::export(&root, &target)).await;
+            if r.is_ok() {
+                st.emit(Event::FilesChanged {});
+            }
+            ws_reply(id, r)
+        }
+        methods::BENCH_SUMMARY => {
+            let root = st.repo.clone();
+            ws_reply(id, blocking(move || crate::bench_api::summary(&root)).await)
+        }
         methods::ASSIST_PROMPT | methods::ASSIST_RUN => {
             let root = st.repo.clone();
             let run = req.method == methods::ASSIST_RUN;
@@ -1696,6 +1712,41 @@ mod tests {
         let st = r.status();
         let b = r.into_body().collect().await.unwrap().to_bytes();
         (st, serde_json::from_slice(&b).unwrap_or_default())
+    }
+
+    #[tokio::test]
+    async fn rpc_skills_y_banco() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("proyecto");
+        std::fs::create_dir_all(root.join("bench/resultados")).unwrap();
+        std::fs::write(
+            root.join("bench/resultados/2026-11-01-glm.jsonl"),
+            "{\"ok_primera\":true,\"ok_final\":true,\"tokens\":5,\"ms\":1}\n",
+        )
+        .unwrap();
+        let a = router(AppState::new(root, "/bin/true".into(), None));
+        // Sin skills en el proyecto, la lista está vacía.
+        let (_, v) = call(&a, "skills.list", serde_json::json!({}), None).await;
+        assert_eq!(v["result"], serde_json::json!([]), "{v}");
+        // Un destino que no existe da un error claro.
+        let (_, v) = call(
+            &a,
+            "skills.export",
+            serde_json::json!({"target": "x"}),
+            None,
+        )
+        .await;
+        assert!(
+            v["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("destino desconocido"),
+            "{v}"
+        );
+        // El resumen del banco sale del nombre del archivo y de sus líneas.
+        let (_, v) = call(&a, "bench.summary", serde_json::json!({}), None).await;
+        assert_eq!(v["result"][0]["backend"], "glm", "{v}");
+        assert_eq!(v["result"][0]["okFirst"], 1, "{v}");
     }
 
     #[tokio::test]
