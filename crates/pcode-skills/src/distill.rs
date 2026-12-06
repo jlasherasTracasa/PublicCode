@@ -91,10 +91,18 @@ pub fn distill_prompt(pairs: &[AttemptPair], existing_index: &str) -> String {
 pub fn extract_skill_md(reply: &str) -> Option<String> {
     let lineas: Vec<&str> = reply.trim_end().lines().collect();
     let inicio = lineas.iter().position(|l| *l == "---")?;
-    let fin = if lineas.last().is_some_and(|l| l.trim() == "```") {
-        lineas.len() - 1
-    } else {
-        lineas.len()
+    // Si el SKILL.md va dentro de una valla, acaba en su cierre (y se ignora lo que venga después).
+    let en_valla = lineas[..inicio]
+        .iter()
+        .any(|l| l.trim_start().starts_with("```"));
+    let cierre = lineas[inicio..]
+        .iter()
+        .position(|l| l.trim() == "```")
+        .map(|p| inicio + p);
+    let fin = match cierre {
+        Some(c) if en_valla => c,
+        _ if lineas.last().is_some_and(|l| l.trim() == "```") => lineas.len() - 1,
+        _ => lineas.len(),
     };
     let mut skill = lineas[inicio..fin].join("\n");
     let recortado = skill.trim_end().len();
@@ -151,6 +159,15 @@ mod tests {
         assert_eq!(
             extract_skill_md(r).as_deref(),
             Some("---\nname: x\ndescription: d\n---\n# X\n")
+        );
+    }
+
+    #[test]
+    fn extrae_de_una_valla_con_texto_despues() {
+        let r = "```markdown\n---\nname: x\n---\n# X\n```\nEspero que sirva.\n";
+        assert_eq!(
+            extract_skill_md(r).as_deref(),
+            Some("---\nname: x\n---\n# X\n")
         );
     }
 
