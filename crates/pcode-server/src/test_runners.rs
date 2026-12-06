@@ -60,8 +60,10 @@ pub fn detect_runners(root: &Path) -> Vec<Runner> {
 }
 
 /// Indica si un nombre de test es seguro para incluirlo en una orden de shell.
+/// No puede empezar por `-`, para que el ejecutor no lo lea como una opción.
 pub fn valid_test_id(id: &str) -> bool {
     !id.is_empty()
+        && !id.starts_with('-')
         && id.chars().count() <= 300
         && id
             .chars()
@@ -142,7 +144,15 @@ mod tests {
 
     #[test]
     fn id_con_caracteres_de_shell_se_rechaza() {
-        for id in ["x; rm -rf ~", "a b", "a'b", "a$b", ""] {
+        for id in [
+            "x; rm -rf ~",
+            "a b",
+            "a'b",
+            "a$b",
+            "",
+            "--nocapture",
+            "-pmodulo",
+        ] {
             assert_eq!(
                 run_command("cargo", Some(id)),
                 Err("nombre de test no admitido".into()),
