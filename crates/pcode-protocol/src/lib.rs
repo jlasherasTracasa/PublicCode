@@ -107,10 +107,23 @@ pub struct ApprovalDto {
 pub struct TaskDto {
     /// Id.
     pub id: String,
-    /// Estado.
+    /// Estado: `pending`, `running`, `accepted`, `integrated`, `blocked` o `done` (hecha fuera del flujo: tiene informe).
     pub state: String,
     /// Intentos.
     pub attempts: u32,
+}
+
+/// Respuesta de `flow.status`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct FlowStatusResult {
+    /// Tareas del flujo con su estado.
+    pub tasks: Vec<TaskDto>,
+    /// Ids de las tareas que esperan al coordinador.
+    pub needs_coordinator: Vec<String>,
+    /// Si hay un flujo en marcha lanzado desde el demonio.
+    pub running: bool,
 }
 
 /// Evento del servidor.
@@ -391,6 +404,10 @@ pub mod methods {
     pub const APPROVALS_DECIDE: &str = "approvals.decide";
     /// Estado del flujo.
     pub const FLOW_STATUS: &str = "flow.status";
+    /// Lanza el flujo de tareas.
+    pub const FLOW_RUN: &str = "flow.run";
+    /// Pide parar el flujo.
+    pub const FLOW_STOP: &str = "flow.stop";
     /// Lista un directorio: `{path}` → `FileEntry[]`.
     pub const FS_LIST: &str = "fs.list";
     /// Lee un archivo: `{path}` → `{content, binary, size}`.
@@ -538,6 +555,34 @@ mod tests {
     fn campos_camel_case() {
         let v = serde_json::to_value(info()).unwrap();
         assert!(v.get("createdMs").is_some() && v.get("created_ms").is_none());
+    }
+    #[test]
+    fn flow_status_result_en_camel_case() {
+        let r = FlowStatusResult {
+            tasks: vec![TaskDto {
+                id: "a".into(),
+                state: "pending".into(),
+                attempts: 0,
+            }],
+            needs_coordinator: vec!["b".into()],
+            running: false,
+        };
+        let v = serde_json::to_value(&r).unwrap();
+        assert_eq!(
+            v,
+            serde_json::json!({
+                "tasks": [{"id": "a", "state": "pending", "attempts": 0}],
+                "needsCoordinator": ["b"],
+                "running": false
+            })
+        );
+        assert!(v.get("needs_coordinator").is_none());
+        assert_eq!(serde_json::from_value::<FlowStatusResult>(v).unwrap(), r);
+    }
+    #[test]
+    fn flow_metodos_tienen_nombre() {
+        assert_eq!(methods::FLOW_RUN, "flow.run");
+        assert_eq!(methods::FLOW_STOP, "flow.stop");
     }
     #[test]
     fn genera_ts() {
