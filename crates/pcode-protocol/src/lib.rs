@@ -476,6 +476,8 @@ pub mod methods {
     pub const GIT_LOG: &str = "git.log";
     /// Diff de un commit: `{sha, path?}` → texto del diff.
     pub const GIT_SHOW: &str = "git.show";
+    /// Datos de un commit: `{sha}` → `{sha, short, author, email, time, subject, body, files: {path, added, deleted}[]}`.
+    pub const GIT_COMMIT_INFO: &str = "git.commitInfo";
     /// Turnos del agente con puntos de control: `{}` → `{turn, time, label, undone, changes}[]`.
     pub const CHECKPOINT_LIST: &str = "checkpoint.list";
     /// Deshace el último turno del agente: `{}` → turno o `null`.

@@ -1261,6 +1261,13 @@ async fn rpc(
                 blocking(move || crate::history::git_show(&root, &sha, rel.as_deref())).await,
             )
         }
+        methods::GIT_COMMIT_INFO => {
+            let (root, sha) = (st.repo.clone(), str_param(&p, "sha"));
+            ws_reply(
+                id,
+                blocking(move || crate::commit_view::git_commit_info(&root, &sha)).await,
+            )
+        }
         methods::CHECKPOINT_LIST => {
             let root = st.repo.clone();
             ws_reply(
@@ -1968,6 +1975,49 @@ mod tests {
         assert!(v["result"].as_str().unwrap().contains("+++ b/a.txt"), "{v}");
         let (_, v) = call(&a, "git.show", serde_json::json!({"sha": "--x"}), None).await;
         assert!(v["error"].is_object(), "{v}");
+    }
+
+    #[tokio::test]
+    async fn rpc_commit_info_de_un_commit() {
+        let d = tempfile::tempdir().unwrap();
+        let raiz = d.path();
+        let sh = |args: &[&str]| {
+            let ok = std::process::Command::new("git")
+                .args(args)
+                .current_dir(raiz)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        sh(&["init", "-q"]);
+        sh(&["config", "user.email", "t@t"]);
+        sh(&["config", "user.name", "t"]);
+        std::fs::write(raiz.join("a.txt"), "uno\n").unwrap();
+        sh(&["add", "."]);
+        sh(&["commit", "-qm", "inicio"]);
+        let a = router(AppState::new(raiz.to_path_buf(), "/bin/true".into(), None));
+        let (_, v) = call(&a, "git.log", serde_json::json!({}), None).await;
+        let sha = v["result"][0]["sha"].as_str().unwrap().to_string();
+        // git.commitInfo: asunto y archivo del commit.
+        let (_, v) = call(&a, "git.commitInfo", serde_json::json!({"sha": sha}), None).await;
+        assert_eq!(v["result"]["subject"], "inicio", "{v}");
+        assert_eq!(v["result"]["files"][0]["path"], "a.txt", "{v}");
+        // Una revisión que empieza por guion se rechaza.
+        let (_, v) = call(
+            &a,
+            "git.commitInfo",
+            serde_json::json!({"sha": "--x"}),
+            None,
+        )
+        .await;
+        assert!(
+            v["error"]["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("revisión no válida"),
+            "{v}"
+        );
     }
 
     #[tokio::test]
