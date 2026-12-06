@@ -1,6 +1,7 @@
 //! Lectura de `pcode.toml` con sustitución `{env:VAR}`, y edición de proveedores y preferencias
 //! (módulo [`edit`]) para la pantalla de Ajustes de Studio y `pcode config proveedor`.
 pub mod edit;
+pub mod secrets;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -17,6 +18,9 @@ pub enum ConfigError {
     /// Falta una variable de entorno referenciada.
     #[error("falta la variable de entorno {0}")]
     MissingEnv(String),
+    /// Falta un secreto del llavero referenciado.
+    #[error("falta el secreto «{0}» en el llavero: guárdalo con `pcode secreto poner {0}`")]
+    MissingSecret(String),
     /// Un valor no es válido (nombre, URL, variable…).
     #[error("{0}")]
     Invalid(String),
