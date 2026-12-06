@@ -1,0 +1,139 @@
+//! Lógica pura de ramas de git: parseo de `git branch --format=…` y validación de nombres.
+//! No lanza `git` ni toca el disco; los argumentos que devuelve se pasan a `std::process::Command`
+//! como argumentos separados.
+
+/// Formato de `git branch` que entiende `parse_branches`.
+pub const BRANCH_FORMAT: &str = "%(refname:short)%09%(HEAD)%09%(upstream:short)";
+
+/// Una rama local.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Branch {
+    /// Nombre corto de la rama (por ejemplo `feature/x`).
+    pub name: String,
+    /// Es la rama actual (`HEAD` apunta a ella).
+    pub current: bool,
+    /// Rama remota que sigue esta rama, si tiene una configurada.
+    pub upstream: Option<String>,
+}
+
+/// Parsea la salida de `git branch --format=BRANCH_FORMAT`: una rama por línea con tres campos
+/// separados por tabulador (nombre, `*` si es la actual y upstream). Ignora líneas vacías y las
+/// que empiezan por `(` (por ejemplo `(HEAD detached at …)`).
+pub fn parse_branches(raw: &str) -> Vec<Branch> {
+    raw.lines()
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('('))
+        .filter_map(|line| {
+            let mut campos = line.split('\t');
+            let name = campos.next()?.trim();
+            if name.is_empty() {
+                return None;
+            }
+            let current = campos.next().is_some_and(|c| c.trim() == "*");
+            let upstream = campos
+                .next()
+                .map(str::trim)
+                .filter(|u| !u.is_empty())
+                .map(str::to_string);
+            Some(Branch {
+                name: name.to_string(),
+                current,
+                upstream,
+            })
+        })
+        .collect()
+}
+
+/// Comprueba que `name` es un nombre de rama seguro: entre 1 y 100 caracteres de `A-Z a-z 0-9 . _ / -`,
+/// sin empezar por `-` ni por `/`, sin terminar en `/` ni en `.lock`, y sin `..`.
+/// Devuelve `Err` con un mensaje en español si no lo es.
+pub fn valid_branch_name(name: &str) -> Result<(), String> {
+    let longitud = name.chars().count();
+    let valido = (1..=100).contains(&longitud)
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'))
+        && !name.starts_with(['-', '/'])
+        && !name.ends_with('/')
+        && !name.ends_with(".lock")
+        && !name.contains("..");
+    if valido {
+        Ok(())
+    } else {
+        Err(format!("nombre de rama no válido: {name}"))
+    }
+}
+
+/// Argumentos de `git push` (sin forzar nunca).
+/// Con upstream configurado basta `push`; sin él se configura `origin` con `-u`.
+pub fn push_args(branch: &str, upstream: Option<&str>) -> Vec<String> {
+    match upstream {
+        Some(_) => vec!["push".to_string()],
+        None => vec![
+            "push".to_string(),
+            "-u".to_string(),
+            "origin".to_string(),
+            branch.to_string(),
+        ],
+    }
+}
+
+#[cfg(test)]
+mod puro {
+    use super::*;
+
+    #[test]
+    fn parsea_ramas_con_actual_y_remota() {
+        let ramas = parse_branches("main\t*\torigin/main\nfeature/x\t \t\n");
+        assert_eq!(
+            ramas,
+            vec![
+                Branch {
+                    name: "main".to_string(),
+                    current: true,
+                    upstream: Some("origin/main".to_string()),
+                },
+                Branch {
+                    name: "feature/x".to_string(),
+                    current: false,
+                    upstream: None,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn ignora_head_suelto() {
+        let ramas = parse_branches("(HEAD detached at a1b2c3d)\t*\t\nmain\t \t\n");
+        assert_eq!(ramas.len(), 1);
+        assert_eq!(ramas[0].name, "main");
+        assert!(ramas.iter().all(|b| !b.name.starts_with('(')));
+    }
+
+    #[test]
+    fn nombre_valido_y_no_valido() {
+        assert!(valid_branch_name("feature/x-1").is_ok());
+        assert!(valid_branch_name("").is_err());
+        assert!(valid_branch_name("-f").is_err());
+        assert!(valid_branch_name("a..b").is_err());
+        assert!(valid_branch_name("x.lock").is_err());
+        assert!(valid_branch_name("a b").is_err());
+        assert!(valid_branch_name("rama/").is_err());
+        assert!(valid_branch_name(&"a".repeat(101)).is_err());
+        assert_eq!(
+            valid_branch_name("-f"),
+            Err("nombre de rama no válido: -f".to_string())
+        );
+    }
+
+    #[test]
+    fn push_sin_remota_configura_origin() {
+        assert_eq!(
+            push_args("feature/x", None),
+            vec!["push", "-u", "origin", "feature/x"]
+        );
+        assert_eq!(
+            push_args("feature/x", Some("origin/feature/x")),
+            vec!["push"]
+        );
+    }
+}
