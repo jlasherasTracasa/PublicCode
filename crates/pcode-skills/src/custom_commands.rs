@@ -5,10 +5,15 @@ use std::path::PathBuf;
 /// Una orden propia.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CustomCommand {
+    /// Nombre de la orden (el del archivo sin `.md`); se invoca como `/nombre`.
     pub name: String,
+    /// Descripción del frontmatter o, si falta, la primera línea de la plantilla.
     pub description: String,
+    /// Modelo que fija el frontmatter (`modelo:`), si lo hay.
     pub model: Option<String>,
+    /// Si la orden se ejecuta en modo plan (`plan: true`).
     pub plan: bool,
+    /// Texto que se envía al agente; `$ARGUMENTOS` se sustituye por los argumentos.
     pub template: String,
 }
 
