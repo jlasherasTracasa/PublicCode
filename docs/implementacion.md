@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 69 | 0 | 0 | 26 | 123 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 70 | 0 | 0 | 25 | 123 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 18 | 0 | 0 | 1 | 16 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 274 | 11 | 1 | 66 | 268 | 7 | 627 |
+| **Total** | 275 | 11 | 1 | 65 | 268 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 40 | 0 | 41 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 128 | 1 | 157 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 128 | 1 | 156 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 31 | 0 | 41 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -185,13 +185,13 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | 108 |
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
-| [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | 5 |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
+| [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 41 más.
+…y 40 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -526,7 +526,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.10-git-blame-historial](../tareas/F8.10-git-blame-historial.md) | Git: blame en línea e historial de un archivo | haiku | S | 1.6 | F5.32, F8.01, F8.10a, F8.10b, F8.10c, F8.10d, F8.10e | bloqueada |
 | [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | hecha |
-| [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | F8.10b | lista |
+| [F8.10c-git-historial-api](../tareas/F8.10c-git-historial-api.md) | API: métodos `git.blame`, `git.log` y `git.show` | haiku | S | 1.6 | F8.10b | hecha |
 | [F8.10d-git-historial-js](../tareas/F8.10d-git-historial-js.md) | Studio: módulo `historial.js` (texto del blame y fechas relativas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | F8.10c, F8.10d | bloqueada |
 | [F8.11-git-ramas](../tareas/F8.11-git-ramas.md) | Git: ramas, pull y push con aprobación | haiku | S | 1.6 | F8.10, F8.01, F8.11a, F8.11b, F8.11c, F8.11d, F8.11e, F8.11f | bloqueada |
