@@ -17,6 +17,7 @@ pub use pcode_tools::outline;
 mod server;
 pub mod settings;
 pub mod skills_api;
+pub mod stash;
 pub mod test_discovery;
 pub mod test_results;
 pub mod test_runners;
