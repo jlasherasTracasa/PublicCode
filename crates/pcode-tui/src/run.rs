@@ -250,6 +250,10 @@ pub fn expand_message(root: &std::path::Path, text: &str, shell: &[String]) -> S
         if !seen.insert(m.clone()) {
             continue;
         }
+        // Las imágenes no se pegan como texto: viajan como adjuntos (`mentioned_images`).
+        if pcode_models::image::media_type_for(std::path::Path::new(&m)).is_some() {
+            continue;
+        }
         let Ok(p) = pcode_tools::resolve_in_root(root, &m) else {
             continue;
         };
@@ -269,6 +273,30 @@ pub fn expand_message(root: &std::path::Path, text: &str, shell: &[String]) -> S
             body.push_str("\n[… recortado]");
         }
         out.push_str(&format!("\n\n# Archivo {m}\n```\n{body}\n```"));
+    }
+    out
+}
+
+/// Imágenes mencionadas con `@ruta` (png, jpg, gif, webp) dentro de `root`.
+pub fn mentioned_images(root: &std::path::Path, text: &str) -> Vec<pcode_models::ImagePart> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = vec![];
+    for m in crate::app::mentions(text) {
+        if !seen.insert(m.clone()) {
+            continue;
+        }
+        let Some(media) = pcode_models::image::media_type_for(std::path::Path::new(&m)) else {
+            continue;
+        };
+        let Ok(p) = pcode_tools::resolve_in_root(root, &m) else {
+            continue;
+        };
+        let Ok(bytes) = std::fs::read(&p) else {
+            continue;
+        };
+        if let Ok(img) = pcode_models::ImagePart::from_bytes(media, &bytes) {
+            out.push(img);
+        }
     }
     out
 }
@@ -570,9 +598,14 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                     Command::Send(text) => {
                         let full = expand_message(&root, &text, &shell_context);
                         shell_context.clear();
+                        let imgs = mentioned_images(&root, &text);
                         let (agent, tx, h) = (agent.clone(), tx.clone(), history.clone());
                         turn = Some(tokio::spawn(async move {
-                            let r = agent.lock().await.run_turn(h, &full).await;
+                            let r = agent
+                                .lock()
+                                .await
+                                .run_turn_with_images(h, &full, imgs)
+                                .await;
                             let _ = tx.send(Msg::Turn(text, r));
                         }));
                     }
@@ -881,6 +914,23 @@ mod tests {
         assert!(out.contains("$ cargo test"));
         assert!(!out.contains("# Archivo no-existe"));
         assert!(!expand_message(d.path(), "@../../etc/passwd", &[]).contains("root:"));
+    }
+
+    #[test]
+    fn image_mencion_se_adjunta() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("c.png"), b"\x89PNG").unwrap();
+        let imgs = mentioned_images(d.path(), "mira @c.png");
+        assert_eq!(imgs.len(), 1);
+        assert_eq!(imgs[0].media_type, "image/png");
+    }
+
+    #[test]
+    fn image_mencion_no_se_pega_como_texto() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("c.png"), b"\x89PNG").unwrap();
+        let out = expand_message(d.path(), "mira @c.png", &[]);
+        assert!(!out.contains("# Archivo c.png"), "{out}");
     }
 
     #[test]

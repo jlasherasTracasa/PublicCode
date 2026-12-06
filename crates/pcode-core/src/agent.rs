@@ -490,7 +490,17 @@ impl Agent {
     /// Continúa una conversación: añade `user` al `history` (el `transcript` de la vuelta
     /// anterior; vacío para empezar) y ejecuta hasta que el agente responda sin más tools.
     /// Cada vuelta cuenta con su propio presupuesto.
-    pub async fn run_turn(&mut self, mut history: Vec<Message>, user: &str) -> RunReport {
+    pub async fn run_turn(&mut self, history: Vec<Message>, user: &str) -> RunReport {
+        self.run_turn_with_images(history, user, vec![]).await
+    }
+
+    /// Como `run_turn`, con imágenes adjuntas al mensaje del usuario.
+    pub async fn run_turn_with_images(
+        &mut self,
+        mut history: Vec<Message>,
+        user: &str,
+        images: Vec<pcode_models::ImagePart>,
+    ) -> RunReport {
         if history.first().is_none_or(|m| m.role != Role::System) {
             history.insert(0, Message::system(self.system_content()));
         } else if self.memory {
@@ -500,7 +510,7 @@ impl Agent {
         if let Some(a) = self.ask.as_mut() {
             a.reset();
         }
-        history.push(Message::user(user));
+        history.push(Message::user_with_images(user, images));
         if let Some(c) = self.checkpoints.as_mut() {
             c.begin_turn(user);
         }
@@ -1224,6 +1234,22 @@ mod tests {
         assert_eq!(last.len(), 4);
         assert_eq!(last.iter().filter(|m| m.role == Role::System).count(), 1);
         assert_eq!(last[3].content, "segundo");
+    }
+    #[tokio::test]
+    async fn run_turn_with_images_envia_la_imagen() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut a, p) = agent(&d, vec![text("vale")], Capabilities::default(), None);
+        let img = pcode_models::ImagePart::from_bytes("image/png", b"\x89PNG").unwrap();
+        let r = a.run_turn_with_images(vec![], "mira", vec![img]).await;
+        assert!(matches!(r.outcome, Outcome::Done { .. }));
+        let req = p.requests();
+        let user = req[0]
+            .messages
+            .iter()
+            .find(|m| m.role == Role::User)
+            .expect("hay un mensaje de usuario");
+        assert_eq!(user.images.len(), 1);
+        assert_eq!(user.images[0].media_type, "image/png");
     }
     #[tokio::test]
     async fn observador_recibe_texto_y_tools() {
