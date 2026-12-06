@@ -134,25 +134,25 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 15 | 0 | 0 | 6 | 22 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 10 | 0 | 0 | 8 | 26 | 0 | 44 |
+| F4 Contexto, memoria y router | 11 | 0 | 0 | 7 | 26 | 0 | 44 |
 | F5 Interfaces | 22 | 11 | 1 | 8 | 26 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 37 | 0 | 0 | 35 | 146 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 39 | 0 | 0 | 33 | 146 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 7 | 0 | 0 | 0 | 22 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 3 | 0 | 0 | 1 | 31 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 4 | 0 | 0 | 1 | 30 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 4 | 0 | 0 | 1 | 0 | 0 | 5 |
-| **Total** | 186 | 11 | 1 | 82 | 340 | 7 | 627 |
+| **Total** | 190 | 11 | 1 | 79 | 339 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 11 | 36 | 0 | 47 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 60 | 0 | 64 | 3 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 8 | 36 | 0 | 44 | 0 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 59 | 0 | 63 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 30 | 138 | 1 | 169 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 35 | 0 | 45 | 0 |
@@ -174,10 +174,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F4.12c-guion-cableado](../tareas/F4.12c-guion-cableado.md) | Bucle del agente: ofrecer e interceptar la tool `guion` | haiku | M | 1.3 | 1 |
 | [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
-| [F4.10-busqueda-tools](../tareas/F4.10-busqueda-tools.md) | Búsqueda y deduplicación de tools: anunciar solo las relevantes | haiku | S | 1.3 | 0 |
-| [F8.20-web-fetch](../tareas/F8.20-web-fetch.md) | Tool `web`: leer una URL como texto, con dominios permitidos o aprobación | haiku | S | 1.3 | 0 |
-| [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | 0 |
-| [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | 61 |
+| [F11.02a-tablero-nucleo](../tareas/F11.02a-tablero-nucleo.md) | Flujos: tablero del plan (`board`, `next`, `render_board`), lógica pura | haiku | M | 1.4 | 60 |
 | [F5.04b-api-flujo-estado](../tareas/F5.04b-api-flujo-estado.md) | Demonio: leer el estado del flujo del proyecto (`flow_api.rs`, lógica) | haiku | M | 1.4 | 5 |
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
@@ -190,8 +187,11 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | 8 |
 | [F12.06a-sin-red-capa](../tareas/F12.06a-sin-red-capa.md) | Política: capa `Capabilities::offline()` (sin tools de red ni órdenes que salen a la red) | haiku | S | 1.5 | 8 |
 | [F2.20a-puente-nucleo](../tareas/F2.20a-puente-nucleo.md) | Puente: reenviar cada conexión TCP a un socket Unix | haiku | S | 1.5 | 6 |
+| [F12.01-detector-secretos](../tareas/F12.01-detector-secretos.md) | Detector de secretos: patrones de claves y tokens, y entropía (lógica pura) | haiku | M | 1.5 | 6 |
+| [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
+| [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 
-…y 57 más.
+…y 54 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -358,7 +358,7 @@ El estado se calcula solo (ver «Estados»).
 | [F4.09-memoria-episodica](../tareas/F4.09-memoria-episodica.md) | Memoria episódica verificada: experiencia de tareas anteriores solo si pasó `acepta` | haiku | S | 1.7 | F4.09a, F4.09b | bloqueada |
 | [F4.09a-episodio-de-informe](../tareas/F4.09a-episodio-de-informe.md) | `episodic.rs`: convertir un informe de tarea en un `Episode` y pintarlo compacto (lógica pura) | haiku | S | 1.7 | F4.03a | bloqueada |
 | [F4.09b-memoria-episodica-recall](../tareas/F4.09b-memoria-episodica-recall.md) | `EpisodicMemory`: cargar los informes y recordar solo episodios verificados (BM25) | haiku | S | 1.7 | F4.09a, F4.05a | bloqueada |
-| [F4.10-busqueda-tools](../tareas/F4.10-busqueda-tools.md) | Búsqueda y deduplicación de tools: anunciar solo las relevantes | haiku | S | 1.3 | F2.22, F4.10a, F4.10b | lista |
+| [F4.10-busqueda-tools](../tareas/F4.10-busqueda-tools.md) | Búsqueda y deduplicación de tools: anunciar solo las relevantes | haiku | S | 1.3 | F2.22, F4.10a, F4.10b | hecha |
 | [F4.10a-catalogo-tools](../tareas/F4.10a-catalogo-tools.md) | `catalog.rs`: deduplicar tools de MCP, anunciar solo las visibles y tool `buscar_tools` (lógica pura) | haiku | M | 1.3 | F4.05a, F2.22 | hecha |
 | [F4.10b-busqueda-tools-cableado](../tareas/F4.10b-busqueda-tools-cableado.md) | Bucle del agente: anunciar las tools por el catálogo e interceptar `buscar_tools` | haiku | M | 1.3 | F4.10a, F4.01c | hecha |
 | [F4.11-preguntar](../tareas/F4.11-preguntar.md) | Tool `preguntar` con presupuesto (interactivo, flujo y banco) | haiku | — | — | F3.10 | hecha |
@@ -567,7 +567,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.18c-coste-corte-agente](../tareas/F8.18c-coste-corte-agente.md) | Agente: `Budget` con precio y tope en dólares; para con `BudgetExhausted` al superarlo | haiku | S | 1.3 | F8.18a | bloqueada |
 | [F8.18d-coste-chat](../tareas/F8.18d-coste-chat.md) | Chat: coste acumulado de la sesión, `/coste`, aviso al 80 % y corte al 100 % del presupuesto | haiku | M | 1.3 | F8.18b, F8.18c | bloqueada |
 | [F8.19-memoria-proyecto](../tareas/F8.19-memoria-proyecto.md) | Memoria del proyecto: `/recuerda` y `.pcode/memoria.md` en el prompt | haiku | — | — | F5.34 | hecha |
-| [F8.20-web-fetch](../tareas/F8.20-web-fetch.md) | Tool `web`: leer una URL como texto, con dominios permitidos o aprobación | haiku | S | 1.3 | F1.13, F8.20a, F8.20b | lista |
+| [F8.20-web-fetch](../tareas/F8.20-web-fetch.md) | Tool `web`: leer una URL como texto, con dominios permitidos o aprobación | haiku | S | 1.3 | F1.13, F8.20a, F8.20b | hecha |
 | [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | F1.13 | hecha |
 | [F8.20b-web-politica](../tareas/F8.20b-web-politica.md) | Agente: la tool `web` pide aprobación fuera de `red_permitir`; el chat la registra | haiku | S | 1.3 | F8.20a | hecha |
 | [F8.21-imagenes](../tareas/F8.21-imagenes.md) | Imágenes en el chat para modelos con visión (`@captura.png`) | haiku | S | 1.3 | F1.25, F8.21a, F8.21b, F8.21c | bloqueada |
@@ -583,7 +583,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.24a-tui-selector-nucleo](../tareas/F8.24a-tui-selector-nucleo.md) | TUI: lista seleccionable con búsqueda difusa (lógica pura) | haiku | S | 1.3 | F5.34 | hecha |
 | [F8.24b-tui-selector-ordenes](../tareas/F8.24b-tui-selector-ordenes.md) | TUI: `/sesiones` y `/modelos` abren un selector (y Ctrl+X l / Ctrl+X m) | haiku | M | 1.3 | F8.24a, F5.10b, F5.11c | hecha |
 | [F8.24c-tui-selector-datos](../tareas/F8.24c-tui-selector-datos.md) | TUI: lista real de modelos y retomar una conversación guardada | haiku | M | 1.3 | F8.24b | hecha |
-| [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | F8.15, F8.25a, F8.25b, F8.25c | lista |
+| [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | F8.15, F8.25a, F8.25b, F8.25c | hecha |
 | [F8.25a-checkpoint-diff-archivo](../tareas/F8.25a-checkpoint-diff-archivo.md) | Puntos de control: diff de un archivo de un turno y revertir solo ese archivo | haiku | S | 1.3 | F8.15 | hecha |
 | [F8.25b-tui-diff-vista](../tareas/F8.25b-tui-diff-vista.md) | TUI: vista de revisión de cambios (lista de archivos y diff), lógica pura | haiku | M | 1.3 | F8.25a, F8.24b | hecha |
 | [F8.25c-tui-diff-cableado](../tareas/F8.25c-tui-diff-cableado.md) | TUI: `/cambios` abre la revisión del último turno y `r` revierte un archivo | haiku | M | 1.3 | F8.25b, F8.24c | hecha |
@@ -821,12 +821,12 @@ El estado se calcula solo (ver «Estados»).
 
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
-| [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | F3.10, F11.01a, F11.01b, F11.01c | lista |
+| [F11.01-flow-comprobar](../tareas/F11.01-flow-comprobar.md) | `pcode flow comprobar`: lint de tareas aptas para un modelo pequeño | haiku | S | 1.4 | F3.10, F11.01a, F11.01b, F11.01c | hecha |
 | [F11.01a-tarea-secciones](../tareas/F11.01a-tarea-secciones.md) | Flujos: leer las secciones de una tarea (`Brief`) desde su Markdown | haiku | M | 1.4 | F3.10 | hecha |
 | [F11.01b-lint-tareas](../tareas/F11.01b-lint-tareas.md) | Flujos: reglas del lint de tareas (`lint_task`, `lint_all`) | haiku | M | 1.4 | F11.01a | hecha |
 | [F11.01c-flow-comprobar-cli](../tareas/F11.01c-flow-comprobar-cli.md) | CLI: `pcode flow comprobar` con salida legible y `--formato json` | haiku | S | 1.4 | F11.01b | hecha |
 | [F11.02-flow-siguiente-estado](../tareas/F11.02-flow-siguiente-estado.md) | `pcode flow siguiente` y `pcode flow estado`: tablero de hechas, listas y bloqueadas con su motivo | haiku | S | 1.4 | F11.01, F11.02a, F11.02b | bloqueada |
-| [F11.02a-tablero-nucleo](../tareas/F11.02a-tablero-nucleo.md) | Flujos: tablero del plan (`board`, `next`, `render_board`), lógica pura | haiku | M | 1.4 | F11.01 | bloqueada |
+| [F11.02a-tablero-nucleo](../tareas/F11.02a-tablero-nucleo.md) | Flujos: tablero del plan (`board`, `next`, `render_board`), lógica pura | haiku | M | 1.4 | F11.01 | lista |
 | [F11.02b-flow-siguiente-cli](../tareas/F11.02b-flow-siguiente-cli.md) | CLI: `pcode flow siguiente` y `pcode flow estado` con el tablero | haiku | M | 1.4 | F11.02a | bloqueada |
 | [F11.03-flow-desglosar](../tareas/F11.03-flow-desglosar.md) | `pcode flow desglosar <tarea>`: partir en subtareas una tarea que no pasa el lint | haiku | S | 1.4 | F11.02, F11.03a, F11.03b | bloqueada |
 | [F11.03a-desglose-nucleo](../tareas/F11.03a-desglose-nucleo.md) | Flujos: prompt de desglose, lectura de bloques y validación de subtareas (lógica pura) | haiku | M | 1.4 | F11.02 | bloqueada |
