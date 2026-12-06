@@ -20,13 +20,13 @@ pub fn allowed_paths(task: &TaskDef) -> Vec<String> {
 ///
 /// Devuelve las rutas ordenadas y sin repetir. Una ruta está permitida si es igual a una entrada
 /// de `allowed`, si una entrada acaba en `/` y la ruta empieza por ella, si es `Cargo.lock`, o si
-/// es un informe `.md` de la propia tarea (`informes/<task_id>...`). Con `allowed` vacío no hay
-/// restricción.
+/// es el informe de la propia tarea (`informes/<task_id>.md`, exacto: con un prefijo, `T1` dejaría
+/// escribir `informes/T10.md`). Con `allowed` vacío no hay restricción.
 pub fn outside_scope(changed: &[String], allowed: &[String], task_id: &str) -> Vec<String> {
     if allowed.is_empty() {
         return Vec::new();
     }
-    let prefijo_informe = format!("informes/{task_id}");
+    let informe = format!("informes/{task_id}.md");
     let mut fuera: Vec<String> = changed
         .iter()
         .filter(|ruta| {
@@ -34,7 +34,7 @@ pub fn outside_scope(changed: &[String], allowed: &[String], task_id: &str) -> V
                 .iter()
                 .any(|x| ruta.as_str() == x || (x.ends_with('/') && ruta.starts_with(x.as_str())))
                 || ruta.as_str() == "Cargo.lock"
-                || (ruta.starts_with(&prefijo_informe) && ruta.ends_with(".md"));
+                || **ruta == informe;
             !permitida
         })
         .cloned()
@@ -91,6 +91,8 @@ mod tests {
     fn informe_de_otra_tarea_no_vale() {
         let r = outside_scope(&v(&["informes/T2.md"]), &v(&["src/a.rs"]), "T1");
         assert_eq!(r, v(&["informes/T2.md"]));
+        let r = outside_scope(&v(&["informes/T10.md"]), &v(&["src/a.rs"]), "T1");
+        assert_eq!(r, v(&["informes/T10.md"]));
     }
 
     #[test]
