@@ -3,6 +3,7 @@ use crate::ask::{ASK_TOOL, AskMode, AskOutcome, AskState, SENT_NOTE};
 use crate::checkpoint::{Checkpoints, FileChange};
 use crate::compress::compress_tool_output;
 use crate::context::CONTEXT_TOOL;
+use crate::early_stop::{Experience, should_stop_early, uncertainty_gate};
 use crate::memory::REMEMBER_TOOL;
 use crate::stop_hook::{StopHook, run_acceptance};
 use crate::stuck::{StuckDetector, StuckSignal, hint_for};
@@ -144,6 +145,12 @@ pub struct Agent {
     context: Option<crate::context::ContextLedger>,
     catalog: Option<pcode_tools::catalog::ToolCatalog>,
     script: bool,
+    /// Experiencia de tareas parecidas (F4.08b): activa la parada temprana.
+    experience: Option<Experience>,
+    /// Si está activa la puerta de incertidumbre (F4.08b).
+    gate: bool,
+    /// El último mensaje del asistente expresó dudas (F4.08b).
+    uncertain: bool,
 }
 
 /// Instrucción para resumir la conversación al compactar. Recoge los modos de fallo de la compresión
@@ -197,7 +204,20 @@ impl Agent {
             context: None,
             catalog: None,
             script: false,
+            experience: None,
+            gate: false,
+            uncertain: false,
         }
+    }
+    /// Parada temprana: con experiencia de tareas parecidas, para si dobla la mediana de pasos sin escribir.
+    pub fn with_experience(mut self, exp: Experience) -> Self {
+        self.experience = Some(exp);
+        self
+    }
+    /// Puerta de incertidumbre: si el modelo duda, las acciones irreversibles o de red piden aprobación.
+    pub fn with_uncertainty_gate(mut self) -> Self {
+        self.gate = true;
+        self
     }
     /// Ofrece la tool `preguntar` (F4.11) con este modo y el presupuesto por defecto.
     pub fn with_questions(mut self, mode: AskMode) -> Self {
@@ -373,6 +393,16 @@ impl Agent {
                 },
             };
         }
+        if self.uncertain
+            && matches!(decision, Decision::Allow)
+            && effects
+                .iter()
+                .any(|e| matches!(e, Effect::Irreversible | Effect::Network))
+        {
+            decision = Decision::Ask(
+                "el modelo expresó dudas antes de una acción irreversible o de red".into(),
+            );
+        }
         match decision {
             Decision::Deny(why) => {
                 self.audit(call, "deny");
@@ -490,6 +520,7 @@ impl Agent {
         let mut acceptance_output = None;
         let mut stuck = StuckDetector::new(3, 15);
         let mut stuck_signals = 0;
+        let mut since_write = 0u32;
         let (mut wrote_files, mut ran_check, mut reminded) = (false, false, false);
         macro_rules! finish {
             ($o:expr) => {
@@ -582,6 +613,7 @@ impl Agent {
                 self.emit(AgentEvent::Text(msg.content.clone()));
             }
             messages.push(msg.clone());
+            self.uncertain = self.gate && uncertainty_gate(&msg.content, false);
             if calls.is_empty() {
                 if self.verify_reminder
                     && wrote_files
@@ -769,10 +801,19 @@ impl Agent {
                 }
                 let (mut out, wrote) = self.run_call(&call).await;
                 wrote_files |= wrote && !out.is_error;
+                if wrote && !out.is_error {
+                    since_write = 0;
+                } else {
+                    since_write += 1;
+                }
                 if call.name == "bash"
                     && let Some(c) = call.arguments.get("command").and_then(|v| v.as_str())
                 {
                     out.content = compress_tool_output(c, &out.content);
+                }
+                if should_stop_early(steps, since_write, self.experience.as_ref()) {
+                    messages.push(Message::tool_result(call.id.clone(), out.content));
+                    finish!(Outcome::Stuck("parada temprana".into()));
                 }
                 if let Some(sig) = stuck.observe(&call, wrote, &out) {
                     stuck_signals += 1;
@@ -1580,6 +1621,59 @@ mod tests {
         a.cfg.budget.max_steps = 20;
         assert!(matches!(a.run("t").await.outcome, Outcome::Stuck(_)));
     }
+    /// Guion de 20 llamadas de solo lectura con argumentos distintos (no salta el detector de atasco).
+    fn guion_lectura_distinta() -> Vec<ChatResponse> {
+        (0..20)
+            .map(|i| tool("listar", json!({"pattern": format!("*{i}")})))
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn parada_temprana_corta_si_dobla_la_mediana() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, _) = agent(&d, guion_lectura_distinta(), Capabilities::default(), None);
+        let mut a = a.with_experience(Experience { median_steps: 2 });
+        a.cfg.budget.max_steps = 20;
+        let r = a.run("t").await;
+        assert_eq!(r.outcome, Outcome::Stuck("parada temprana".into()));
+    }
+
+    #[tokio::test]
+    async fn parada_temprana_sin_experiencia_no_actua() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut a, _) = agent(&d, guion_lectura_distinta(), Capabilities::default(), None);
+        a.cfg.budget.max_steps = 20;
+        let r = a.run("t").await;
+        assert_ne!(r.outcome, Outcome::Stuck("parada temprana".into()));
+    }
+
+    #[tokio::test]
+    async fn parada_temprana_puerta_desactivada_por_defecto() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut a, _) = agent(
+            &d,
+            vec![text("Quizá convenga borrar la carpeta")],
+            Capabilities::default(),
+            None,
+        );
+        a.run("t").await;
+        assert!(!a.uncertain);
+    }
+
+    #[tokio::test]
+    async fn parada_temprana_puerta_marca_la_duda() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, _) = agent(
+            &d,
+            vec![text("Quizá convenga borrar la carpeta")],
+            Capabilities::default(),
+            None,
+        );
+        let mut a = a.with_uncertainty_gate();
+        a.run("t").await;
+        assert!(a.uncertain);
+    }
+
     struct Yes;
     #[async_trait::async_trait]
     impl Approver for Yes {

@@ -147,6 +147,43 @@ fn mentions(text: &str, name: &str, input: &serde_json::Value) -> bool {
         .is_some_and(|word| text.contains(word))
 }
 
+/// Versión del formato de exportación (cambia solo si se rompe la compatibilidad).
+pub const EXPORT_VERSION: u32 = 1;
+
+/// Escribe una línea JSON por sesión: trazas listas para analizar o afinar un modelo propio.
+pub fn export_jsonl(
+    sessions: &[(String, Vec<pcode_backends::TranscriptItem>)],
+    out: &mut dyn std::io::Write,
+) -> std::io::Result<()> {
+    for (id, transcript) in sessions {
+        let (total, _) = tqs(transcript);
+        // Se redondea en f64 para que el número salga con 3 decimales como máximo.
+        let redondeado = (f64::from(total) * 1000.0).round() / 1000.0;
+        let elementos: Vec<serde_json::Value> = transcript.iter().map(elemento_json).collect();
+        let linea = serde_json::json!({
+            "version": EXPORT_VERSION,
+            "id": id,
+            "tqs": redondeado,
+            "elementos": elementos,
+        });
+        writeln!(out, "{linea}")?;
+    }
+    Ok(())
+}
+
+/// Convierte un elemento de la transcripción en su forma exportada (claves estables).
+fn elemento_json(item: &TranscriptItem) -> serde_json::Value {
+    match item {
+        TranscriptItem::Text(texto) => serde_json::json!({"tipo": "texto", "texto": texto}),
+        TranscriptItem::ToolCall { name, input } => {
+            serde_json::json!({"tipo": "llamada", "tool": name, "entrada": input})
+        }
+        TranscriptItem::ToolResult { output, is_error } => {
+            serde_json::json!({"tipo": "resultado", "salida": output, "error": is_error})
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -276,5 +313,108 @@ mod tests {
                 "fuera de rango: {value} en {parts:?}"
             );
         }
+    }
+
+    /// Lee cada línea exportada como JSON.
+    fn lineas(out: &[u8]) -> Vec<serde_json::Value> {
+        std::str::from_utf8(out)
+            .expect("salida UTF-8")
+            .lines()
+            .map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON válido"))
+            .collect()
+    }
+
+    #[test]
+    fn export_formato_estable() {
+        let sesion = vec![
+            text("hola"),
+            call("leer", json!({"path": "a"})),
+            TranscriptItem::ToolResult {
+                output: "x".to_string(),
+                is_error: false,
+            },
+        ];
+        let mut out = Vec::new();
+        export_jsonl(&[("s1".to_string(), sesion)], &mut out).expect("escritura");
+        let filas = lineas(&out);
+        assert_eq!(filas.len(), 1);
+        let fila = &filas[0];
+        assert_eq!(fila["version"], json!(1));
+        assert_eq!(fila["id"], json!("s1"));
+        let claves: std::collections::BTreeSet<&str> = fila
+            .as_object()
+            .expect("objeto")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(
+            claves,
+            ["elementos", "id", "tqs", "version"].into_iter().collect()
+        );
+        let elementos = &fila["elementos"];
+        assert_eq!(elementos[0], json!({"tipo": "texto", "texto": "hola"}));
+        assert_eq!(
+            elementos[1],
+            json!({"tipo": "llamada", "tool": "leer", "entrada": {"path": "a"}})
+        );
+        assert_eq!(
+            elementos[2],
+            json!({"tipo": "resultado", "salida": "x", "error": false})
+        );
+    }
+
+    #[test]
+    fn export_una_linea_por_sesion() {
+        let sesiones = vec![
+            ("s1".to_string(), vec![text("uno")]),
+            ("s2".to_string(), vec![text("dos")]),
+        ];
+        let mut out = Vec::new();
+        export_jsonl(&sesiones, &mut out).expect("escritura");
+        let filas = lineas(&out);
+        assert_eq!(filas.len(), 2);
+        assert_eq!(filas[0]["id"], json!("s1"));
+        assert_eq!(filas[1]["id"], json!("s2"));
+    }
+
+    #[test]
+    fn export_vacio_no_escribe() {
+        let mut out = Vec::new();
+        export_jsonl(&[], &mut out).expect("escritura");
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn export_incluye_tqs_redondeado() {
+        let transcript: Vec<TranscriptItem> = (0..20)
+            .map(|i| match i % 4 {
+                0 => text(&format!("Leo f{i}.rs")),
+                1 => call("leer", json!({"path": format!("f{}.rs", i - 1)})),
+                2 => ok(),
+                _ => err(),
+            })
+            .collect();
+        let (total, _) = tqs(&transcript);
+        let esperado = (f64::from(total) * 1000.0).round() / 1000.0;
+        let mut out = Vec::new();
+        export_jsonl(&[("s1".to_string(), transcript)], &mut out).expect("escritura");
+        let filas = lineas(&out);
+        assert_eq!(filas[0]["tqs"].as_f64(), Some(esperado));
+        let decimales = filas[0]["tqs"].to_string();
+        let decimales = decimales.split('.').nth(1).unwrap_or("");
+        assert!(decimales.len() <= 3, "demasiados decimales: {decimales}");
+    }
+
+    #[test]
+    fn export_salida_con_saltos_de_linea() {
+        let sesion = vec![TranscriptItem::ToolResult {
+            output: "a\nb\n".to_string(),
+            is_error: false,
+        }];
+        let mut out = Vec::new();
+        export_jsonl(&[("s1".to_string(), sesion)], &mut out).expect("escritura");
+        assert_eq!(out.iter().filter(|b| **b == b'\n').count(), 1);
+        let filas = lineas(&out);
+        assert_eq!(filas[0]["elementos"][0]["salida"], json!("a\nb\n"));
     }
 }

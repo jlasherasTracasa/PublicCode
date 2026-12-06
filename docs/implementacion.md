@@ -132,19 +132,19 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|---|
 | F0 Fundaciones | 8 | 0 | 0 | 2 | 1 | 0 | 11 |
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
-| F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
+| F2 Backends, sandbox, skills y MCP | 19 | 0 | 0 | 8 | 16 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 22 | 0 | 0 | 3 | 19 | 0 | 44 |
+| F4 Contexto, memoria y router | 23 | 0 | 0 | 2 | 19 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 5 | 0 | 0 | 1 | 10 | 0 | 16 |
+| F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 73 | 0 | 0 | 24 | 121 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 75 | 0 | 0 | 24 | 119 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
-| F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
+| F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 290 | 11 | 1 | 59 | 259 | 7 | 627 |
+| **Total** | 302 | 11 | 1 | 58 | 248 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -153,9 +153,9 @@ tools/tareas/generar.py --comprobar
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
-| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 126 | 1 | 153 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 5 | 26 | 0 | 31 | 0 |
+| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 26 | 124 | 1 | 151 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 25 | 0 | 28 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -170,28 +170,28 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
-| [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | 13 |
-| [F12.04a-politica-gestionada-nucleo](../tareas/F12.04a-politica-gestionada-nucleo.md) | Política gestionada: formato, ruta y comprobación de modelos (núcleo) | haiku | S | 1.5 | 11 |
-| [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | 8 |
-| [F12.06a-sin-red-capa](../tareas/F12.06a-sin-red-capa.md) | Política: capa `Capabilities::offline()` (sin tools de red ni órdenes que salen a la red) | haiku | S | 1.5 | 8 |
-| [F2.20a-puente-nucleo](../tareas/F2.20a-puente-nucleo.md) | Puente: reenviar cada conexión TCP a un socket Unix | haiku | S | 1.5 | 6 |
-| [F12.01-detector-secretos](../tareas/F12.01-detector-secretos.md) | Detector de secretos: patrones de claves y tokens, y entropía (lógica pura) | haiku | M | 1.5 | 6 |
+| [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | 10 |
+| [F12.04b-politica-gestionada-run](../tareas/F12.04b-politica-gestionada-run.md) | CLI: `pcode run` aplica la política gestionada como capa base y comprueba el modelo | haiku | M | 1.5 | 10 |
+| [F2.19b-proxy-connect](../tareas/F2.19b-proxy-connect.md) | Proxy de salida: servidor en socket Unix con túnel CONNECT y aviso de cada decisión | haiku | M | 1.5 | 7 |
+| [F12.02-censurar-secretos-auditoria](../tareas/F12.02-censurar-secretos-auditoria.md) | Censurar secretos: `redact` y su uso al escribir la auditoría | haiku | S | 1.5 | 5 |
+| [F12.07a-ordenes-explicar-regla](../tareas/F12.07a-ordenes-explicar-regla.md) | Política: el motivo de una orden denegada o con pregunta dice qué regla la paró | haiku | S | 1.5 | 5 |
+| [F2.20b-puente-cli](../tareas/F2.20b-puente-cli.md) | CLI: subcomando oculto `pcode __puente` | haiku | M | 1.5 | 4 |
+| [F2.05a-sandbox-limites](../tareas/F2.05a-sandbox-limites.md) | Límites de recursos del proceso de la sandbox (`setrlimit`) | haiku | S | 1.5 | 2 |
+| [F2.05b-sandbox-seccomp](../tareas/F2.05b-sandbox-seccomp.md) | Seccomp: filtro que devuelve EPERM en las syscalls peligrosas | haiku | M | 1.5 | 2 |
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
 | [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | 2 |
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
-| [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | 2 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
-| [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | 108 |
+| [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | 107 |
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
-| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | 4 |
 | [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 34 más.
+…y 33 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -254,13 +254,13 @@ El estado se calcula solo (ver «Estados»).
 | [F2.02-sandbox-ejecutar](../tareas/F2.02-sandbox-ejecutar.md) | Ejecutar una orden en N1 (namespaces + overlay + raíz ro) con tiempo máximo | haiku | — | — | F2.01 | hecha |
 | [F2.03-sandbox-aplicar](../tareas/F2.03-sandbox-aplicar.md) | Aplicar y descartar los cambios de una sandbox | haiku | — | — | F2.02 | hecha |
 | [F2.04-sandbox-landlock](../tareas/F2.04-sandbox-landlock.md) | Landlock dentro de la sandbox con `pcode __sandbox-exec` | haiku | S | 1.5 | F2.04a, F2.04b, F2.04c, F2.04d | bloqueada |
-| [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | F2.03 | lista |
-| [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | F2.04a | bloqueada |
+| [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | F2.03 | hecha |
+| [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | F2.04a | lista |
 | [F2.04c-landlock-prepare](../tareas/F2.04c-landlock-prepare.md) | Landlock: `prepare.sh` termina en el ayudante `pcode __sandbox-exec` si está configurado | haiku | S | 1.5 | F2.04b | bloqueada |
 | [F2.04d-landlock-cli](../tareas/F2.04d-landlock-cli.md) | CLI: subcomando oculto `pcode __sandbox-exec` y activación del ayudante | haiku | M | 1.5 | F2.04c | bloqueada |
 | [F2.05-sandbox-seccomp-limites](../tareas/F2.05-sandbox-seccomp-limites.md) | Seccomp (lista de syscalls denegadas) y límites de recursos | haiku | S | 1.5 | F2.05a, F2.05b, F2.05c | bloqueada |
-| [F2.05a-sandbox-limites](../tareas/F2.05a-sandbox-limites.md) | Límites de recursos del proceso de la sandbox (`setrlimit`) | haiku | S | 1.5 | F2.04a | bloqueada |
-| [F2.05b-sandbox-seccomp](../tareas/F2.05b-sandbox-seccomp.md) | Seccomp: filtro que devuelve EPERM en las syscalls peligrosas | haiku | M | 1.5 | F2.04a | bloqueada |
+| [F2.05a-sandbox-limites](../tareas/F2.05a-sandbox-limites.md) | Límites de recursos del proceso de la sandbox (`setrlimit`) | haiku | S | 1.5 | F2.04a | lista |
+| [F2.05b-sandbox-seccomp](../tareas/F2.05b-sandbox-seccomp.md) | Seccomp: filtro que devuelve EPERM en las syscalls peligrosas | haiku | M | 1.5 | F2.04a | lista |
 | [F2.05c-sandbox-endurecer-exec](../tareas/F2.05c-sandbox-endurecer-exec.md) | `exec_restricted` aplica Landlock, después los límites y por último seccomp | haiku | S | 1.5 | F2.04d, F2.05a, F2.05b | bloqueada |
 | [F2.06-backend-trait](../tareas/F2.06-backend-trait.md) | `pcode-backends`: trait `Backend`, `Job`, relevo tipado y `MockBackend` | haiku | — | — | F1.16, F2.03 | hecha |
 | [F2.07-backend-claude-code](../tareas/F2.07-backend-claude-code.md) | Backend Claude Code (modo headless stream-json) | haiku | — | — | F2.06, F0.03 | hecha |
@@ -283,12 +283,12 @@ El estado se calcula solo (ver «Estados»).
 | [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | bloqueada |
 | [F2.18-cli-backend-sandbox](../tareas/F2.18-cli-backend-sandbox.md) | CLI: `pcode run --backend X --sandbox N1` y `pcode sandbox …` | haiku | — | — | F2.07, F2.08, F2.09, F2.10, F2.12 | hecha |
 | [F2.19-proxy-salida](../tareas/F2.19-proxy-salida.md) | `pcode-netproxy`: proxy CONNECT en socket Unix con lista de dominios y auditoría | haiku | S | 1.5 | F2.19a, F2.19b, F2.19c | bloqueada |
-| [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | F2.03 | lista |
-| [F2.19b-proxy-connect](../tareas/F2.19b-proxy-connect.md) | Proxy de salida: servidor en socket Unix con túnel CONNECT y aviso de cada decisión | haiku | M | 1.5 | F2.19a | bloqueada |
+| [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | F2.03 | hecha |
+| [F2.19b-proxy-connect](../tareas/F2.19b-proxy-connect.md) | Proxy de salida: servidor en socket Unix con túnel CONNECT y aviso de cada decisión | haiku | M | 1.5 | F2.19a | lista |
 | [F2.19c-proxy-http-plano](../tareas/F2.19c-proxy-http-plano.md) | Proxy de salida: reenvío de peticiones HTTP en claro (URL absoluta) | haiku | S | 1.5 | F2.19b | bloqueada |
 | [F2.20-puente-sandbox](../tareas/F2.20-puente-sandbox.md) | Puente TCP→Unix dentro de la sandbox y red `Filtered` | haiku | S | 1.5 | F2.20a, F2.20b, F2.20c, F2.20d | bloqueada |
-| [F2.20a-puente-nucleo](../tareas/F2.20a-puente-nucleo.md) | Puente: reenviar cada conexión TCP a un socket Unix | haiku | S | 1.5 | F2.03 | lista |
-| [F2.20b-puente-cli](../tareas/F2.20b-puente-cli.md) | CLI: subcomando oculto `pcode __puente` | haiku | M | 1.5 | F2.20a | bloqueada |
+| [F2.20a-puente-nucleo](../tareas/F2.20a-puente-nucleo.md) | Puente: reenviar cada conexión TCP a un socket Unix | haiku | S | 1.5 | F2.03 | hecha |
+| [F2.20b-puente-cli](../tareas/F2.20b-puente-cli.md) | CLI: subcomando oculto `pcode __puente` | haiku | M | 1.5 | F2.20a | lista |
 | [F2.20c-red-filtrada-sandbox](../tareas/F2.20c-red-filtrada-sandbox.md) | Sandbox: `Network::Filtered` arranca el proxy y `prepare.sh` lanza el puente | haiku | M | 1.5 | F2.04c, F2.19c, F2.20a | bloqueada |
 | [F2.20d-red-filtrada-cli](../tareas/F2.20d-red-filtrada-cli.md) | CLI: `[sandbox] red = "filtrar"` y `pcode sandbox ejecutar --red-permitir` | haiku | M | 1.5 | F2.04d, F2.20b, F2.20c | bloqueada |
 | [F2.21-windows-sin-n1](../tareas/F2.21-windows-sin-n1.md) | Windows sin WSL: copia de trabajo aislada (N0) para backends y flujos | coordinador | — | — | F2.03, F2.18, F3.10 | hecha |
@@ -354,7 +354,7 @@ El estado se calcula solo (ver «Estados»).
 | [F4.07b-router-en-el-flujo](../tareas/F4.07b-router-en-el-flujo.md) | Router en `pcode flow run --router <carpeta>`: elegir backend por el histórico del banco | haiku | M | 1.7 | F4.07a | bloqueada |
 | [F4.08-parada-temprana](../tareas/F4.08-parada-temprana.md) | Parada temprana guiada por experiencia y puerta de incertidumbre antes de acciones caras | haiku | S | 1.7 | F4.07, F1.21, F4.08a, F4.08b | bloqueada |
 | [F4.08a-parada-temprana-nucleo](../tareas/F4.08a-parada-temprana-nucleo.md) | Parada temprana y puerta de incertidumbre (lógica pura en `early_stop.rs`) | haiku | S | 1.7 | F1.21 | hecha |
-| [F4.08b-parada-temprana-agente](../tareas/F4.08b-parada-temprana-agente.md) | Agente: parar pronto con `with_experience` y pedir aprobación ante la duda con `with_uncertainty_gate` | haiku | M | 1.7 | F4.08a | lista |
+| [F4.08b-parada-temprana-agente](../tareas/F4.08b-parada-temprana-agente.md) | Agente: parar pronto con `with_experience` y pedir aprobación ante la duda con `with_uncertainty_gate` | haiku | M | 1.7 | F4.08a | hecha |
 | [F4.09-memoria-episodica](../tareas/F4.09-memoria-episodica.md) | Memoria episódica verificada: experiencia de tareas anteriores solo si pasó `acepta` | haiku | S | 1.7 | F4.09a, F4.09b | bloqueada |
 | [F4.09a-episodio-de-informe](../tareas/F4.09a-episodio-de-informe.md) | `episodic.rs`: convertir un informe de tarea en un `Episode` y pintarlo compacto (lógica pura) | haiku | S | 1.7 | F4.03a | bloqueada |
 | [F4.09b-memoria-episodica-recall](../tareas/F4.09b-memoria-episodica-recall.md) | `EpisodicMemory`: cargar los informes y recordar solo episodios verificados (BM25) | haiku | S | 1.7 | F4.09a, F4.05a | bloqueada |
@@ -458,9 +458,9 @@ El estado se calcula solo (ver «Estados»).
 | [F6.04-regresion-nocturna](../tareas/F6.04-regresion-nocturna.md) | Regresión nocturna de PublicBench con aviso automático | coordinador | M | 1.4 | F3.13, F0.04, F6.04a, F6.04b | bloqueada |
 | [F6.04a-regresion-comparar-nucleo](../tareas/F6.04a-regresion-comparar-nucleo.md) | Banco: comparar dos ejecuciones y redactar el aviso de regresión (lógica pura) | haiku | S | 1.4 | F3.13 | bloqueada |
 | [F6.04b-regresion-comparar-cli](../tareas/F6.04b-regresion-comparar-cli.md) | CLI: `pcode bench comparar <anterior> <actual>` con umbral y cuerpo del issue | haiku | S | 1.4 | F6.04a | bloqueada |
-| [F6.05-trayectorias](../tareas/F6.05-trayectorias.md) | Puntuación estructural de trayectorias y exportación de trazas | haiku | S | 1.7 | F6.05a, F6.05b | bloqueada |
+| [F6.05-trayectorias](../tareas/F6.05-trayectorias.md) | Puntuación estructural de trayectorias y exportación de trazas | haiku | S | 1.7 | F6.05a, F6.05b | hecha |
 | [F6.05a-trayectorias-tqs](../tareas/F6.05a-trayectorias-tqs.md) | Trayectorias: puntuación estructural `tqs` en tiempo lineal y sin LLM | haiku | M | 1.7 | F3.03 | hecha |
-| [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | lista |
+| [F6.05b-trayectorias-exportar](../tareas/F6.05b-trayectorias-exportar.md) | Trayectorias: exportar trazas a JSONL en formato estable | haiku | S | 1.7 | F6.05a | hecha |
 
 ### F7 — Endurecimiento
 
@@ -479,8 +479,8 @@ El estado se calcula solo (ver «Estados»).
 |---|---|---|---|---|---|---|
 | [F8.01-studio-modulos](../tareas/F8.01-studio-modulos.md) | Studio: módulos JS servidos por el demonio y tests con el runner nativo de Node | haiku | S | 1.6 | F5.35, F8.01a, F8.01b, F8.01c | bloqueada |
 | [F8.01a-studio-assets](../tareas/F8.01a-studio-assets.md) | Studio: tabla de módulos `web_assets.rs`, ruta `/studio/<x>.js` y `window.Studio` | haiku | M | 1.6 | F5.35 | hecha |
-| [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | F5.35 | lista |
-| [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | bloqueada |
+| [F8.01b-studio-arnes-tests](../tareas/F8.01b-studio-arnes-tests.md) | Studio: arnés de tests JS con `node --test` (sin npm), `tools/studio/test.sh` y job en la CI | haiku | S | 1.6 | F5.35 | hecha |
+| [F8.01c-studio-difusa](../tareas/F8.01c-studio-difusa.md) | Studio: primer módulo, `difusa.js` (puntuación difusa de Ctrl+P) con test y uso desde `index.html` | haiku | S | 1.6 | F8.01a, F8.01b | lista |
 | [F8.02-editor-plegado-minimapa](../tareas/F8.02-editor-plegado-minimapa.md) | Editor: plegado de código por sangría y minimapa | haiku | S | 1.6 | F8.01, F8.02a, F8.02b, F8.02c, F8.02d | bloqueada |
 | [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | bloqueada |
 | [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | bloqueada |
@@ -532,8 +532,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.11-git-ramas](../tareas/F8.11-git-ramas.md) | Git: ramas, pull y push con aprobación | haiku | S | 1.6 | F8.10, F8.01, F8.11a, F8.11b, F8.11c, F8.11d, F8.11e, F8.11f | bloqueada |
 | [F8.11a-git-ramas-nucleo](../tareas/F8.11a-git-ramas-nucleo.md) | Git: parsear la lista de ramas y validar nombres (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | F8.11a | hecha |
-| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | lista |
-| [F8.11d-git-ramas-api](../tareas/F8.11d-git-ramas-api.md) | API: `git.branches`, `git.checkout`, `git.pull` y `git.push` (los dos últimos piden aprobación) | haiku | M | 1.6 | F8.11c | bloqueada |
+| [F8.11c-git-ramas-remoto](../tareas/F8.11c-git-ramas-remoto.md) | Git: pull y push con tiempo máximo y sin pedir credenciales | haiku | M | 1.6 | F8.11b | hecha |
+| [F8.11d-git-ramas-api](../tareas/F8.11d-git-ramas-api.md) | API: `git.branches`, `git.checkout`, `git.pull` y `git.push` (los dos últimos piden aprobación) | haiku | M | 1.6 | F8.11c | lista |
 | [F8.11e-git-ramas-js](../tareas/F8.11e-git-ramas-js.md) | Studio: módulo `ramas.js` (opciones del selector de ramas, puro) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.11f-git-ramas-studio](../tareas/F8.11f-git-ramas-studio.md) | Studio: selector de ramas, rama nueva, pull y push en el panel de git | haiku | M | 1.6 | F8.11d, F8.11e | bloqueada |
 | [F8.12-git-conflictos](../tareas/F8.12-git-conflictos.md) | Git: resolver conflictos de merge en tres paneles | haiku | S | 1.6 | F8.11, F8.01, F8.12a, F8.12b, F8.12c, F8.12d | bloqueada |
@@ -861,26 +861,26 @@ El estado se calcula solo (ver «Estados»).
 
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
-| [F12.01-detector-secretos](../tareas/F12.01-detector-secretos.md) | Detector de secretos: patrones de claves y tokens, y entropía (lógica pura) | haiku | M | 1.5 | F1.13 | lista |
-| [F12.02-censurar-secretos-auditoria](../tareas/F12.02-censurar-secretos-auditoria.md) | Censurar secretos: `redact` y su uso al escribir la auditoría | haiku | S | 1.5 | F12.01, F1.15 | bloqueada |
+| [F12.01-detector-secretos](../tareas/F12.01-detector-secretos.md) | Detector de secretos: patrones de claves y tokens, y entropía (lógica pura) | haiku | M | 1.5 | F1.13 | hecha |
+| [F12.02-censurar-secretos-auditoria](../tareas/F12.02-censurar-secretos-auditoria.md) | Censurar secretos: `redact` y su uso al escribir la auditoría | haiku | S | 1.5 | F12.01, F1.15 | lista |
 | [F12.03-secretos-en-el-agente](../tareas/F12.03-secretos-en-el-agente.md) | Agente: pedir aprobación al escribir un secreto y censurar las salidas de las tools | haiku | S | 1.5 | F12.03a, F12.03b | bloqueada |
 | [F12.03a-secretos-escritura](../tareas/F12.03a-secretos-escritura.md) | Agente: escribir un archivo que contiene un secreto requiere aprobación | haiku | S | 1.5 | F12.02 | bloqueada |
 | [F12.03b-secretos-salidas](../tareas/F12.03b-secretos-salidas.md) | Agente: censurar los secretos de las salidas de las tools antes de enviarlas al modelo | haiku | S | 1.5 | F12.03a | bloqueada |
 | [F12.04-politica-gestionada](../tareas/F12.04-politica-gestionada.md) | Política gestionada: un archivo del equipo o del sistema que el proyecto y el usuario no pueden relajar | haiku | S | 1.5 | F12.04a, F12.04b, F12.04c, F12.04d | bloqueada |
-| [F12.04a-politica-gestionada-nucleo](../tareas/F12.04a-politica-gestionada-nucleo.md) | Política gestionada: formato, ruta y comprobación de modelos (núcleo) | haiku | S | 1.5 | F1.13 | lista |
-| [F12.04b-politica-gestionada-run](../tareas/F12.04b-politica-gestionada-run.md) | CLI: `pcode run` aplica la política gestionada como capa base y comprueba el modelo | haiku | M | 1.5 | F12.04a, F1.20 | bloqueada |
+| [F12.04a-politica-gestionada-nucleo](../tareas/F12.04a-politica-gestionada-nucleo.md) | Política gestionada: formato, ruta y comprobación de modelos (núcleo) | haiku | S | 1.5 | F1.13 | hecha |
+| [F12.04b-politica-gestionada-run](../tareas/F12.04b-politica-gestionada-run.md) | CLI: `pcode run` aplica la política gestionada como capa base y comprueba el modelo | haiku | M | 1.5 | F12.04a, F1.20 | lista |
 | [F12.04c-politica-gestionada-chat-spec](../tareas/F12.04c-politica-gestionada-chat-spec.md) | CLI: la TUI, `pcode chat` y `pcode spec` aplican la política gestionada | haiku | S | 1.5 | F12.04b | bloqueada |
 | [F12.04d-politica-gestionada-doctor](../tareas/F12.04d-politica-gestionada-doctor.md) | `pcode doctor` muestra la política gestionada vigente | haiku | S | 1.5 | F12.04c | bloqueada |
 | [F12.05-auditoria-verificar-exportar](../tareas/F12.05-auditoria-verificar-exportar.md) | `pcode auditoria verificar` y `pcode auditoria exportar` | haiku | S | 1.5 | F12.05a, F12.05b | bloqueada |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | F1.15 | lista |
 | [F12.05b-auditoria-cli](../tareas/F12.05b-auditoria-cli.md) | CLI: `pcode auditoria verificar` y `pcode auditoria exportar` | haiku | M | 1.5 | F12.05a, F1.20 | bloqueada |
 | [F12.06-modo-sin-red](../tareas/F12.06-modo-sin-red.md) | Modo sin red: `--sin-red` impide las salidas del agente salvo la del proveedor del modelo | haiku | S | 1.5 | F12.06a, F12.06b | bloqueada |
-| [F12.06a-sin-red-capa](../tareas/F12.06a-sin-red-capa.md) | Política: capa `Capabilities::offline()` (sin tools de red ni órdenes que salen a la red) | haiku | S | 1.5 | F1.13 | lista |
+| [F12.06a-sin-red-capa](../tareas/F12.06a-sin-red-capa.md) | Política: capa `Capabilities::offline()` (sin tools de red ni órdenes que salen a la red) | haiku | S | 1.5 | F1.13 | hecha |
 | [F12.06b-sin-red-cli](../tareas/F12.06b-sin-red-cli.md) | CLI: opción `--sin-red` (y `PCODE_SIN_RED=1`) en `pcode run`, `pcode chat` y la TUI | haiku | M | 1.5 | F12.04c, F12.06a | bloqueada |
 | [F12.07-ordenes-denegadas-explicadas](../tareas/F12.07-ordenes-denegadas-explicadas.md) | Órdenes de shell: explicar qué regla denegó y lista siempre denegada también fuera del modo interactivo | haiku | S | 1.5 | F12.07a, F12.07b | bloqueada |
-| [F12.07a-ordenes-explicar-regla](../tareas/F12.07a-ordenes-explicar-regla.md) | Política: el motivo de una orden denegada o con pregunta dice qué regla la paró | haiku | S | 1.5 | F12.06a | bloqueada |
+| [F12.07a-ordenes-explicar-regla](../tareas/F12.07a-ordenes-explicar-regla.md) | Política: el motivo de una orden denegada o con pregunta dice qué regla la paró | haiku | S | 1.5 | F12.06a | lista |
 | [F12.07b-ordenes-siempre-denegadas](../tareas/F12.07b-ordenes-siempre-denegadas.md) | Lista de órdenes siempre denegadas, también en `pcode run` y `pcode spec` | haiku | S | 1.5 | F12.07a, F12.04d | bloqueada |
-| [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | F2.03 | lista |
+| [F12.08-sandbox-aplicar-sin-escape](../tareas/F12.08-sandbox-aplicar-sin-escape.md) | Sandbox: `aplicar` nunca trae al repo hooks ni configuración de git (escape por `.git/`) | haiku | S | 1.5 | F2.03 | hecha |
 | [F12.09-lecturas-protegidas](../tareas/F12.09-lecturas-protegidas.md) | Lecturas protegidas: `no_leer` y `preguntar_leer`, y el agente comprueba la política al leer | haiku | S | 1.5 | F12.09a, F12.09b | bloqueada |
 | [F12.09a-lecturas-protegidas-politica](../tareas/F12.09a-lecturas-protegidas-politica.md) | Política: listas `no_leer` y `preguntar_leer` con valores seguros en el uso interactivo | haiku | S | 1.5 | F12.07b | bloqueada |
 | [F12.09b-lecturas-protegidas-agente](../tareas/F12.09b-lecturas-protegidas-agente.md) | Agente: comprobar `check_read` antes de ejecutar una tool de lectura | haiku | S | 1.5 | F12.03b, F12.09a | bloqueada |
