@@ -23,6 +23,10 @@ pub struct Budget {
     /// Si una petición supera estos tokens de entrada, se compacta la conversación antes de la
     /// siguiente (0 = nunca).
     pub max_context_tokens: u64,
+    /// Precio del modelo, para calcular el coste de la vuelta.
+    pub price: Option<pcode_models::Price>,
+    /// Tope de coste de la vuelta en dólares.
+    pub max_cost_usd: Option<f64>,
 }
 
 impl Default for Budget {
@@ -32,6 +36,8 @@ impl Default for Budget {
             max_input_tokens: 2_000_000,
             max_output_tokens: 200_000,
             max_context_tokens: 0,
+            price: None,
+            max_cost_usd: None,
         }
     }
 }
@@ -531,6 +537,10 @@ impl Agent {
             if steps >= self.cfg.budget.max_steps
                 || usage.input_tokens > self.cfg.budget.max_input_tokens
                 || usage.output_tokens > self.cfg.budget.max_output_tokens
+                || matches!(
+                    (&self.cfg.budget.price, self.cfg.budget.max_cost_usd),
+                    (Some(price), Some(max)) if pcode_models::cost_usd(&usage, price) >= max
+                )
             {
                 finish!(Outcome::BudgetExhausted);
             }
@@ -1339,6 +1349,56 @@ mod tests {
             .collect();
         let (mut a, _) = agent(&d, script, Capabilities::default(), None);
         assert_eq!(a.run("t").await.outcome, Outcome::BudgetExhausted);
+    }
+    /// Respuesta con una llamada a tool y el uso de entrada indicado.
+    fn tool_con_uso(name: &str, args: serde_json::Value, input: u64) -> ChatResponse {
+        let mut r = tool(name, args);
+        r.usage = Usage {
+            input_tokens: input,
+            output_tokens: 0,
+            cached_input_tokens: 0,
+        };
+        r
+    }
+    #[tokio::test]
+    async fn budget_cost_para_al_superar_el_tope() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut a, p) = agent(
+            &d,
+            vec![
+                tool_con_uso("listar", json!({"pattern": "*a"}), 1_000_000),
+                tool_con_uso("listar", json!({"pattern": "*b"}), 1_000_000),
+                text("no debería llegar"),
+            ],
+            Capabilities::default(),
+            None,
+        );
+        a.cfg.budget.price = Some(pcode_models::Price {
+            input: 1.0,
+            output: 0.0,
+            cache_read: None,
+        });
+        a.cfg.budget.max_cost_usd = Some(1.5);
+        let r = a.run("t").await;
+        assert_eq!(r.outcome, Outcome::BudgetExhausted);
+        assert_eq!(p.requests().len(), 2);
+    }
+    #[tokio::test]
+    async fn budget_cost_sin_precio_no_corta() {
+        let d = tempfile::tempdir().unwrap();
+        let (mut a, _) = agent(
+            &d,
+            vec![
+                tool_con_uso("listar", json!({"pattern": "*a"}), 1_000_000),
+                tool_con_uso("listar", json!({"pattern": "*b"}), 1_000_000),
+                text("ok"),
+            ],
+            Capabilities::default(),
+            None,
+        );
+        a.cfg.budget.max_cost_usd = Some(1.5);
+        let r = a.run("t").await;
+        assert!(matches!(r.outcome, Outcome::Done { .. }));
     }
     #[tokio::test]
     async fn agente_no_anuncia_tools_ocultas() {
