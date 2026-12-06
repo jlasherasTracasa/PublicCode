@@ -218,6 +218,38 @@ impl AppState {
             .map(|s| s.state)
     }
 
+    /// ¿Hay un flujo lanzado desde el demonio que sigue en marcha?
+    fn flow_running(&self) -> bool {
+        self.sessions
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| s.backend == "flow" && s.state == SessionState::Running)
+    }
+
+    /// Vigila el estado del flujo mientras dure la sesión `session` y emite `TaskUpdated` con cada cambio.
+    fn watch_flow(self: &Arc<Self>, session: i64) {
+        let me = self.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(Duration::from_secs(1));
+            let mut prev: Vec<TaskDto> = vec![];
+            // Cota: como mucho 86 400 vueltas (una al segundo, un día).
+            for _ in 0..86_400 {
+                tick.tick().await;
+                let root = me.repo.clone();
+                if let Ok(now) = blocking(move || crate::flow_api::flow_status(&root, true)).await {
+                    for task in crate::flow_api::changed(&prev, &now.tasks) {
+                        me.emit(Event::TaskUpdated { task });
+                    }
+                    prev = now.tasks;
+                }
+                if me.state_of(session) != Some(SessionState::Running) {
+                    break;
+                }
+            }
+        });
+    }
+
     async fn write_input(&self, id: i64, v: serde_json::Value) -> bool {
         use tokio::io::AsyncWriteExt;
         let Some(stdin) = self.inputs.lock().unwrap().get(&id).cloned() else {
@@ -946,6 +978,41 @@ async fn rpc(
                 blocking(move || Ok(crate::workspace::tasks(&root))).await,
             )
         }
+        methods::FLOW_STATUS => {
+            let root = st.repo.clone();
+            let running = st.flow_running();
+            ws_reply(
+                id,
+                blocking(move || crate::flow_api::flow_status(&root, running)).await,
+            )
+        }
+        methods::FLOW_RUN => {
+            let backend = p
+                .get("backend")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string();
+            if backend.is_empty() {
+                rpc_err(id, -32602, "se esperaba {backend}")
+            } else if st.flow_running() {
+                rpc_err(id, -32000, "ya hay un flujo en marcha")
+            } else {
+                let mut args = vec![
+                    "flow".to_string(),
+                    "run".to_string(),
+                    "--backend".to_string(),
+                    backend,
+                ];
+                if let Some(n) = p.get("paralelo").and_then(|v| v.as_u64()) {
+                    args.push("--paralelo".to_string());
+                    args.push(n.to_string());
+                }
+                let info = st.create_command_session("Flujo de tareas".into(), "flow", args);
+                st.watch_flow(info.id);
+                rpc_ok(id, serde_json::to_value(info).unwrap_or_default())
+            }
+        }
+        methods::FLOW_STOP => ws_reply(id, crate::flow_api::request_stop(&st.repo).map(|_| true)),
         methods::FS_FILES => {
             let root = st.repo.clone();
             ws_reply(id, blocking(move || crate::workspace::files(&root)).await)
@@ -2230,5 +2297,84 @@ echo '{"tipo":"fin","problema":null}'
         assert_eq!(v["result"]["providers"].as_array().unwrap().len(), 0, "{v}");
         let (_, v) = call(&a, "settings.detect", serde_json::json!({}), None).await;
         assert!(v["result"].is_array(), "{v}");
+    }
+
+    /// Estado del demonio con un proyecto propio (`repo`), no el directorio temporal del sistema.
+    fn app_en(repo: &std::path::Path, bin: &str) -> (Arc<AppState>, Router) {
+        let st = AppState::new(repo.to_path_buf(), bin.into(), None);
+        (st.clone(), router(st))
+    }
+
+    /// Proyecto temporal con una única tarea `a` que acepta siempre.
+    fn proyecto_con_tarea() -> tempfile::TempDir {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("tareas")).unwrap();
+        std::fs::write(
+            d.path().join("tareas").join("a.md"),
+            "<!-- acepta: true -->\n# a\n",
+        )
+        .unwrap();
+        d
+    }
+
+    #[tokio::test]
+    async fn flujo_rpc_status_lista_tareas() {
+        let d = proyecto_con_tarea();
+        let (_, a) = app_en(d.path(), "/bin/true");
+        let (code, v) = call(&a, "flow.status", serde_json::json!({}), None).await;
+        assert_eq!(code, StatusCode::OK, "{v}");
+        assert_eq!(
+            v["result"]["tasks"],
+            serde_json::json!([{"id": "a", "state": "pending", "attempts": 0}]),
+            "{v}"
+        );
+        assert_eq!(v["result"]["running"], false, "{v}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn flujo_rpc_run_lanza_sesion_y_emite_task_updated() {
+        // `/bin/true` hace de pcode: sale con 0 sin hacer nada.
+        let d = proyecto_con_tarea();
+        let (st, a) = app_en(d.path(), "/bin/true");
+        // Nos suscribimos antes de lanzar: el primer aviso puede salir enseguida.
+        let mut rx = st.events.subscribe();
+        let (_, v) = call(
+            &a,
+            "flow.run",
+            serde_json::json!({"backend": "modelo"}),
+            None,
+        )
+        .await;
+        assert_eq!(v["result"]["backend"], "flow", "{v}");
+        let visto = tokio::time::timeout(Duration::from_secs(5), async {
+            while let Ok(e) = rx.recv().await {
+                if let Event::TaskUpdated { task } = e
+                    && task.id == "a"
+                {
+                    return true;
+                }
+            }
+            false
+        })
+        .await;
+        assert!(visto.unwrap_or(false), "no llegó TaskUpdated de a");
+    }
+
+    #[tokio::test]
+    async fn flujo_rpc_run_sin_backend() {
+        let d = proyecto_con_tarea();
+        let (_, a) = app_en(d.path(), "/bin/true");
+        let (_, v) = call(&a, "flow.run", serde_json::json!({}), None).await;
+        assert_eq!(v["error"]["code"], -32602, "{v}");
+    }
+
+    #[tokio::test]
+    async fn flujo_rpc_stop_crea_el_archivo() {
+        let d = proyecto_con_tarea();
+        let (_, a) = app_en(d.path(), "/bin/true");
+        let (_, v) = call(&a, "flow.stop", serde_json::json!({}), None).await;
+        assert_eq!(v["result"], true, "{v}");
+        assert!(d.path().join(".pcode").join("STOP").is_file());
     }
 }
