@@ -978,6 +978,28 @@ async fn rpc(
                 blocking(move || Ok(crate::workspace::tasks(&root))).await,
             )
         }
+        methods::TESTS_RUNNERS => {
+            let root = st.repo.clone();
+            ws_reply(
+                id,
+                blocking(move || Ok(crate::test_runners::detect_runners(&root))).await,
+            )
+        }
+        methods::TESTS_COMMAND => {
+            let test = p.get("test").and_then(|v| v.as_str());
+            ws_reply(
+                id,
+                crate::test_runners::run_command(&str_param(&p, "runner"), test),
+            )
+        }
+        methods::TESTS_PARSE => {
+            let (runner, output) = (str_param(&p, "runner"), str_param(&p, "output"));
+            match str_param(&p, "mode").as_str() {
+                "list" => ws_reply(id, crate::test_discovery::parse_list(&runner, &output)),
+                "run" => ws_reply(id, crate::test_results::parse_results(&runner, &output)),
+                _ => rpc_err(id, -32602, "mode debe ser list o run"),
+            }
+        }
         methods::FLOW_STATUS => {
             let root = st.repo.clone();
             let running = st.flow_running();
@@ -1807,6 +1829,39 @@ mod tests {
             -32602
         );
     }
+    #[tokio::test]
+    async fn rpc_pruebas_ejecutores_orden_y_resultados() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("Cargo.toml"), "").unwrap();
+        let a = router(AppState::new(
+            d.path().to_path_buf(),
+            "/bin/true".into(),
+            None,
+        ));
+        // Detecta cargo en la raíz del proyecto.
+        let (_, v) = call(&a, "tests.runners", serde_json::json!({}), None).await;
+        assert_eq!(v["result"][0]["id"], "cargo", "{v}");
+        // Orden de un test concreto; un nombre con `;` se rechaza.
+        let p = serde_json::json!({"runner": "cargo", "test": "a::uno"});
+        let (_, v) = call(&a, "tests.command", p, None).await;
+        assert_eq!(v["result"], "cargo test -- --exact a::uno", "{v}");
+        let p = serde_json::json!({"runner": "cargo", "test": "x; ls"});
+        let (_, v) = call(&a, "tests.command", p, None).await;
+        assert!(v["error"].is_object(), "{v}");
+        // En modo `run` marca el test fallido; un modo desconocido da error.
+        let salida = "test a::uno ... ok\ntest a::dos ... FAILED\n";
+        let p = serde_json::json!({"runner": "cargo", "mode": "run", "output": salida});
+        let (_, v) = call(&a, "tests.parse", p, None).await;
+        assert_eq!(
+            v["result"][1],
+            serde_json::json!({"id": "a::dos", "ok": false}),
+            "{v}"
+        );
+        let p = serde_json::json!({"runner": "cargo", "mode": "otro", "output": salida});
+        let (_, v) = call(&a, "tests.parse", p, None).await;
+        assert_eq!(v["error"]["code"], -32602, "{v}");
+    }
+
     #[tokio::test]
     async fn rpc_sin_token_401() {
         let (_s, a) = app(Some("secreto"), "/bin/true");
