@@ -5,7 +5,8 @@ plan.toml es la ÚNICA fuente de verdad del plan de implementación. Cada [[tare
   id, nombre, titulo, fase, ejecutor (haiku | coordinador), depende, toca, acepta,
   contexto, objetivo, firmas (opcional), lenguaje (de las firmas; por defecto rust),
   toca_extra (opcional: configuración estándar que no cuenta para el límite de 4), tests,
-  notas (opcional), papers (opcional).
+  notas (opcional), papers (opcional), estado (opcional: solo "cancelada"),
+  motivo (obligatorio si estado = "cancelada").
 
 Uso:
   tools/tareas/generar.py              # valida y escribe tareas/*.md + tabla de implementacion.md
@@ -39,6 +40,11 @@ def validar(tareas):
             errores.append(f"{t['id']}: una tarea para haiku toca como mucho 4 archivos ({len(t['toca'])})")
         if not re.fullmatch(r"F\d+\.\d\d", t.get("id", "")):
             errores.append(f"{t.get('id')}: id con formato F<fase>.<NN>")
+        estado = t.get("estado")
+        if estado and estado != "cancelada":
+            errores.append(f"{t.get('id')}: estado desconocido {estado}")
+        if estado == "cancelada" and not t.get("motivo"):
+            errores.append(f"{t.get('id')}: una tarea cancelada necesita motivo")
     for t in tareas:
         for d in t.get("depende", []):
             if d not in ids:
@@ -125,8 +131,9 @@ def tabla(tareas, ids):
             fase = t["fase"]
             filas += ["", f"### {fase}", "", "| Tarea | Qué | Ejecutor | Depende | Estado |", "|---|---|---|---|---|"]
         hecha = os.path.exists(os.path.join(RAIZ, "informes", f"{fid(t)}.md"))
+        estado = "cancelada" if t.get("estado") == "cancelada" else ("hecha" if hecha else "pendiente")
         filas.append(f"| [{fid(t)}](../tareas/{fid(t)}.md) | {t['titulo']} | {t['ejecutor']} | "
-                     f"{', '.join(t['depende']) or '—'} | {'hecha' if hecha else 'pendiente'} |")
+                     f"{', '.join(t['depende']) or '—'} | {estado} |")
     return "\n".join(filas).strip()
 
 
