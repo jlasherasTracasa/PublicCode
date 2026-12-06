@@ -158,3 +158,72 @@ async fn el_agente_guarda_antes_de_escribir() {
     cp.undo().unwrap().unwrap();
     assert_eq!(leer(&root, "main.rs").as_deref(), Some("fn main() {}\n"));
 }
+
+/// Prepara un turno 1 que cambia `a.txt` ("uno\ndos\n" -> "uno\nDOS\n") y crea `b.txt`.
+fn turno_con_a_y_b(root: &std::path::Path) -> Checkpoints {
+    std::fs::write(root.join("a.txt"), "uno\ndos\n").unwrap();
+    let mut cp = Checkpoints::open(root);
+    cp.begin_turn("cambia a y crea b");
+    cp.save("a.txt").unwrap();
+    std::fs::write(root.join("a.txt"), "uno\nDOS\n").unwrap();
+    cp.save("b.txt").unwrap();
+    std::fs::write(root.join("b.txt"), "b\n").unwrap();
+    cp
+}
+
+#[test]
+fn diff_de_un_archivo_del_turno() {
+    let d = tempfile::tempdir().unwrap();
+    let cp = turno_con_a_y_b(d.path());
+    let diff_a = cp.file_diff(1, "a.txt").unwrap();
+    assert!(diff_a.contains("--- a/a.txt"), "{diff_a}");
+    assert!(diff_a.contains("+++ b/a.txt"), "{diff_a}");
+    assert!(diff_a.contains("-dos"), "{diff_a}");
+    assert!(diff_a.contains("+DOS"), "{diff_a}");
+    let diff_b = cp.file_diff(1, "b.txt").unwrap();
+    assert!(diff_b.contains("+b"), "{diff_b}");
+    assert!(cp.file_diff(1, "c.txt").is_none());
+}
+
+#[test]
+fn revertir_un_archivo_no_toca_los_demas() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let mut cp = turno_con_a_y_b(root);
+    assert!(cp.revert_file(1, "a.txt").unwrap());
+    assert_eq!(leer(root, "a.txt").as_deref(), Some("uno\ndos\n"));
+    assert_eq!(leer(root, "b.txt").as_deref(), Some("b\n"));
+}
+
+#[test]
+fn revertir_un_archivo_creado_lo_borra() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let mut cp = turno_con_a_y_b(root);
+    assert!(cp.revert_file(1, "b.txt").unwrap());
+    assert!(
+        !root.join("b.txt").exists(),
+        "lo creado por el turno se borra"
+    );
+}
+
+#[test]
+fn revertir_un_archivo_ajeno_al_turno() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let mut cp = turno_con_a_y_b(root);
+    assert!(!cp.revert_file(1, "c.txt").unwrap());
+    assert!(!root.join("c.txt").exists(), "no crea nada");
+}
+
+#[test]
+fn deshacer_tras_revertir_un_archivo_sigue_funcionando() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path();
+    let mut cp = turno_con_a_y_b(root);
+    assert!(cp.revert_file(1, "a.txt").unwrap());
+    let t = cp.undo().unwrap().expect("el turno sigue deshaciéndose");
+    assert_eq!(t.label, "cambia a y crea b");
+    assert_eq!(leer(root, "a.txt").as_deref(), Some("uno\ndos\n"));
+    assert!(!root.join("b.txt").exists(), "b.txt sigue borrado");
+}

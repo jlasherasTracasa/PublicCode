@@ -339,4 +339,56 @@ impl Checkpoints {
         self.write_manifest(turn, &m)?;
         Ok(Some(self.info(turn, &m)))
     }
+
+    /// Posición y entrada de `path` en el manifiesto de `turn` (`None` si el turno no lo tocó).
+    fn file_entry(&self, turn: u64, path: &str) -> Option<(usize, Value)> {
+        let m = self.manifest(turn)?;
+        m["files"]
+            .as_array()?
+            .iter()
+            .enumerate()
+            .find(|(_, f)| f["path"] == path)
+            .map(|(i, f)| (i, f.clone()))
+    }
+
+    /// Diff unificado de `path` entre como estaba antes de `turn` y como está ahora (`None` si el turno no
+    /// tocó ese archivo).
+    pub fn file_diff(&self, turn: u64, path: &str) -> Option<String> {
+        let (i, f) = self.file_entry(turn, path)?;
+        let antes = if f["existed"] == true {
+            std::fs::read(self.turn_dir(turn).join("antes").join(i.to_string())).unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        let ahora = read_opt(&self.root.join(path))
+            .ok()
+            .flatten()
+            .unwrap_or_default();
+        let a = String::from_utf8_lossy(&antes);
+        let b = String::from_utf8_lossy(&ahora);
+        let diff = similar::TextDiff::from_lines(a.as_ref(), b.as_ref());
+        Some(
+            diff.unified_diff()
+                .context_radius(3)
+                .header(&format!("a/{path}"), &format!("b/{path}"))
+                .to_string(),
+        )
+    }
+
+    /// Deja `path` como estaba antes de `turn` (lo borra si el turno lo creó). `Ok(false)` si el turno no
+    /// tocó ese archivo.
+    pub fn revert_file(&mut self, turn: u64, path: &str) -> io::Result<bool> {
+        let Some((i, f)) = self.file_entry(turn, path) else {
+            return Ok(false);
+        };
+        let antes = if f["existed"] == true {
+            Some(std::fs::read(
+                self.turn_dir(turn).join("antes").join(i.to_string()),
+            )?)
+        } else {
+            None
+        };
+        put(&self.root.join(path), antes.as_deref())?;
+        Ok(true)
+    }
 }
