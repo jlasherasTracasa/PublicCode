@@ -108,6 +108,83 @@ fn salida_tool(messages: &[Message], call_id: &str) -> String {
     }
 }
 
+/// Estilo en línea de la página HTML: tema oscuro y tema claro con `prefers-color-scheme`.
+const ESTILO_HTML: &str = r##"
+body { background: #0b1220; color: #d3e3fd; font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+h1, h2, summary { color: #8ab4f8; }
+.meta { opacity: 0.8; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #182b46; padding: 0.75rem; border-radius: 6px; }
+.msg { margin-bottom: 1.5rem; }
+@media (prefers-color-scheme: light) {
+  body { background: #ffffff; color: #041e49; }
+  h1, h2, summary { color: #0b57d0; }
+  pre { background: #eaf2fd; }
+}
+"##;
+
+/// Escapa texto para meterlo en HTML.
+pub fn escape_html(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// La conversación como una página HTML que no carga nada de fuera.
+pub fn to_html(title: &str, model: &str, messages: &[Message]) -> String {
+    let n = messages
+        .iter()
+        .filter(|m| matches!(m.role, Role::User | Role::Assistant))
+        .count();
+    let mut h = String::new();
+    h.push_str("<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n");
+    h.push_str(&format!("<title>{}</title>\n", escape_html(title)));
+    h.push_str(&format!("<style>{ESTILO_HTML}</style>\n"));
+    h.push_str("</head>\n<body>\n");
+    h.push_str(&format!("<h1>{}</h1>\n", escape_html(title)));
+    h.push_str(&format!(
+        "<p class=\"meta\">Modelo: {} · {n} mensajes</p>\n",
+        escape_html(model)
+    ));
+    for m in messages {
+        match m.role {
+            Role::User => {
+                h.push_str("<section class=\"msg user\"><h2>Usuario</h2>");
+                h.push_str(&format!("<pre>{}</pre>", escape_html(&m.content)));
+                h.push_str("</section>\n");
+            }
+            Role::Assistant => {
+                h.push_str("<section class=\"msg assistant\"><h2>Asistente</h2>");
+                if !m.content.is_empty() {
+                    h.push_str(&format!("<pre>{}</pre>", escape_html(&m.content)));
+                }
+                for call in &m.tool_calls {
+                    let args = serde_json::to_string_pretty(&call.arguments)
+                        .unwrap_or_else(|_| call.arguments.to_string());
+                    h.push_str(&format!(
+                        "<details class=\"tool\"><summary>🔧 {}</summary><pre>{}</pre><pre>{}</pre></details>",
+                        escape_html(&call.name),
+                        escape_html(&args),
+                        escape_html(&salida_tool(messages, &call.id)),
+                    ));
+                }
+                h.push_str("</section>\n");
+            }
+            Role::System | Role::Tool => {}
+        }
+    }
+    h.push_str("</body>\n</html>\n");
+    h
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -216,5 +293,41 @@ creado a.txt"##;
     fn mask_no_toca_la_raiz() {
         assert_eq!(mask("en /x/y", Some("/"), &[]), "en /x/y");
         assert_eq!(mask("en /x/y", Some(""), &[]), "en /x/y");
+    }
+
+    #[test]
+    fn html_escapa_el_contenido() {
+        assert_eq!(
+            escape_html("a < b && \"c\""),
+            "a &lt; b &amp;&amp; &quot;c&quot;"
+        );
+        let html = to_html("t", "m", &[Message::user("<script>alert(1)</script>")]);
+        assert!(html.contains("<pre>&lt;script&gt;alert(1)&lt;/script&gt;</pre>"));
+        assert!(!html.contains("<script"));
+    }
+
+    #[test]
+    fn html_sin_recursos_externos() {
+        let html = to_html("crea a.txt", "m", &conversacion());
+        assert!(!html.contains("<link"));
+        assert!(!html.contains("<script"));
+        assert!(!html.contains("<img"));
+        assert!(!html.contains("http"));
+    }
+
+    #[test]
+    fn html_es_un_documento_completo() {
+        let html = to_html("crea a.txt", "m", &conversacion());
+        assert!(html.starts_with("<!doctype html>"));
+        assert!(html.contains("<meta charset=\"utf-8\">"));
+        assert_eq!(html.matches("<style>").count(), 1);
+        assert!(html.trim_end().ends_with("</html>"));
+    }
+
+    #[test]
+    fn html_tools_plegadas() {
+        let html = to_html("crea a.txt", "m", &conversacion());
+        assert!(html.contains("<details class=\"tool\"><summary>🔧 escribir</summary>"));
+        assert!(html.contains("escrito"));
     }
 }
