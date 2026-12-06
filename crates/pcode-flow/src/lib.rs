@@ -5,6 +5,7 @@ pub mod ci;
 pub mod dag;
 pub mod events;
 pub mod integrate;
+pub mod lint;
 pub mod retry;
 pub mod runner;
 pub mod scheduler;
