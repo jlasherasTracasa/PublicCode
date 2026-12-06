@@ -29,6 +29,14 @@ def leer_tareas():
     return tareas
 
 
+def esta_hecha(ruta_informe):
+    """`True` si el informe existe y no dice `Estado: bloqueada`."""
+    if not os.path.isfile(ruta_informe):
+        return False
+    with open(ruta_informe, encoding="utf-8") as f:
+        return not any(l.strip() == "Estado: bloqueada" for l in f.readlines()[:3])
+
+
 def leer_movidos():
     """Devuelve la lista de [[movido]] de movidos.toml."""
     with open(MOVIDOS, "rb") as f:
@@ -63,7 +71,7 @@ class TestCoherencia(unittest.TestCase):
         for tarea in leer_tareas():
             id_ = tarea["id"]
             ruta_informe = os.path.join(INFORMES, "%s-%s.md" % (id_, tarea["nombre"]))
-            if not os.path.isfile(ruta_informe):
+            if not esta_hecha(ruta_informe):
                 continue
             rutas = list(tarea.get("toca", [])) + list(tarea.get("toca_extra", []))
             for ruta in rutas:
