@@ -136,26 +136,26 @@ tools/tareas/generar.py --comprobar
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 15 | 0 | 0 | 6 | 23 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
-| F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
+| F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 58 | 0 | 0 | 30 | 130 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 60 | 0 | 0 | 30 | 128 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 21 | 0 | 0 | 2 | 6 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 12 | 0 | 0 | 1 | 22 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 246 | 11 | 1 | 72 | 290 | 7 | 627 |
+| **Total** | 249 | 11 | 1 | 72 | 287 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 6 | 8 | 0 | 14 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 6 | 7 | 0 | 13 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 46 | 0 | 47 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 133 | 1 | 162 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 33 | 0 | 43 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 132 | 1 | 161 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 32 | 0 | 42 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 31 | 0 | 36 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -167,9 +167,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F10.38-tui-cola-mensajes](../tareas/F10.38-tui-cola-mensajes.md) | TUI: escribir el siguiente mensaje mientras el agente trabaja (cola) | haiku | M | 1.3 | 5 |
-| [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | 1 |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | 1 |
 | [F10.41b-cli-revisar-orden](../tareas/F10.41b-cli-revisar-orden.md) | CLI: `pcode revisar [--staged | --base <rama>] [--formato texto|json]` | haiku | M | 1.3 | 1 |
+| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | 0 |
 | [F8.17-agentes-propios](../tareas/F8.17-agentes-propios.md) | Agentes propios y subagentes: `.pcode/agentes/*.md` y la tool `delegar` | haiku | S | 1.3 | 0 |
 | [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | 0 |
 | [F11.04-flow-hacer-cumplir-toca](../tareas/F11.04-flow-hacer-cumplir-toca.md) | Flujos: rechazar el resultado de una tarea si toca archivos fuera de su lista | haiku | S | 1.4 | 52 |
@@ -446,8 +446,8 @@ El estado se calcula solo (ver «Estados»).
 | Tarea | Qué | Ejecutor | Talla | Hito | Depende | Estado |
 |---|---|---|---|---|---|---|
 | [F6.01-destilador-skills](../tareas/F6.01-destilador-skills.md) | Destilador de skills desde parejas fallo/acierto (a cuarentena) | haiku | S | 1.7 | F6.01a, F6.01b, F6.01c | bloqueada |
-| [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | lista |
-| [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | bloqueada |
+| [F6.01a-destilador-prompt](../tareas/F6.01a-destilador-prompt.md) | Destilador: prompt desde parejas fallo/acierto y extracción del SKILL.md de la respuesta | haiku | S | 1.7 | F2.15 | hecha |
+| [F6.01b-destilador-cuarentena](../tareas/F6.01b-destilador-cuarentena.md) | Destilador: validar una skill aprendida y guardarla en cuarentena | haiku | S | 1.7 | F6.01a, F7.01a | lista |
 | [F6.01c-destilador-candidatas](../tareas/F6.01c-destilador-candidatas.md) | Destilador: tareas candidatas (aceptadas tras 2 o más intentos) desde los eventos del flujo | haiku | S | 1.7 | F3.06 | lista |
 | [F6.02-puerta-regresion](../tareas/F6.02-puerta-regresion.md) | Puerta de regresión: una skill sale de cuarentena solo si mejora sin romper nada | haiku | S | 1.7 | F6.02a, F6.02b | bloqueada |
 | [F6.02a-puerta-decision](../tareas/F6.02a-puerta-decision.md) | Puerta de regresión: decidir con los resultados del banco antes y después (lógica pura) | haiku | S | 1.7 | F6.01b, F3.13 | bloqueada |
@@ -519,10 +519,10 @@ El estado se calcula solo (ver «Estados»).
 | [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | bloqueada |
 | [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | bloqueada |
 | [F8.08e-lsp-renombrar-studio](../tareas/F8.08e-lsp-renombrar-studio.md) | Studio: renombrar con F2 (con resumen previo) y acciones de código con Ctrl+. | haiku | M | 1.6 | F8.08d, F8.01 | bloqueada |
-| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | bloqueada |
+| [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | lista |
 | [F8.09a-lsp-tools-formato](../tareas/F8.09a-lsp-tools-formato.md) | `lsp_tools.rs`: posición de un símbolo en una línea, textos de resultados y almacén de diagnósticos | haiku | M | 1.3 | F5.35 | hecha |
 | [F8.09b-lsp-tools-agente](../tareas/F8.09b-lsp-tools-agente.md) | Tools `diagnosticos`, `definicion` y `referencias` sobre un `LspManager` compartido | haiku | M | 1.3 | F8.09a | hecha |
-| [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | lista |
+| [F8.09c-lsp-tools-chat](../tareas/F8.09c-lsp-tools-chat.md) | Registrar las tools del LSP en el agente del chat y de la TUI | haiku | S | 1.3 | F8.09b | hecha |
 | [F8.10-git-blame-historial](../tareas/F8.10-git-blame-historial.md) | Git: blame en línea e historial de un archivo | haiku | S | 1.6 | F5.32, F8.01, F8.10a, F8.10b, F8.10c, F8.10d, F8.10e | bloqueada |
 | [F8.10a-git-blame-nucleo](../tareas/F8.10a-git-blame-nucleo.md) | Git: parsear `git blame --porcelain` (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.10b-git-historial-nucleo](../tareas/F8.10b-git-historial-nucleo.md) | Git: `git_blame`, `git_log` y `git_show` de un archivo en el demonio | haiku | M | 1.6 | F8.10a | lista |
@@ -609,8 +609,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.30c-apk-emparejamiento](../tareas/F8.30c-apk-emparejamiento.md) | APK: aceptar el enlace `pcode://emparejar` al conectar (Java puro) | haiku | S | 1.8 | F8.29a, F8.30a | bloqueada |
 | [F8.30d-tls-autofirmado](../tareas/F8.30d-tls-autofirmado.md) | Demonio con TLS autofirmado, huella fijada en la app y lectura del QR con la cámara | coordinador | M | 1.8 | F8.30b, F8.30c | bloqueada |
 | [F8.31-multiraiz](../tareas/F8.31-multiraiz.md) | Studio con varios proyectos: abrir otra carpeta y espacios de trabajo | haiku | S | 1.6 | F5.32, F8.31a, F8.31b, F8.31c, F8.31d, F8.31e | bloqueada |
-| [F8.31a-multiraiz-nucleo](../tareas/F8.31a-multiraiz-nucleo.md) | Varias carpetas: lista de raíces con nombre (`roots.rs`, lógica pura) | haiku | S | 1.6 | F5.32 | lista |
-| [F8.31b-multiraiz-api](../tareas/F8.31b-multiraiz-api.md) | Varias carpetas: parámetro `root` en `fs.*`, `search.*` y `git.*`, y método `workspace.roots` | haiku | M | 1.6 | F8.31a | bloqueada |
+| [F8.31a-multiraiz-nucleo](../tareas/F8.31a-multiraiz-nucleo.md) | Varias carpetas: lista de raíces con nombre (`roots.rs`, lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.31b-multiraiz-api](../tareas/F8.31b-multiraiz-api.md) | Varias carpetas: parámetro `root` en `fs.*`, `search.*` y `git.*`, y método `workspace.roots` | haiku | M | 1.6 | F8.31a | lista |
 | [F8.31c-multiraiz-cli](../tareas/F8.31c-multiraiz-cli.md) | Varias carpetas: `pcode studio [CARPETAS]…` añade raíces extra | haiku | S | 1.6 | F8.31b | bloqueada |
 | [F8.31d-multiraiz-js](../tareas/F8.31d-multiraiz-js.md) | Varias carpetas: parámetro `root` de las peticiones e ids de pestaña por raíz (módulo puro `raices.js`) | haiku | S | 1.6 | F8.01 | bloqueada |
 | [F8.31e-multiraiz-cableado](../tareas/F8.31e-multiraiz-cableado.md) | Varias carpetas: selector de raíz en el explorador y pestañas que recuerdan su raíz | haiku | M | 1.6 | F8.31b, F8.31d | bloqueada |
