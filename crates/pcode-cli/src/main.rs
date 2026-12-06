@@ -12,6 +12,7 @@ mod provider;
 mod recent;
 mod remote;
 mod run;
+mod sesiones;
 mod spec_cmd;
 mod tui_extras;
 mod update;
@@ -42,6 +43,8 @@ enum Cmd {
     Preguntar(ask::AskArgs),
     /// Exporta una conversación guardada a Markdown o a una página HTML autocontenida.
     Exportar(exportar::ExportArgs),
+    /// Conversaciones guardadas de este proyecto: listar, buscar texto y bifurcar.
+    Sesiones(sesiones::SessionsArgs),
     /// Arranca el demonio (API JSON-RPC, eventos y página web); por defecto solo en loopback.
     Daemon {
         /// Puerto.
@@ -140,6 +143,7 @@ async fn main() -> anyhow::Result<()> {
         Some(Cmd::Run(a)) => std::process::exit(run::run(a).await?),
         Some(Cmd::Preguntar(a)) => std::process::exit(ask::ask(a).await?),
         Some(Cmd::Exportar(a)) => std::process::exit(exportar::export(a)?),
+        Some(Cmd::Sesiones(a)) => std::process::exit(sesiones::sessions(a)?),
         Some(Cmd::Daemon { puerto, escuchar }) => {
             // Un token fijo (PCODE_DAEMON_TOKEN) evita volver a emparejar el móvil en cada arranque.
             let token = std::env::var("PCODE_DAEMON_TOKEN")
