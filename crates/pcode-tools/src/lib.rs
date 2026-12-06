@@ -3,6 +3,7 @@ pub mod bash;
 pub mod bm25;
 pub mod catalog;
 pub mod edit;
+pub mod edit_symbol;
 pub mod lsp_tools;
 pub mod mcp;
 pub mod outline;
@@ -16,6 +17,7 @@ pub mod write;
 
 pub use bash::{Bash, head_tail, shell_argv, shell_command};
 pub use edit::EditFile;
+pub use edit_symbol::EditSymbol;
 pub use outline::Outline;
 pub use read::ReadFile;
 pub use registry::*;
@@ -30,6 +32,7 @@ pub fn native_registry() -> ToolRegistry {
         std::sync::Arc::new(ReadFile),
         std::sync::Arc::new(WriteFile),
         std::sync::Arc::new(EditFile),
+        std::sync::Arc::new(EditSymbol),
         std::sync::Arc::new(Grep),
         std::sync::Arc::new(Glob),
         std::sync::Arc::new(Outline),
