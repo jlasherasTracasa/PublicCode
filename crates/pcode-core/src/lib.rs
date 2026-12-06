@@ -8,9 +8,11 @@ pub mod memory;
 pub mod script;
 pub mod stop_hook;
 pub mod stuck;
+pub mod subagent;
 
 pub use agent::*;
 pub use ask::{AskMode, AskState};
 pub use checkpoint::{Checkpoints, FileChange, TurnInfo};
 pub use context::ContextLedger;
 pub use stop_hook::{StopHook, run_acceptance};
+pub use subagent::{DelegateTool, SubagentSpec};
