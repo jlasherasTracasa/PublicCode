@@ -395,6 +395,8 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
             for cmd in app.update(ev) {
                 match cmd {
                     Command::Quit => break 'outer,
+                    // Provisional (coordinador): F8.24c cablea la reanudación real.
+                    Command::Resume(_) => {}
                     Command::Send(text) => {
                         let full = expand_message(&root, &text, &shell_context);
                         shell_context.clear();

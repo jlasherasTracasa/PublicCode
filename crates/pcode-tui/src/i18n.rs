@@ -124,6 +124,17 @@ const ES: &[(&str, &str)] = &[
     ("act_lider", "tecla líder"),
     ("act_lateral", "barra lateral"),
     ("act_ayuda", "esta ayuda"),
+    ("pick_sessions", " Sesiones · escribe para filtrar "),
+    ("pick_models", " Modelos · escribe para filtrar "),
+    (
+        "no_sessions",
+        "No hay conversaciones guardadas en este proyecto.",
+    ),
+    (
+        "no_models",
+        "No hay modelos configurados: usa /modelo <nombre>.",
+    ),
+    ("messages", "mensajes"),
 ];
 
 const EN: &[(&str, &str)] = &[
@@ -221,6 +232,14 @@ const EN: &[(&str, &str)] = &[
     ("act_lider", "leader key"),
     ("act_lateral", "sidebar"),
     ("act_ayuda", "this help"),
+    ("pick_sessions", " Sessions · type to filter "),
+    ("pick_models", " Models · type to filter "),
+    (
+        "no_sessions",
+        "There are no saved conversations in this project.",
+    ),
+    ("no_models", "No models configured: use /model <name>."),
+    ("messages", "messages"),
 ];
 
 /// Texto de `key` en `lang` (la propia clave si falta, para que se note en las pruebas).

@@ -458,6 +458,28 @@ pub fn render(app: &App, f: &mut Frame) {
             r,
         );
     }
+
+    // Selector abierto (/sesiones, /modelos): query, filas y título.
+    if let Some((_, picker)) = &app.picker {
+        let w = body.width.saturating_sub(2).min(70);
+        let h = (picker.filtered().len() as u16 + 3).min(body.height);
+        let r = centered(body, w, h);
+        f.render_widget(Clear, r);
+        let mut lineas = vec![Line::from(format!("> {}", picker.query))];
+        for (texto, sel) in picker.rows(w.saturating_sub(2), h.saturating_sub(3) as usize) {
+            let estilo = if sel { th.bubble() } else { th.text() };
+            lineas.push(Line::from(Span::styled(texto, estilo)));
+        }
+        f.render_widget(
+            Paragraph::new(lineas).block(
+                Block::bordered()
+                    .border_type(BorderType::Rounded)
+                    .title(Span::styled(picker.title.clone(), th.strong()))
+                    .border_style(th.strong()),
+            ),
+            r,
+        );
+    }
 }
 
 #[cfg(test)]
@@ -821,6 +843,28 @@ mod tests {
                 )
                 .unwrap();
             }
+        }
+    }
+
+    #[test]
+    fn selector_render_80x24_y_120x40() {
+        use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+        let mut a = sample();
+        a.sessions = vec![crate::tree::SessionItem {
+            id: 7,
+            title: "arregla el test".into(),
+            messages: 6,
+            current: false,
+        }];
+        a.input = "/sesiones".into();
+        a.update(Event::Key(KeyEvent::new(
+            KeyCode::Enter,
+            KeyModifiers::NONE,
+        )));
+        for (w, h) in [(80, 24), (120, 40)] {
+            let all = screen(&a, w, h).join("\n");
+            assert!(all.contains("Sesiones · escribe para filtrar"), "{w}x{h}");
+            assert!(all.contains("› arregla el test  6 mensajes"), "{w}x{h}");
         }
     }
 }

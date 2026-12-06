@@ -86,6 +86,15 @@ pub enum Event {
     },
 }
 
+/// Qué se está eligiendo en el selector abierto.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PickerKind {
+    /// Conversaciones guardadas (`/sesiones`).
+    Sessions,
+    /// Modelos configurados (`/modelos`).
+    Models,
+}
+
 /// Lo que la TUI pide hacer fuera.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Command {
@@ -117,6 +126,8 @@ pub enum Command {
         /// Rehacer en lugar de deshacer.
         redo: bool,
     },
+    /// Retomar la conversación guardada con ese id.
+    Resume(i64),
     /// Salir.
     Quit,
 }
@@ -176,6 +187,10 @@ pub struct App {
     pub keymap: crate::keys::KeyMap,
     /// Ventana de ayuda de atajos abierta.
     pub help_open: bool,
+    /// Selector abierto.
+    pub picker: Option<(PickerKind, crate::picker::Picker)>,
+    /// Modelos que se ofrecen en `/modelos`.
+    pub models: Vec<String>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -288,6 +303,8 @@ impl App {
             sessions: vec![],
             keymap: crate::keys::KeyMap::default_map(),
             help_open: false,
+            picker: None,
+            models: vec![],
         }
     }
 
@@ -484,6 +501,28 @@ impl App {
             self.help_open = false;
             return vec![];
         }
+        if let Some((kind, picker)) = self.picker.as_mut() {
+            let kind = *kind;
+            return match picker.key(k) {
+                crate::picker::PickerOutcome::Pending => vec![],
+                crate::picker::PickerOutcome::Closed => {
+                    self.picker = None;
+                    vec![]
+                }
+                crate::picker::PickerOutcome::Chosen(id) => {
+                    self.picker = None;
+                    match kind {
+                        PickerKind::Models => {
+                            self.model = id.clone();
+                            vec![Command::SetModel(id)]
+                        }
+                        PickerKind::Sessions => {
+                            vec![Command::Resume(id.parse().unwrap_or(0))]
+                        }
+                    }
+                }
+            };
+        }
         if self.leader {
             self.leader = false;
             return self.leader_key(k);
@@ -642,6 +681,8 @@ impl App {
             KeyCode::Char('c') => "/compactar",
             KeyCode::Char('h') => "/ayuda",
             KeyCode::Char('q') => "/salir",
+            KeyCode::Char('l') => "/sesiones",
+            KeyCode::Char('m') if !self.models.is_empty() => "/modelos",
             KeyCode::Char('m') => {
                 self.input = "/modelo ".into();
                 return vec![];
@@ -774,6 +815,48 @@ impl App {
                             self.context_percent()
                         )));
                     }
+                    vec![]
+                }
+                "sesiones" | "sessions" => {
+                    if self.sessions.is_empty() {
+                        self.entries
+                            .push(Entry::Info(t(self.lang, "no_sessions").into()));
+                        return vec![];
+                    }
+                    let items = self
+                        .sessions
+                        .iter()
+                        .map(|s| crate::picker::PickItem {
+                            id: s.id.to_string(),
+                            label: s.title.clone(),
+                            detail: format!("{} {}", s.messages, t(self.lang, "messages")),
+                        })
+                        .collect();
+                    self.picker = Some((
+                        PickerKind::Sessions,
+                        crate::picker::Picker::new(t(self.lang, "pick_sessions"), items),
+                    ));
+                    vec![]
+                }
+                "modelos" | "models" => {
+                    if self.models.is_empty() {
+                        self.entries
+                            .push(Entry::Info(t(self.lang, "no_models").into()));
+                        return vec![];
+                    }
+                    let items = self
+                        .models
+                        .iter()
+                        .map(|m| crate::picker::PickItem {
+                            id: m.clone(),
+                            label: m.clone(),
+                            detail: String::new(),
+                        })
+                        .collect();
+                    self.picker = Some((
+                        PickerKind::Models,
+                        crate::picker::Picker::new(t(self.lang, "pick_models"), items),
+                    ));
                     vec![]
                 }
                 _ => {
@@ -1263,6 +1346,93 @@ mod tests {
         a.update(ctrl('x'));
         assert!(a.update(key(KeyCode::Char('z'))).is_empty());
         assert!(a.input.is_empty());
+        assert!(!a.leader);
+    }
+
+    fn sesion(id: i64, title: &str, messages: usize) -> crate::tree::SessionItem {
+        crate::tree::SessionItem {
+            id,
+            title: title.into(),
+            messages,
+            current: false,
+        }
+    }
+
+    #[test]
+    fn selector_de_modelos_elige_y_cambia() {
+        let mut a = app();
+        a.models = vec!["m1".into(), "m2".into()];
+        typed(&mut a, "/modelos");
+        assert!(a.update(key(KeyCode::Enter)).is_empty());
+        assert!(matches!(a.picker, Some((PickerKind::Models, _))));
+        a.update(key(KeyCode::Down));
+        assert_eq!(
+            a.update(key(KeyCode::Enter)),
+            vec![Command::SetModel("m2".into())]
+        );
+        assert_eq!(a.model, "m2");
+        assert!(a.picker.is_none());
+    }
+
+    #[test]
+    fn selector_de_sesiones_pide_retomar() {
+        let mut a = app();
+        a.sessions = vec![sesion(7, "arregla el test", 6)];
+        typed(&mut a, "/sesiones");
+        a.update(key(KeyCode::Enter));
+        assert!(matches!(a.picker, Some((PickerKind::Sessions, _))));
+        assert_eq!(a.update(key(KeyCode::Enter)), vec![Command::Resume(7)]);
+        assert!(a.picker.is_none());
+    }
+
+    #[test]
+    fn selector_esc_cierra_sin_cambiar() {
+        let mut a = app();
+        a.models = vec!["m1".into(), "m2".into()];
+        typed(&mut a, "/modelos");
+        a.update(key(KeyCode::Enter));
+        assert!(a.update(key(KeyCode::Esc)).is_empty());
+        assert!(a.picker.is_none());
+        assert_eq!(a.model, "m");
+    }
+
+    #[test]
+    fn selector_sin_datos_avisa() {
+        let mut a = app();
+        typed(&mut a, "/sesiones");
+        a.update(key(KeyCode::Enter));
+        assert!(matches!(
+            a.entries.last(),
+            Some(Entry::Info(t)) if t == "No hay conversaciones guardadas en este proyecto."
+        ));
+        typed(&mut a, "/modelos");
+        a.update(key(KeyCode::Enter));
+        assert!(matches!(
+            a.entries.last(),
+            Some(Entry::Info(t)) if t.starts_with("No hay modelos configurados")
+        ));
+        assert!(a.picker.is_none());
+    }
+
+    #[test]
+    fn selector_teclas_no_llegan_a_la_entrada() {
+        let mut a = app();
+        a.models = vec!["m1".into()];
+        typed(&mut a, "/modelos");
+        a.update(key(KeyCode::Enter));
+        a.update(key(KeyCode::Char('x')));
+        assert!(a.input.is_empty());
+        let (_, picker) = a.picker.as_ref().expect("selector abierto");
+        assert_eq!(picker.query, "x");
+    }
+
+    #[test]
+    fn selector_lider_l_abre_sesiones() {
+        let mut a = app();
+        a.sessions = vec![sesion(7, "arregla el test", 6)];
+        a.update(ctrl('x'));
+        a.update(key(KeyCode::Char('l')));
+        assert!(matches!(a.picker, Some((PickerKind::Sessions, _))));
         assert!(!a.leader);
     }
 }

@@ -112,6 +112,20 @@ pub const COMMANDS: &[CommandSpec] = &[
         en: "exit the TUI",
         external: false,
     },
+    CommandSpec {
+        name: "sesiones",
+        alias: "sessions",
+        es: "retoma una conversación anterior",
+        en: "resume an earlier conversation",
+        external: false,
+    },
+    CommandSpec {
+        name: "modelos",
+        alias: "models",
+        es: "elige el modelo de una lista",
+        en: "pick the model from a list",
+        external: false,
+    },
 ];
 
 /// Orden por nombre o alias exactos.
