@@ -1165,6 +1165,35 @@ async fn rpc(
                 blocking(move || crate::workspace::git_line_changes(&root, &rel)).await,
             )
         }
+        methods::GIT_BLAME => {
+            let (root, rel) = (st.repo.clone(), str_param(&p, "path"));
+            ws_reply(
+                id,
+                blocking(move || crate::history::git_blame(&root, &rel)).await,
+            )
+        }
+        methods::GIT_LOG => {
+            let root = st.repo.clone();
+            let rel = p.get("path").and_then(|v| v.as_str()).map(String::from);
+            let limit = p
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(50)
+                .min(200) as usize;
+            ws_reply(
+                id,
+                blocking(move || crate::history::git_log(&root, rel.as_deref(), limit)).await,
+            )
+        }
+        methods::GIT_SHOW => {
+            let root = st.repo.clone();
+            let sha = str_param(&p, "sha");
+            let rel = p.get("path").and_then(|v| v.as_str()).map(String::from);
+            ws_reply(
+                id,
+                blocking(move || crate::history::git_show(&root, &sha, rel.as_deref())).await,
+            )
+        }
         methods::CHECKPOINT_LIST => {
             let root = st.repo.clone();
             ws_reply(
@@ -1769,6 +1798,48 @@ mod tests {
         let (_, v) = call(&a, "bench.summary", serde_json::json!({}), None).await;
         assert_eq!(v["result"][0]["backend"], "glm", "{v}");
         assert_eq!(v["result"][0]["okFirst"], 1, "{v}");
+    }
+
+    #[tokio::test]
+    async fn rpc_historial_blame_log_y_show() {
+        let d = tempfile::tempdir().unwrap();
+        let raiz = d.path();
+        let sh = |args: &[&str]| {
+            let ok = std::process::Command::new("git")
+                .args(args)
+                .current_dir(raiz)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        sh(&["init", "-q"]);
+        sh(&["config", "user.email", "t@t"]);
+        sh(&["config", "user.name", "t"]);
+        std::fs::write(raiz.join("a.txt"), "uno\ndos\n").unwrap();
+        sh(&["add", "."]);
+        sh(&["commit", "-qm", "inicio"]);
+        let a = router(AppState::new(raiz.to_path_buf(), "/bin/true".into(), None));
+        // git.log de un archivo: un commit con el asunto "inicio".
+        let (_, v) = call(&a, "git.log", serde_json::json!({"path": "a.txt"}), None).await;
+        let log = v["result"].as_array().unwrap();
+        assert_eq!(log.len(), 1, "{v}");
+        assert_eq!(log[0]["subject"], "inicio", "{v}");
+        let sha = log[0]["sha"].as_str().unwrap().to_string();
+        // git.blame: una entrada por línea del archivo.
+        let (_, v) = call(&a, "git.blame", serde_json::json!({"path": "a.txt"}), None).await;
+        assert_eq!(v["result"].as_array().unwrap().len(), 2, "{v}");
+        // git.show: el diff del commit menciona el archivo; un sha no hexadecimal da error.
+        let (_, v) = call(
+            &a,
+            "git.show",
+            serde_json::json!({"sha": sha, "path": "a.txt"}),
+            None,
+        )
+        .await;
+        assert!(v["result"].as_str().unwrap().contains("+++ b/a.txt"), "{v}");
+        let (_, v) = call(&a, "git.show", serde_json::json!({"sha": "--x"}), None).await;
+        assert!(v["error"].is_object(), "{v}");
     }
 
     #[tokio::test]

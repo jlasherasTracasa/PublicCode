@@ -458,6 +458,12 @@ pub mod methods {
     pub const SEARCH_SYMBOLS: &str = "search.symbols";
     /// Marcas del margen respecto a `HEAD`: `{path}` → `{line, kind}[]`.
     pub const GIT_LINE_CHANGES: &str = "git.lineChanges";
+    /// Autor y commit de cada línea de un archivo: `{path}` → `{line, sha, author, time, summary}[]`.
+    pub const GIT_BLAME: &str = "git.blame";
+    /// Commits recientes, de un archivo o del repositorio: `{path?, limit?}` → `{sha, short, author, time, subject}[]`.
+    pub const GIT_LOG: &str = "git.log";
+    /// Diff de un commit: `{sha, path?}` → texto del diff.
+    pub const GIT_SHOW: &str = "git.show";
     /// Turnos del agente con puntos de control: `{}` → `{turn, time, label, undone, changes}[]`.
     pub const CHECKPOINT_LIST: &str = "checkpoint.list";
     /// Deshace el último turno del agente: `{}` → turno o `null`.
