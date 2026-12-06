@@ -5,6 +5,7 @@ pub mod custom_commands;
 pub mod distill;
 pub mod export;
 pub mod lint_security;
+pub mod quarantine;
 pub mod registry;
 
 pub use agent_defs::{AgentDef, load_agents};
