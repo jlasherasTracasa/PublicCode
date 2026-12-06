@@ -285,6 +285,8 @@ struct Prepared {
     theme: Option<String>,
     /// Avisos al arrancar (servidores MCP que no se pudieron usar…).
     notices: Vec<String>,
+    /// Nombres de los agentes propios de `.pcode/agentes` (para `@agente tarea`).
+    agents: Vec<String>,
 }
 
 async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
@@ -338,6 +340,36 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
             }
         ));
     }
+    let agentes = pcode_skills::load_agents(&agent_dirs(&root));
+    let agent_names: Vec<String> = agentes.iter().map(|a| a.name.clone()).collect();
+    if !agentes.is_empty() {
+        let specs: Vec<pcode_core::SubagentSpec> = agentes
+            .iter()
+            .map(|a| pcode_core::SubagentSpec {
+                name: a.name.clone(),
+                description: a.description.clone(),
+                model: a.model.clone(),
+                tools: a.tools.clone(),
+                read_only: a.read_only,
+                prompt: a.prompt.clone(),
+            })
+            .collect();
+        let delegar = pcode_core::DelegateTool::new(
+            sel.provider.clone(),
+            &tools,
+            interactive_policy(&a.config),
+            model.clone(),
+            specs,
+        );
+        if let Err(e) = tools.register(Arc::new(delegar)) {
+            notices.push(format!("delegar: {e}"));
+        }
+        notices.push(format!(
+            "{} agentes propios: {}",
+            agent_names.len(),
+            agent_names.join(", ")
+        ));
+    }
     let agent = Agent::new(
         sel.provider.clone(),
         tools,
@@ -376,6 +408,7 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         resumed,
         theme: cfg.preferences.theme.clone(),
         notices,
+        agents: agent_names,
     })
 }
 
@@ -565,6 +598,7 @@ async fn chat_jsonl(a: ChatArgs) -> anyhow::Result<i32> {
         mut history,
         mut persist,
         notices,
+        agents,
         ..
     } = prepare(&a).await?;
     for n in notices {
@@ -614,7 +648,8 @@ async fn chat_jsonl(a: ChatArgs) -> anyhow::Result<i32> {
     if !a.prompt.is_empty() {
         let first = a.prompt.join(" ");
         if !local_json_command(&root, &first) {
-            let r = agent.run_turn(history.clone(), &first).await;
+            let texto = texto_con_mencion(&first, &agents);
+            let r = agent.run_turn(history.clone(), &texto).await;
             history = finish_json_turn(&first, r, &agent, &mut persist);
         }
     }
@@ -622,7 +657,8 @@ async fn chat_jsonl(a: ChatArgs) -> anyhow::Result<i32> {
         if local_json_command(&root, &msg) {
             continue;
         }
-        let full = pcode_tui::run::expand_message(&root, &msg, &[]);
+        let texto = texto_con_mencion(&msg, &agents);
+        let full = pcode_tui::run::expand_message(&root, &texto, &[]);
         let r = agent.run_turn(history.clone(), &full).await;
         history = finish_json_turn(&msg, r, &agent, &mut persist);
     }
@@ -704,6 +740,39 @@ fn command_dirs(root: &std::path::Path) -> Vec<std::path::PathBuf> {
     dirs
 }
 
+/// Carpetas de agentes propios: la global y la del proyecto (la del proyecto manda).
+fn agent_dirs(root: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(cfg) = pcode_config::user_config_path()
+        && let Some(dir) = cfg.parent()
+    {
+        dirs.push(dir.join("agentes"));
+    }
+    dirs.push(root.join(".pcode").join("agentes"));
+    dirs
+}
+
+/// `@agente tarea` al principio del mensaje: devuelve el agente (si existe en `names`) y la tarea.
+fn agent_mention(msg: &str, names: &[String]) -> Option<(String, String)> {
+    let resto = msg.strip_prefix('@')?;
+    let (nombre, tarea) = resto.split_once(' ')?;
+    if !names.iter().any(|n| n == nombre) {
+        return None;
+    }
+    Some((nombre.to_string(), tarea.trim().to_string()))
+}
+
+/// Texto que se envía al agente: si el mensaje menciona a un agente propio, le encarga la tarea
+/// con la tool `delegar`; si no, el mensaje tal cual.
+fn texto_con_mencion(msg: &str, names: &[String]) -> String {
+    match agent_mention(msg, names) {
+        Some((n, t)) => {
+            format!("Delega esta tarea en el agente «{n}» con la tool `delegar`: {t}")
+        }
+        None => msg.to_string(),
+    }
+}
+
 /// Texto de `/ayuda` con las órdenes propias.
 fn custom_help(custom: &[pcode_skills::CustomCommand]) -> String {
     if custom.is_empty() {
@@ -730,6 +799,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
         mut persist,
         resumed,
         notices,
+        agents,
         ..
     } = prepare(&a).await?;
     for n in &notices {
@@ -923,8 +993,9 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
                 continue;
             }
         }
-        let texto = texto_orden.as_deref().unwrap_or(input.as_str());
-        let full = pcode_tui::run::expand_message(&root, texto, &shell_context);
+        let base = texto_orden.as_deref().unwrap_or(input.as_str());
+        let texto = texto_con_mencion(base, &agents);
+        let full = pcode_tui::run::expand_message(&root, &texto, &shell_context);
         shell_context.clear();
         let turn = agent.run_turn(history.clone(), &full);
         let report = tokio::select! {
@@ -1032,5 +1103,26 @@ mod tests {
             .unwrap();
         assert_eq!(load_session(&store, sid).unwrap().len(), 2);
         assert!(load_session(&store, 9999).is_none());
+    }
+
+    #[test]
+    fn agent_mention_reconoce_el_agente() {
+        assert_eq!(
+            agent_mention("@rev mira a.rs", &["rev".to_string()]),
+            Some(("rev".to_string(), "mira a.rs".to_string()))
+        );
+    }
+
+    #[test]
+    fn agent_mention_ignora_archivos() {
+        assert_eq!(
+            agent_mention("@src/a.rs explica", &["rev".to_string()]),
+            None
+        );
+    }
+
+    #[test]
+    fn agent_mention_sin_tarea() {
+        assert_eq!(agent_mention("@rev", &["rev".to_string()]), None);
     }
 }
