@@ -135,16 +135,16 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 19 | 0 | 0 | 8 | 16 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
-| F5 Interfaces | 29 | 11 | 1 | 8 | 19 | 1 | 69 |
+| F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 80 | 0 | 0 | 49 | 89 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 82 | 0 | 0 | 48 | 88 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 309 | 11 | 1 | 87 | 212 | 7 | 627 |
+| **Total** | 312 | 11 | 1 | 86 | 210 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 52 | 93 | 1 | 146 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 51 | 91 | 1 | 143 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 3 | 24 | 0 | 27 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
 
-…y 62 más.
+…y 61 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -398,8 +398,8 @@ El estado se calcula solo (ver «Estados»).
 | [F5.14-ui-revision](../tareas/F5.14-ui-revision.md) | UI: revisión de cambios (diff unificado y lado a lado) y cola de aprobaciones | haiku | S | 1.6 | F5.03, F8.01, F5.14a, F5.14b, F5.14c, F5.14d, F5.14e | bloqueada |
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | F5.03 | lista |
 | [F5.14b-aprobaciones-recordar-api](../tareas/F5.14b-aprobaciones-recordar-api.md) | API: `approvals.decide` acepta `remember` | haiku | S | 1.6 | F5.14a | bloqueada |
-| [F5.14c-diff-js](../tareas/F5.14c-diff-js.md) | Studio: módulo `diff.js` (parsear un diff unificado y emparejarlo lado a lado, puro) | haiku | M | 1.6 | F8.01 | lista |
-| [F5.14d-diff-lado-a-lado-studio](../tareas/F5.14d-diff-lado-a-lado-studio.md) | Studio: ver los diffs lado a lado o unificados, con números de línea | haiku | M | 1.6 | F5.14c | bloqueada |
+| [F5.14c-diff-js](../tareas/F5.14c-diff-js.md) | Studio: módulo `diff.js` (parsear un diff unificado y emparejarlo lado a lado, puro) | haiku | M | 1.6 | F8.01 | hecha |
+| [F5.14d-diff-lado-a-lado-studio](../tareas/F5.14d-diff-lado-a-lado-studio.md) | Studio: ver los diffs lado a lado o unificados, con números de línea | haiku | M | 1.6 | F5.14c | lista |
 | [F5.14e-aprobaciones-recordar-studio](../tareas/F5.14e-aprobaciones-recordar-studio.md) | Studio: botón «Permitir y recordar» y procedencia en las aprobaciones | haiku | S | 1.6 | F5.14b, F8.01 | bloqueada |
 | [F5.15-ui-centro-control](../tareas/F5.15-ui-centro-control.md) | UI: centro de control multiagente (tablero de tareas, árbol de agentes, registro en vivo) | haiku | S | 1.4 | F5.04, F8.01, F5.15a, F5.15b, F5.15c | bloqueada |
 | [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | F8.01 | lista |
@@ -539,8 +539,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.12-git-conflictos](../tareas/F8.12-git-conflictos.md) | Git: resolver conflictos de merge en tres paneles | haiku | S | 1.6 | F8.11, F8.01, F8.12a, F8.12b, F8.12c, F8.12d | bloqueada |
 | [F8.12a-git-conflictos-nucleo](../tareas/F8.12a-git-conflictos-nucleo.md) | Git: parsear y resolver bloques de conflicto (lógica pura) | haiku | M | 1.6 | F5.32 | hecha |
 | [F8.12b-git-conflictos-api](../tareas/F8.12b-git-conflictos-api.md) | API: `git.conflict` (bloques de un archivo) y `git.resolveConflict` (escribe y hace `git add`) | haiku | S | 1.6 | F8.12a | hecha |
-| [F8.12c-git-conflictos-js](../tareas/F8.12c-git-conflictos-js.md) | Studio: módulo `conflictos.js` (elecciones y vista previa, puro) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.12d-git-conflictos-studio](../tareas/F8.12d-git-conflictos-studio.md) | Studio: vista de conflictos en tres columnas (nuestro, suyo, resultado) | haiku | M | 1.6 | F8.12b, F8.12c | bloqueada |
+| [F8.12c-git-conflictos-js](../tareas/F8.12c-git-conflictos-js.md) | Studio: módulo `conflictos.js` (elecciones y vista previa, puro) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.12d-git-conflictos-studio](../tareas/F8.12d-git-conflictos-studio.md) | Studio: vista de conflictos en tres columnas (nuestro, suyo, resultado) | haiku | M | 1.6 | F8.12b, F8.12c | lista |
 | [F8.13-depurador-dap](../tareas/F8.13-depurador-dap.md) | Depurador (DAP): puntos de ruptura, pila y variables | haiku | S | 1.6 | F8.01, F9.21, F8.13a, F8.13b, F8.13c | bloqueada |
 | [F8.13a-depurador-js](../tareas/F8.13a-depurador-js.md) | Studio: módulo `depurador.js` (puntos de ruptura y estado de la sesión, puro) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.13b-depurador-rupturas-studio](../tareas/F8.13b-depurador-rupturas-studio.md) | Studio: puntos de ruptura en el margen, iniciar (F5) y detener la depuración | haiku | M | 1.6 | F8.13a, F9.21 | bloqueada |
@@ -684,7 +684,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.62-git-ver-commit](../tareas/F8.62-git-ver-commit.md) | Git: ver un commit completo (autor, mensaje, archivos y diff) | haiku | S | 1.6 | F8.10, F8.01, F8.62a, F8.62b, F8.62c, F8.62d | bloqueada |
 | [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | lista |
 | [F8.62b-git-commit-api](../tareas/F8.62b-git-commit-api.md) | API: método `git.commitInfo` | haiku | S | 1.6 | F8.62a, F8.10c | bloqueada |
-| [F8.62c-git-commit-js](../tareas/F8.62c-git-commit-js.md) | Studio: módulo `commit.js` (cabecera y resumen de archivos de un commit, puro) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.62c-git-commit-js](../tareas/F8.62c-git-commit-js.md) | Studio: módulo `commit.js` (cabecera y resumen de archivos de un commit, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.62d-git-commit-studio](../tareas/F8.62d-git-commit-studio.md) | Studio: abrir un commit completo en una pestaña (desde el historial, el blame o la paleta) | haiku | M | 1.6 | F8.62b, F8.62c, F8.10e | bloqueada |
 | [F8.63-terminal-pestanas](../tareas/F8.63-terminal-pestanas.md) | Terminal: varias pestañas y entrada para procesos en marcha | haiku | S | 1.6 | F5.32, F8.01, F8.63a, F8.63b, F8.63c | bloqueada |
 | [F8.63a-terminal-entrada-api](../tareas/F8.63a-terminal-entrada-api.md) | API: `terminal.run {interactive}` y `terminal.input` (escribir en la entrada de una orden en marcha) | haiku | M | 1.6 | F5.32 | lista |
