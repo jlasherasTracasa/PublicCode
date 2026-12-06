@@ -512,6 +512,12 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                         // El hilo de teclado se calla antes de soltar la terminal.
                         paused.store(true, Ordering::Relaxed);
                         tokio::time::sleep(Duration::from_millis(150)).await;
+                        if mouse {
+                            let _ = ratatui::crossterm::execute!(
+                                std::io::stdout(),
+                                event::DisableMouseCapture
+                            );
+                        }
                         ratatui::restore();
                         let argv = crate::editor::editor_argv(
                             std::env::var("VISUAL").ok().as_deref(),
@@ -525,6 +531,12 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                             std::io::stdout(),
                             event::EnableBracketedPaste
                         );
+                        if mouse {
+                            let _ = ratatui::crossterm::execute!(
+                                std::io::stdout(),
+                                event::EnableMouseCapture
+                            );
+                        }
                         term.clear()?;
                         paused.store(false, Ordering::Relaxed);
                         match r {
