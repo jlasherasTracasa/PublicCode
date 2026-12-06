@@ -14,6 +14,8 @@ pcode-tools = { path = "../pcode-tools" }
 pcode-lsp = { path = "../pcode-lsp" }
 pcode-dap = { path = "../pcode-dap" }
 pcode-spec = { path = "../pcode-spec" }
+pcode-flow = { path = "../pcode-flow" }
+pcode-store = { path = "../pcode-store" }
 regex.workspace = true
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
 tokio-stream = { version = "0.1", features = ["sync"] }

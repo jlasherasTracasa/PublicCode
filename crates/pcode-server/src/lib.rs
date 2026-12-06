@@ -2,6 +2,7 @@
 pub mod approvals;
 pub mod assist;
 pub mod debug;
+pub mod flow_api;
 pub use pcode_tools::outline;
 mod server;
 pub mod settings;
