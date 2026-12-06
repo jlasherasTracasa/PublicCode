@@ -296,6 +296,10 @@ struct Prepared {
     price: Option<Price>,
     /// Presupuesto de la sesión en dólares (`[preferencias] presupuesto`), si está configurado.
     budget_usd: Option<f64>,
+    /// Elementos de la línea de estado (`[preferencias] estado`), sin interpretar.
+    status: Vec<String>,
+    /// Precios de entrada y de salida por millón de tokens (`[preferencias] precio_entrada` y `precio_salida`).
+    prices: Option<(f64, f64)>,
 }
 
 /// Línea de `/coste`.
@@ -462,6 +466,8 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         agents: agent_names,
         price,
         budget_usd,
+        status: cfg.preferences.status.clone().unwrap_or_default(),
+        prices: cfg.preferences.price_in.zip(cfg.preferences.price_out),
     })
 }
 
@@ -503,6 +509,13 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
     let sessions = saved_sessions(&p.persist.store, p.resumed.map(|r| r.0));
     let root = std::env::current_dir()?;
     let mut notices = p.notices;
+    let status_items = match pcode_tui::status::parse_items(&p.status) {
+        Ok(items) => items,
+        Err(e) => {
+            notices.push(e);
+            Vec::new()
+        }
+    };
     let mut rutas = vec![root.join(".pcode/keybindings.toml")];
     if let Some(ruta) = pcode_config::user_config_path()
         .and_then(|u| u.parent().map(|c| c.join("keybindings.toml")))
@@ -566,6 +579,8 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
             notices,
             mouse: p.mouse,
             vi: p.vi,
+            status_items,
+            prices: p.prices,
             root,
             sessions,
             keymap,

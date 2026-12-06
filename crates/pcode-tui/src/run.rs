@@ -31,6 +31,10 @@ pub struct TuiOptions {
     pub mouse: bool,
     /// Modo vi en la entrada.
     pub vi: bool,
+    /// Elementos de la línea de estado; vacío = la de siempre.
+    pub status_items: Vec<crate::status::StatusItem>,
+    /// Precio de entrada y de salida, en dólares por millón de tokens (para el elemento `coste`).
+    pub prices: Option<(f64, f64)>,
     /// Raíz del proyecto (para `@archivo` y `!orden`).
     pub root: std::path::PathBuf,
     /// Conversaciones guardadas del proyecto.
@@ -78,6 +82,21 @@ pub fn apply_reply(app: &mut App, reply: Reply) -> Option<(String, String)> {
             Some((label, text))
         }
     }
+}
+
+/// Rama actual del repositorio git de `root` (`None` si no es un repositorio).
+pub fn git_branch(root: &std::path::Path) -> Option<String> {
+    let salida = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["rev-parse", "--abbrev-ref", "HEAD"])
+        .output()
+        .ok()?;
+    if !salida.status.success() {
+        return None;
+    }
+    let rama = String::from_utf8_lossy(&salida.stdout).trim().to_string();
+    (!rama.is_empty()).then_some(rama)
 }
 
 /// Archivos del proyecto: con git, los versionados y los nuevos no ignorados; si no, un recorrido
@@ -390,6 +409,9 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     app.keymap = opts.keymap;
     app.models = opts.models;
     app.custom = opts.custom;
+    app.status_items = opts.status_items;
+    app.prices = opts.prices;
+    app.branch = git_branch(&opts.root);
     if opts.vi {
         app.vi = Some(crate::vi::Vi::new());
     }
@@ -471,6 +493,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                 Msg::Ui(ev) => ev,
                 Msg::Turn(user, report) => {
                     turn = None;
+                    app.branch = git_branch(&root);
                     if let Ok(a) = agent.try_lock() {
                         let ch = a.turn_changes();
                         note = changes_summary(lang, &ch);
@@ -775,6 +798,32 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rama_de_git_sin_repositorio_es_none() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(git_branch(dir.path()), None);
+    }
+
+    #[test]
+    fn rama_de_git_de_un_repositorio() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let git = |args: &[&str]| {
+            let st = std::process::Command::new("git")
+                .arg("-C")
+                .arg(root)
+                .args(args)
+                .status()
+                .unwrap();
+            assert!(st.success(), "git {args:?} falló");
+        };
+        git(&["init", "-q", "-b", "tema"]);
+        git(&["config", "user.email", "prueba@ejemplo.invalido"]);
+        git(&["config", "user.name", "prueba"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "inicial"]);
+        assert_eq!(git_branch(root), Some("tema".to_string()));
+    }
 
     #[test]
     fn selector_retomar_carga_historial() {
