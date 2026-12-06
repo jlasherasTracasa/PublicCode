@@ -1,4 +1,5 @@
 //! Estado del flujo reconstruido por eventos (un reinicio no pierde nada).
+use crate::budget::Spent;
 use pcode_store::Store;
 use std::collections::BTreeMap;
 
@@ -34,6 +35,24 @@ pub enum FlowEvent {
     Interrumpida { tarea: String, intento: u32 },
     /// El flujo se retoma tras una parada.
     Reanudada,
+    /// Tokens y tiempo gastados por un intento.
+    Consumo {
+        /// Tarea a la que pertenece el intento.
+        tarea: String,
+        /// Número de intento.
+        intento: u32,
+        /// Tokens de entrada gastados.
+        entrada: u64,
+        /// Tokens de salida gastados.
+        salida: u64,
+        /// Segundos transcurridos.
+        segundos: u64,
+    },
+    /// El flujo se paró por presupuesto.
+    PresupuestoAgotado {
+        /// Motivo de la parada.
+        motivo: String,
+    },
 }
 
 /// Estado de una tarea.
@@ -60,6 +79,12 @@ pub struct FlowState {
     pub attempts: BTreeMap<String, u32>,
     /// Si se pidió parar.
     pub stop: bool,
+    /// Gasto acumulado.
+    pub spent: Spent,
+    /// Gasto por tarea.
+    pub spent_by_task: BTreeMap<String, Spent>,
+    /// Motivo si se paró por presupuesto.
+    pub budget_stop: Option<String>,
 }
 
 impl FlowState {
@@ -93,7 +118,32 @@ impl FlowState {
                     s.tasks.insert(tarea.clone(), TaskState::Pending);
                     s.attempts.insert(tarea.clone(), intento.saturating_sub(1));
                 }
-                FlowEvent::Reanudada => s.stop = false,
+                FlowEvent::Reanudada => {
+                    s.stop = false;
+                    s.budget_stop = None;
+                }
+                FlowEvent::Consumo {
+                    tarea,
+                    entrada,
+                    salida,
+                    segundos,
+                    ..
+                } => {
+                    let gasto = Spent {
+                        tokens_in: *entrada,
+                        tokens_out: *salida,
+                        seconds: *segundos,
+                    };
+                    s.spent.add(&gasto);
+                    s.spent_by_task
+                        .entry(tarea.clone())
+                        .or_default()
+                        .add(&gasto);
+                }
+                FlowEvent::PresupuestoAgotado { motivo } => {
+                    s.stop = true;
+                    s.budget_stop = Some(motivo.clone());
+                }
             }
         }
         s
@@ -236,5 +286,74 @@ mod tests {
         assert_eq!(s.attempts["B"], 1);
         assert!(!s.stop);
         assert!(s.orphans().is_empty());
+    }
+
+    fn consumo(t: &str, i: u32, entrada: u64, salida: u64, segundos: u64) -> FlowEvent {
+        FlowEvent::Consumo {
+            tarea: t.into(),
+            intento: i,
+            entrada,
+            salida,
+            segundos,
+        }
+    }
+
+    #[test]
+    fn presupuesto_evento_acumula_consumo() {
+        let s = FlowState::replay(&[
+            consumo("A", 1, 100, 20, 30),
+            consumo("A", 2, 50, 10, 5),
+            consumo("B", 1, 1, 1, 1),
+        ]);
+        assert_eq!(
+            s.spent,
+            Spent {
+                tokens_in: 151,
+                tokens_out: 31,
+                seconds: 36,
+            }
+        );
+        assert_eq!(
+            s.spent_by_task["A"],
+            Spent {
+                tokens_in: 150,
+                tokens_out: 30,
+                seconds: 35,
+            }
+        );
+    }
+
+    #[test]
+    fn presupuesto_evento_para_el_flujo() {
+        let s = FlowState::replay(&[FlowEvent::PresupuestoAgotado { motivo: "x".into() }]);
+        assert!(s.stop);
+        assert_eq!(s.budget_stop.as_deref(), Some("x"));
+    }
+
+    #[test]
+    fn presupuesto_evento_reanudar_limpia_el_motivo() {
+        let s = FlowState::replay(&[
+            consumo("A", 1, 10, 5, 2),
+            FlowEvent::PresupuestoAgotado { motivo: "x".into() },
+            FlowEvent::Reanudada,
+        ]);
+        assert!(!s.stop);
+        assert_eq!(s.budget_stop, None);
+        assert_eq!(
+            s.spent,
+            Spent {
+                tokens_in: 10,
+                tokens_out: 5,
+                seconds: 2,
+            }
+        );
+    }
+
+    #[test]
+    fn presupuesto_evento_json_ida_y_vuelta() {
+        let e = consumo("A", 3, 7, 8, 9);
+        let json = serde_json::to_value(&e).unwrap();
+        let vuelta: FlowEvent = serde_json::from_value(json).unwrap();
+        assert_eq!(vuelta, e);
     }
 }

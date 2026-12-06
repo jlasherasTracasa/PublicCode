@@ -29,6 +29,9 @@ pub struct ChatArgs {
     /// Retoma la última conversación de este directorio.
     #[arg(long = "continuar")]
     pub resume: bool,
+    /// Retoma la conversación con ese número (ver `pcode sesiones`).
+    #[arg(long = "sesion", conflicts_with = "resume")]
+    pub session: Option<i64>,
     /// Aprueba sin preguntar las acciones que la política pide confirmar (las denegadas siguen
     /// denegadas).
     #[arg(long = "aprobar-todo")]
@@ -56,6 +59,7 @@ impl ChatArgs {
             model: None,
             provider: None,
             resume: false,
+            session: None,
             approve_all: false,
             max_steps: 100,
             config: PathBuf::from("pcode.toml"),
@@ -296,6 +300,10 @@ struct Prepared {
     price: Option<Price>,
     /// Presupuesto de la sesión en dólares (`[preferencias] presupuesto`), si está configurado.
     budget_usd: Option<f64>,
+    /// Elementos de la línea de estado (`[preferencias] estado`), sin interpretar.
+    status: Vec<String>,
+    /// Precios de entrada y de salida por millón de tokens (`[preferencias] precio_entrada` y `precio_salida`).
+    prices: Option<(f64, f64)>,
 }
 
 /// Línea de `/coste`.
@@ -333,8 +341,18 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
     };
     let mut history: Vec<Message> = vec![];
     let mut resumed = None;
-    if a.resume
-        && let Some((sid, mut msgs)) = load_last(&persist.store)
+    let mut retomada = None;
+    if let Some(id) = a.session {
+        match load_session(&persist.store, id) {
+            Some(msgs) => retomada = Some((id, msgs)),
+            None => {
+                anyhow::bail!("no existe la sesión {id} en este proyecto (mira `pcode sesiones`)")
+            }
+        }
+    } else if a.resume {
+        retomada = load_last(&persist.store);
+    }
+    if let Some((sid, mut msgs)) = retomada
         && !msgs.is_empty()
     {
         if msgs.first().is_some_and(|m| m.role == Role::System) {
@@ -462,6 +480,8 @@ async fn prepare(a: &ChatArgs) -> anyhow::Result<Prepared> {
         agents: agent_names,
         price,
         budget_usd,
+        status: cfg.preferences.status.clone().unwrap_or_default(),
+        prices: cfg.preferences.price_in.zip(cfg.preferences.price_out),
     })
 }
 
@@ -503,6 +523,13 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
     let sessions = saved_sessions(&p.persist.store, p.resumed.map(|r| r.0));
     let root = std::env::current_dir()?;
     let mut notices = p.notices;
+    let status_items = match pcode_tui::status::parse_items(&p.status) {
+        Ok(items) => items,
+        Err(e) => {
+            notices.push(e);
+            Vec::new()
+        }
+    };
     let mut rutas = vec![root.join(".pcode/keybindings.toml")];
     if let Some(ruta) = pcode_config::user_config_path()
         .and_then(|u| u.parent().map(|c| c.join("keybindings.toml")))
@@ -566,6 +593,8 @@ pub async fn tui(a: ChatArgs) -> anyhow::Result<i32> {
             notices,
             mouse: p.mouse,
             vi: p.vi,
+            status_items,
+            prices: p.prices,
             root,
             sessions,
             keymap,
@@ -881,7 +910,7 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
     for n in &notices {
         eprintln!("{}", style.dim(&format!("· {n}")));
     }
-    if a.resume {
+    if a.resume || a.session.is_some() {
         match resumed {
             Some((sid, n)) => println!(
                 "{}",

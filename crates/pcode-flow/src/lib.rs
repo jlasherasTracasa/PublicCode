@@ -2,6 +2,7 @@
 pub mod accept;
 pub mod board;
 pub mod brief;
+pub mod budget;
 pub mod ci;
 pub mod dag;
 pub mod events;

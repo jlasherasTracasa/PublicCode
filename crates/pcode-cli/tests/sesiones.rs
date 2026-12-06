@@ -135,3 +135,69 @@ fn orden_bifurcar_inexistente_sale_con_2() {
         .code(2)
         .stderr(predicate::str::contains("no existe la sesión 99"));
 }
+
+#[test]
+fn retomar_por_numero_de_sesion() {
+    let d = tempfile::tempdir().unwrap();
+    pcode(d.path(), json!([resp("uno", json!([]))]))
+        .args(["chat", "primero"])
+        .write_stdin("")
+        .assert()
+        .success();
+    pcode(d.path(), json!([resp("dos", json!([]))]))
+        .args(["chat", "otra cosa"])
+        .write_stdin("")
+        .assert()
+        .success();
+    pcode(d.path(), json!([resp("tres", json!([]))]))
+        .args(["chat", "--sesion", "1", "sigue"])
+        .write_stdin("")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Retomando la sesión 1"))
+        .stdout(predicate::str::contains("tres"));
+    let out = pcode(d.path(), json!([]))
+        .args(["sesiones", "--formato", "json"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let valor: serde_json::Value = serde_json::from_slice(&out).expect("JSON válido");
+    assert_eq!(
+        valor.as_array().expect("lista").len(),
+        2,
+        "no se crea una tercera"
+    );
+}
+
+#[test]
+fn retomar_sesion_inexistente_falla() {
+    let d = tempfile::tempdir().unwrap();
+    pcode(d.path(), json!([resp("uno", json!([]))]))
+        .args(["chat", "primero"])
+        .write_stdin("")
+        .assert()
+        .success();
+    pcode(d.path(), json!([]))
+        .args(["chat", "--sesion", "9", "hola"])
+        .write_stdin("")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("no existe la sesión 9"));
+}
+
+#[test]
+fn retomar_es_incompatible_con_continuar() {
+    let d = tempfile::tempdir().unwrap();
+    pcode(d.path(), json!([resp("uno", json!([]))]))
+        .args(["chat", "primero"])
+        .write_stdin("")
+        .assert()
+        .success();
+    pcode(d.path(), json!([]))
+        .args(["chat", "--sesion", "1", "--continuar", "x"])
+        .write_stdin("")
+        .assert()
+        .failure();
+}

@@ -420,6 +420,12 @@ pub mod methods {
     pub const FS_DELETE: &str = "fs.delete";
     /// Órdenes útiles según el tipo de proyecto: `{}` → `{label, command}[]`.
     pub const WORKSPACE_TASKS: &str = "workspace.tasks";
+    /// Ejecutores de tests del proyecto: `{}` → `{id, label, list?, runAll}[]`.
+    pub const TESTS_RUNNERS: &str = "tests.runners";
+    /// Orden de shell para ejecutar todos los tests o uno: `{runner, test?}` → `string`.
+    pub const TESTS_COMMAND: &str = "tests.command";
+    /// Interpreta la salida de un ejecutor: `{runner, mode: "list"|"run", output}` → tests o resultados.
+    pub const TESTS_PARSE: &str = "tests.parse";
     /// Todos los archivos del proyecto (respeta `.gitignore` en repos git): `{}` → `string[]`.
     pub const FS_FILES: &str = "fs.files";
     /// Busca texto: `{query, regex?, caseSensitive?}` → `SearchHit[]`.

@@ -212,6 +212,15 @@ pub struct PrefsCfg {
     /// Presupuesto de una sesión en dólares: avisa al 80 % y para al 100 %.
     #[serde(rename = "presupuesto")]
     pub budget_usd: Option<f64>,
+    /// Elementos de la línea de estado de la TUI, en orden: `modelo`, `tokens`, `contexto`, `coste`, `rama`, `modo`.
+    #[serde(rename = "estado")]
+    pub status: Option<Vec<String>>,
+    /// Precio de los tokens de entrada, en dólares por millón (para el elemento `coste`).
+    #[serde(rename = "precio_entrada")]
+    pub price_in: Option<f64>,
+    /// Precio de los tokens de salida, en dólares por millón.
+    #[serde(rename = "precio_salida")]
+    pub price_out: Option<f64>,
 }
 
 /// Ruta de la configuración global del usuario: `PCODE_CONFIG`, o
@@ -428,6 +437,9 @@ impl Config {
         c.preferences.max_context_tokens =
             p.max_context_tokens.or(c.preferences.max_context_tokens);
         c.preferences.budget_usd = p.budget_usd.or(c.preferences.budget_usd);
+        c.preferences.status = p.status.or(c.preferences.status);
+        c.preferences.price_in = p.price_in.or(c.preferences.price_in);
+        c.preferences.price_out = p.price_out.or(c.preferences.price_out);
         c.sandbox = project.sandbox;
         let r = project.resources;
         c.resources.profile = r.profile.or(c.resources.profile);
@@ -699,5 +711,28 @@ red = "denegar"
         let project = Config::from_str("[preferencias]\npresupuesto = 2\n").unwrap();
         let c = Config::merge(user, project);
         assert_eq!(c.preferences.budget_usd, Some(2.0));
+    }
+
+    #[test]
+    fn linea_de_estado_preferencias_se_leen() {
+        let c = toml::from_str::<Config>(
+            "[preferencias]\nestado = [\"modelo\", \"rama\", \"contexto\", \"coste\"]\nprecio_entrada = 3.0\nprecio_salida = 15.0\n",
+        )
+        .unwrap();
+        assert_eq!(
+            c.preferences.status,
+            Some(vec![
+                "modelo".to_string(),
+                "rama".to_string(),
+                "contexto".to_string(),
+                "coste".to_string()
+            ])
+        );
+        assert_eq!(c.preferences.price_in, Some(3.0));
+        assert_eq!(c.preferences.price_out, Some(15.0));
+        let sin = toml::from_str::<Config>("[preferencias]\n").unwrap();
+        assert_eq!(sin.preferences.status, None);
+        assert_eq!(sin.preferences.price_in, None);
+        assert_eq!(sin.preferences.price_out, None);
     }
 }
