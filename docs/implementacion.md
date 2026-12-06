@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 87 | 1 | 0 | 47 | 88 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 89 | 1 | 0 | 47 | 86 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 317 | 12 | 1 | 85 | 210 | 7 | 632 |
+| **Total** | 319 | 12 | 1 | 85 | 208 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,9 +154,9 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 88 | 1 | 139 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 87 | 1 | 138 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
-| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 33 | 0 | 39 | 6 |
+| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 32 | 0 | 38 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
 ### Qué se puede empezar ahora
@@ -542,8 +542,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.12c-git-conflictos-js](../tareas/F8.12c-git-conflictos-js.md) | Studio: módulo `conflictos.js` (elecciones y vista previa, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.12d-git-conflictos-studio](../tareas/F8.12d-git-conflictos-studio.md) | Studio: vista de conflictos en tres columnas (nuestro, suyo, resultado) | haiku | M | 1.6 | F8.12b, F8.12c | lista |
 | [F8.13-depurador-dap](../tareas/F8.13-depurador-dap.md) | Depurador (DAP): puntos de ruptura, pila y variables | haiku | S | 1.6 | F8.01, F9.21, F8.13a, F8.13b, F8.13c | bloqueada |
-| [F8.13a-depurador-js](../tareas/F8.13a-depurador-js.md) | Studio: módulo `depurador.js` (puntos de ruptura y estado de la sesión, puro) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.13b-depurador-rupturas-studio](../tareas/F8.13b-depurador-rupturas-studio.md) | Studio: puntos de ruptura en el margen, iniciar (F5) y detener la depuración | haiku | M | 1.6 | F8.13a, F9.21 | bloqueada |
+| [F8.13a-depurador-js](../tareas/F8.13a-depurador-js.md) | Studio: módulo `depurador.js` (puntos de ruptura y estado de la sesión, puro) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.13b-depurador-rupturas-studio](../tareas/F8.13b-depurador-rupturas-studio.md) | Studio: puntos de ruptura en el margen, iniciar (F5) y detener la depuración | haiku | M | 1.6 | F8.13a, F9.21 | lista |
 | [F8.13c-depurador-panel-studio](../tareas/F8.13c-depurador-panel-studio.md) | Studio: panel «Depurar» con controles, pila, variables y salida | haiku | M | 1.6 | F8.13b | bloqueada |
 | [F8.14-explorador-tests](../tareas/F8.14-explorador-tests.md) | Explorador de tests: descubrir, ejecutar y marcar ✓ ✗ por test | haiku | S | 1.6 | F5.32, F8.01, F8.14a, F8.14b, F8.14c, F8.14d, F8.14e, F8.14f | bloqueada |
 | [F8.14a-tests-descubrir-nucleo](../tareas/F8.14a-tests-descubrir-nucleo.md) | Tests: parsear las listas de cargo, pytest y go (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
@@ -697,8 +697,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.64d-completado-modelo-studio](../tareas/F8.64d-completado-modelo-studio.md) | Studio: texto fantasma en el editor (Tab acepta, Esc descarta), desactivado por defecto | haiku | M | 1.6 | F8.64b, F8.64c | bloqueada |
 | [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | bloqueada |
 | [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | hecha |
-| [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | lista |
-| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | bloqueada |
+| [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | hecha |
+| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | lista |
 | [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | bloqueada |
 
 ### F9 — Equipos modestos, remoto e IDE nativo
