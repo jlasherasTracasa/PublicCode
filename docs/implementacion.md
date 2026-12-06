@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 33 | 11 | 1 | 8 | 15 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 109 | 1 | 0 | 41 | 72 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 110 | 1 | 0 | 41 | 71 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 347 | 12 | 1 | 78 | 187 | 7 | 632 |
+| **Total** | 348 | 12 | 1 | 78 | 186 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 75 | 1 | 121 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 74 | 1 | 120 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -630,8 +630,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.35c-foco-zonas-pestanas](../tareas/F8.35c-foco-zonas-pestanas.md) | Accesibilidad: F6 recorre las zonas y las pestañas se manejan con flechas | haiku | S | 1.6 | F8.35b | lista |
 | [F8.35d-arbol-teclado](../tareas/F8.35d-arbol-teclado.md) | Accesibilidad: el explorador con flechas, `aria-expanded` y `aria-level` | haiku | S | 1.6 | F8.35c | bloqueada |
 | [F8.36-idiomas](../tareas/F8.36-idiomas.md) | Idiomas: inglés completo en Studio y la CLI, y catálogo para más | haiku | S | 1.6 | F8.01, F8.36a, F8.36b, F8.36c, F8.36d, F8.36e | bloqueada |
-| [F8.36a-i18n-nucleo](../tareas/F8.36a-i18n-nucleo.md) | Idiomas: traducción por clave en español, elección de idioma y catálogo inglés (`i18n.js`, `catalogos.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.36b-i18n-cableado](../tareas/F8.36b-i18n-cableado.md) | Idiomas: `tr()`, elección de idioma y textos fijos de la página de Studio traducibles | haiku | M | 1.6 | F8.36a | bloqueada |
+| [F8.36a-i18n-nucleo](../tareas/F8.36a-i18n-nucleo.md) | Idiomas: traducción por clave en español, elección de idioma y catálogo inglés (`i18n.js`, `catalogos.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.36b-i18n-cableado](../tareas/F8.36b-i18n-cableado.md) | Idiomas: `tr()`, elección de idioma y textos fijos de la página de Studio traducibles | haiku | M | 1.6 | F8.36a | lista |
 | [F8.36c-i18n-textos-js](../tareas/F8.36c-i18n-textos-js.md) | Idiomas: paleta de órdenes, temas, estados y avisos de Studio traducibles | haiku | M | 1.6 | F8.36b | bloqueada |
 | [F8.36d-i18n-cli](../tareas/F8.36d-i18n-cli.md) | Idiomas: catálogo es/en de la CLI y ayuda del chat en inglés | haiku | S | 1.6 | F5.29 | lista |
 | [F8.36e-i18n-cli-ayuda](../tareas/F8.36e-i18n-cli-ayuda.md) | Idiomas: `pcode --help` en inglés cuando el idioma del sistema es inglés | haiku | M | 1.6 | F8.36d | bloqueada |
