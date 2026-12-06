@@ -159,6 +159,13 @@ pub enum Command {
     Copy(String),
     /// Orden que resuelve quien arranca la TUI; `name` es el nombre en español.
     Extra { name: String, arg: String },
+    /// Orden propia del proyecto (`.pcode/ordenes/<name>.md`): la TUI la expande y la manda como un mensaje.
+    Custom {
+        /// Nombre de la orden, sin la barra.
+        name: String,
+        /// Argumentos escritos después del nombre.
+        args: String,
+    },
     /// Abrir el mensaje en el editor externo.
     EditInput,
     /// Salir.
@@ -277,6 +284,8 @@ pub struct App {
     pub search: Option<(String, Option<usize>)>,
     /// Modo vi de la entrada, si está activado.
     pub vi: Option<crate::vi::Vi>,
+    /// Órdenes propias del proyecto, que se invocan como `/nombre`.
+    pub custom: Vec<pcode_skills::CustomCommand>,
 }
 
 /// Tokens en corto: `950`, `3.1k`, `1.2M`.
@@ -397,6 +406,7 @@ impl App {
             diff: None,
             search: None,
             vi: None,
+            custom: vec![],
         }
     }
 
@@ -419,11 +429,21 @@ impl App {
         if let Some(prefix) = self.input.strip_prefix('/')
             && !self.input.chars().any(char::is_whitespace)
         {
-            self.suggestions = crate::commands::matching(prefix, self.lang)
+            let mut sugeridas: Vec<String> = crate::commands::matching(prefix, self.lang)
                 .into_iter()
                 .take(8)
                 .map(|spec| format!("/{}", crate::commands::display_name(spec, self.lang)))
                 .collect();
+            for orden in &self.custom {
+                let sugerencia = format!("/{}", orden.name);
+                if sugeridas.len() >= 8 {
+                    break;
+                }
+                if orden.name.starts_with(prefix) && !sugeridas.contains(&sugerencia) {
+                    sugeridas.push(sugerencia);
+                }
+            }
+            self.suggestions = sugeridas;
             return;
         }
         self.suggestions = match self.mention_token() {
@@ -1158,6 +1178,19 @@ impl App {
                     ));
                     vec![]
                 }
+                // Una orden propia puede tapar a una externa del catálogo (p. ej. `revisar`); las internas mandan.
+                _ if self.custom.iter().any(|c| c.name == name) => {
+                    if self.busy {
+                        self.entries.push(Entry::Info(t(self.lang, "wait").into()));
+                        return vec![];
+                    }
+                    self.entries.push(Entry::User(text.clone()));
+                    self.busy = true;
+                    vec![Command::Custom {
+                        name: name.to_string(),
+                        args: arg.to_string(),
+                    }]
+                }
                 n if crate::commands::find(n).is_some_and(|c| c.external) => {
                     vec![Command::Extra {
                         name: crate::commands::find(n).unwrap().name.to_string(),
@@ -1366,6 +1399,52 @@ mod tests {
         assert_eq!(a.update(key(KeyCode::Char('x'))), vec![]);
         assert!(!a.help_open);
         assert_eq!(a.input, "");
+    }
+
+    fn orden_propia(name: &str) -> pcode_skills::CustomCommand {
+        pcode_skills::CustomCommand {
+            name: name.into(),
+            description: String::new(),
+            model: None,
+            plan: false,
+            template: "Revisa $ARGUMENTOS".into(),
+        }
+    }
+
+    #[test]
+    fn custom_tui_sugiere_orden_propia() {
+        let mut a = app();
+        a.custom = vec![orden_propia("revisar")];
+        typed(&mut a, "/rev");
+        assert!(a.suggestions.contains(&"/revisar".to_string()));
+    }
+
+    #[test]
+    fn custom_tui_envia_orden_propia() {
+        let mut a = app();
+        a.custom = vec![orden_propia("revisar")];
+        typed(&mut a, "/revisar a.rs");
+        assert_eq!(
+            a.update(key(KeyCode::Enter)),
+            vec![Command::Custom {
+                name: "revisar".into(),
+                args: "a.rs".into(),
+            }]
+        );
+        assert!(a.busy);
+        assert_eq!(a.entries.last(), Some(&Entry::User("/revisar a.rs".into())));
+    }
+
+    #[test]
+    fn custom_tui_desconocida_sigue_igual() {
+        let mut a = app();
+        typed(&mut a, "/nada");
+        assert!(a.update(key(KeyCode::Enter)).is_empty());
+        assert_eq!(
+            a.entries.last(),
+            Some(&Entry::Info(t(Lang::Es, "unknown").into()))
+        );
+        assert!(!a.busy);
     }
 
     #[test]

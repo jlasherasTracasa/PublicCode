@@ -41,6 +41,8 @@ pub struct TuiOptions {
     pub load_session: LoadSession,
     /// Resuelve las órdenes externas.
     pub extras: Extras,
+    /// Órdenes propias del proyecto
+    pub custom: Vec<pcode_skills::CustomCommand>,
 }
 
 /// Respuesta a una orden externa.
@@ -357,6 +359,7 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
     app.sessions = opts.sessions;
     app.keymap = opts.keymap;
     app.models = opts.models;
+    app.custom = opts.custom;
     let hist = opts.root.join(".pcode/historial.jsonl");
     app.history = crate::history::load(&hist);
     let mut load_session = opts.load_session;
@@ -580,6 +583,30 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                     Command::SetPlan(on) => {
                         if let Ok(mut a) = agent.try_lock() {
                             a.set_read_only(on);
+                        }
+                    }
+                    Command::Custom { name, args } => {
+                        if let Some(orden) = app.custom.iter().find(|c| c.name == name).cloned() {
+                            // Una orden `plan` deja el agente en solo lectura, como `Command::SetPlan(true)`.
+                            // Se aplica dentro del turno, con el agente ya bloqueado: así no hay forma
+                            // de que el turno empiece sin el modo puesto.
+                            let plan = orden.plan;
+                            if plan {
+                                app.plan = true;
+                            }
+                            let text = orden.expand(&args);
+                            let full = expand_message(&root, &text, &shell_context);
+                            shell_context.clear();
+                            let (agent, tx, h) = (agent.clone(), tx.clone(), history.clone());
+                            turn = Some(tokio::spawn(async move {
+                                let mut a = agent.lock().await;
+                                if plan {
+                                    a.set_read_only(true);
+                                }
+                                let r = a.run_turn(h, &full).await;
+                                drop(a);
+                                let _ = tx.send(Msg::Turn(text, r));
+                            }));
                         }
                     }
                     Command::Shell(cmd) => {
