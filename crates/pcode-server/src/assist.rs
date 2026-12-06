@@ -124,17 +124,63 @@ pub fn commit_prompt(root: &Path) -> WsResult<String> {
     Ok(s)
 }
 
-/// Prompt para revisar los cambios sin commit con una lista de mantenibilidad.
-pub fn review_prompt(root: &Path) -> WsResult<String> {
+/// Qué cambios se revisan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReviewTarget {
+    /// Todo lo que no está en un commit.
+    Worktree,
+    /// Solo lo preparado con `git add`.
+    Staged,
+    /// Los commits de la rama actual que no están en esa rama base.
+    Base(String),
+}
+
+/// Prompt para revisar los cambios de `target`.
+pub fn review_prompt_for(root: &Path, target: &ReviewTarget) -> WsResult<String> {
     if !is_git(root) {
         return Err("el proyecto no es un repositorio git".into());
     }
-    let diff = git(root, &["diff", "--no-color", "--no-ext-diff", "HEAD"])
-        .or_else(|_| git(root, &["diff", "--no-color", "--no-ext-diff"]))?;
-    if diff.trim().is_empty() {
+    let diff = match target {
+        ReviewTarget::Worktree => git(root, &["diff", "--no-color", "--no-ext-diff", "HEAD"])
+            .or_else(|_| git(root, &["diff", "--no-color", "--no-ext-diff"]))?,
+        ReviewTarget::Staged => {
+            let d = git(root, &["diff", "--no-color", "--no-ext-diff", "--cached"])?;
+            if d.trim().is_empty() {
+                return Err("no hay cambios preparados (git add) que revisar".into());
+            }
+            d
+        }
+        ReviewTarget::Base(rama) => {
+            let valida = !rama.is_empty()
+                && !rama.starts_with('-')
+                && rama
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'));
+            if !valida {
+                return Err("nombre de rama no válido".into());
+            }
+            let rango = format!("{rama}...HEAD");
+            let d = git(root, &["diff", "--no-color", "--no-ext-diff", &rango])?;
+            if d.trim().is_empty() {
+                return Err(format!("no hay cambios respecto a {rama}"));
+            }
+            d
+        }
+    };
+    if target == &ReviewTarget::Worktree && diff.trim().is_empty() {
         return Err("no hay cambios que revisar".into());
     }
-    Ok(format!(
+    Ok(prompt_revision(&diff))
+}
+
+/// Prompt para revisar los cambios sin commit con una lista de mantenibilidad.
+pub fn review_prompt(root: &Path) -> WsResult<String> {
+    review_prompt_for(root, &ReviewTarget::Worktree)
+}
+
+/// Texto del prompt de revisión con el diff ya obtenido.
+fn prompt_revision(diff: &str) -> String {
+    format!(
         "Revisa estos cambios como un revisor exigente antes del commit. Para cada problema di archivo, \
          línea, gravedad (🔴 bloquea, 🟡 conviene, 🔵 detalle) y el arreglo concreto. Revisa:\n\
          1. Errores y casos límite (None/null, vacíos, índices, errores sin tratar, concurrencia).\n\
@@ -144,9 +190,9 @@ pub fn review_prompt(root: &Path) -> WsResult<String> {
          5. Seguridad: secretos, entradas sin validar, órdenes o rutas construidas con datos externos.\n\
          Si está bien, dilo en una línea. Termina con un veredicto: listo para commit o no.\n\n\
          # Símbolos tocados\n{}\n\n# Diff\n```diff\n{}\n```\n",
-        touched_symbols(&diff).join("\n"),
-        clip(&diff, MAX_DIFF)
-    ))
+        touched_symbols(diff).join("\n"),
+        clip(diff, MAX_DIFF)
+    )
 }
 
 /// El símbolo más interno que contiene la línea `line` (desde 1).
@@ -506,6 +552,83 @@ mod tests {
         let p = review_prompt(r).unwrap();
         assert!(p.contains("Mantenibilidad") && p.contains("-    a + b"));
         assert!(p.contains("veredicto"));
+    }
+
+    /// Ejecuta `git -C <r> <args>` en el repositorio de prueba y exige éxito.
+    fn git_en(r: &Path, args: &[&str]) {
+        assert!(
+            Command::new("git")
+                .arg("-C")
+                .arg(r)
+                .args(args)
+                .output()
+                .unwrap()
+                .status
+                .success()
+        );
+    }
+
+    #[test]
+    fn revisar_staged_solo_lo_preparado() {
+        let d = repo();
+        let r = d.path();
+        std::fs::write(r.join("lib.rs"), "pub fn suma() {}\n").unwrap();
+        assert_eq!(
+            review_prompt_for(r, &ReviewTarget::Staged).unwrap_err(),
+            "no hay cambios preparados (git add) que revisar"
+        );
+        git_en(r, &["add", "lib.rs"]);
+        let p = review_prompt_for(r, &ReviewTarget::Staged).unwrap();
+        assert!(
+            p.contains("Mantenibilidad") && p.contains("+pub fn suma() {}"),
+            "{p}"
+        );
+    }
+
+    #[test]
+    fn revisar_respecto_a_una_rama() {
+        let d = repo();
+        let r = d.path();
+        git_en(r, &["branch", "base"]);
+        std::fs::write(r.join("lib.rs"), "pub fn suma() {}\n").unwrap();
+        git_en(r, &["add", "lib.rs"]);
+        git_en(r, &["commit", "-qm", "cambio nuevo"]);
+        let p = review_prompt_for(r, &ReviewTarget::Base("base".into())).unwrap();
+        assert!(p.contains("+pub fn suma() {}"), "{p}");
+    }
+
+    #[test]
+    fn revisar_rama_no_valida_es_error() {
+        let d = repo();
+        let r = d.path();
+        for mala in ["--output=x", ""] {
+            assert_eq!(
+                review_prompt_for(r, &ReviewTarget::Base(mala.into())).unwrap_err(),
+                "nombre de rama no válido"
+            );
+        }
+    }
+
+    #[test]
+    fn revisar_rama_sin_cambios_lo_dice() {
+        let d = repo();
+        let r = d.path();
+        git_en(r, &["branch", "base"]);
+        assert_eq!(
+            review_prompt_for(r, &ReviewTarget::Base("base".into())).unwrap_err(),
+            "no hay cambios respecto a base"
+        );
+    }
+
+    #[test]
+    fn revisar_worktree_sigue_igual() {
+        let d = repo();
+        let r = d.path();
+        std::fs::write(r.join("lib.rs"), "pub fn suma() {}\n").unwrap();
+        assert_eq!(
+            review_prompt(r).unwrap(),
+            review_prompt_for(r, &ReviewTarget::Worktree).unwrap()
+        );
     }
 
     #[test]
