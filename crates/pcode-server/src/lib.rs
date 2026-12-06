@@ -10,6 +10,7 @@ pub mod discard;
 pub mod flow_api;
 pub mod history;
 pub mod hunks;
+pub mod inline;
 pub mod lsp_apply;
 pub mod replace;
 pub mod roots;
