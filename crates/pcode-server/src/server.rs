@@ -843,6 +843,14 @@ fn str_param(p: &serde_json::Value, k: &str) -> String {
         .to_string()
 }
 
+/// Rechaza rutas que empiezan por `-`, para que no se confundan con opciones de git.
+fn ruta_sin_guion(rel: &str) -> Result<(), String> {
+    if rel.starts_with('-') {
+        return Err(format!("ruta no permitida: {rel}"));
+    }
+    Ok(())
+}
+
 fn ws_reply<T: serde::Serialize>(id: u64, r: Result<T, String>) -> Json<RpcResponse> {
     match r {
         Ok(v) => rpc_ok(id, serde_json::to_value(v).unwrap_or_default()),
@@ -1085,6 +1093,37 @@ async fn rpc(
             let r = blocking(move || crate::workspace::git_commit(&root, &msg)).await;
             st.emit(Event::FilesChanged {});
             ws_reply(id, r)
+        }
+        methods::GIT_CONFLICT => {
+            let (root, rel) = (st.repo.clone(), str_param(&p, "path"));
+            let r = blocking(move || {
+                ruta_sin_guion(&rel)?;
+                let f = crate::workspace::read(&root, &rel)?;
+                let segs = crate::conflicts::parse_conflicts(&f.content);
+                Ok(serde_json::json!({
+                    "conflicts": crate::conflicts::count_conflicts(&segs),
+                    "segments": segs
+                }))
+            })
+            .await;
+            ws_reply(id, r)
+        }
+        methods::GIT_RESOLVE_CONFLICT => {
+            let (root, rel) = (st.repo.clone(), str_param(&p, "path"));
+            let choices: Vec<String> = p
+                .get("choices")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let r = blocking(move || {
+                ruta_sin_guion(&rel)?;
+                let f = crate::workspace::read(&root, &rel)?;
+                let texto = crate::conflicts::resolve(&f.content, &choices)?;
+                crate::workspace::write(&root, &rel, &texto)?;
+                crate::workspace::git_stage(&root, std::slice::from_ref(&rel), true)
+            })
+            .await;
+            st.emit(Event::FilesChanged {});
+            ws_reply(id, r.map(|_| true))
         }
         methods::SESSION_SEND => {
             let sid = p.get("session").and_then(|v| v.as_i64()).unwrap_or(-1);
@@ -2036,6 +2075,82 @@ mod tests {
             false
         );
     }
+    #[tokio::test]
+    async fn rpc_conflictos_lee_y_resuelve() {
+        let dir = std::env::temp_dir().join(format!("pcode-conflictos-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let git = |args: &[&str]| {
+            let s = std::process::Command::new("git")
+                .arg("-C")
+                .arg(&dir)
+                .args(args)
+                .status()
+                .unwrap();
+            assert!(s.success(), "git {args:?} falló");
+        };
+        git(&["init", "-q"]);
+        git(&["config", "user.email", "t@t"]);
+        git(&["config", "user.name", "t"]);
+        std::fs::write(dir.join("a.txt"), "base\n").unwrap();
+        git(&["add", "--", "a.txt"]);
+        git(&["commit", "-q", "-m", "inicial"]);
+        let con_marcas = "a\n<<<<<<< HEAD\nuno\n=======\ndos\n>>>>>>> rama\nz\n";
+        std::fs::write(dir.join("a.txt"), con_marcas).unwrap();
+
+        let a = router(AppState::new(dir.clone(), "/bin/true".into(), None));
+        let (_, l) = call(
+            &a,
+            "git.conflict",
+            serde_json::json!({"path": "a.txt"}),
+            None,
+        )
+        .await;
+        assert_eq!(l["result"]["conflicts"], 1);
+        assert_eq!(l["result"]["segments"][1]["oursLabel"], "HEAD");
+        assert_eq!(l["result"]["segments"][1]["theirsLabel"], "rama");
+
+        let (_, l) = call(
+            &a,
+            "git.resolveConflict",
+            serde_json::json!({"path": "a.txt", "choices": []}),
+            None,
+        )
+        .await;
+        assert!(
+            l["error"]["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("se esperaban")
+        );
+        assert_eq!(
+            std::fs::read_to_string(dir.join("a.txt")).unwrap(),
+            con_marcas
+        );
+
+        let (_, l) = call(
+            &a,
+            "git.resolveConflict",
+            serde_json::json!({"path": "a.txt", "choices": ["theirs"]}),
+            None,
+        )
+        .await;
+        assert_eq!(l["result"], true);
+        assert_eq!(
+            std::fs::read_to_string(dir.join("a.txt")).unwrap(),
+            "a\ndos\nz\n"
+        );
+        let (_, l) = call(
+            &a,
+            "git.resolveConflict",
+            serde_json::json!({"path": "-x", "choices": []}),
+            None,
+        )
+        .await;
+        assert!(l["error"].is_object());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[tokio::test]
     async fn aprobaciones_por_rpc() {
         let (s, a) = app(None, "/bin/true");
