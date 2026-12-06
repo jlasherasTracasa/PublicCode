@@ -3,6 +3,7 @@ mod ask;
 mod backend_run;
 mod chat;
 mod doctor;
+mod exportar;
 mod ext_remote;
 mod flow_cmd;
 mod launcher;
