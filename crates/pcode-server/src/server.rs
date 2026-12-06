@@ -1094,6 +1094,34 @@ async fn rpc(
             st.emit(Event::FilesChanged {});
             ws_reply(id, r)
         }
+        methods::GIT_DISCARD => {
+            let (root, rel) = (st.repo.clone(), str_param(&p, "path"));
+            let hunk = p.get("hunk").and_then(|v| v.as_u64());
+            let r = blocking(move || match hunk {
+                Some(h) => crate::discard::discard_hunk(&root, &rel, h as usize),
+                None => crate::discard::discard_file(&root, &rel),
+            })
+            .await;
+            st.emit(Event::FilesChanged {});
+            ws_reply(id, r.map(|_| true))
+        }
+        methods::GIT_STASH => {
+            let (root, msg) = (st.repo.clone(), str_param(&p, "message"));
+            let r = blocking(move || crate::stash::stash_push(&root, &msg)).await;
+            st.emit(Event::FilesChanged {});
+            ws_reply(id, r)
+        }
+        methods::GIT_STASH_LIST => {
+            let root = st.repo.clone();
+            ws_reply(id, blocking(move || crate::stash::stash_list(&root)).await)
+        }
+        methods::GIT_STASH_POP => {
+            let root = st.repo.clone();
+            let index = p.get("index").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
+            let r = blocking(move || crate::stash::stash_pop(&root, index)).await;
+            st.emit(Event::FilesChanged {});
+            ws_reply(id, r)
+        }
         methods::GIT_CONFLICT => {
             let (root, rel) = (st.repo.clone(), str_param(&p, "path"));
             let r = blocking(move || {
@@ -1802,6 +1830,67 @@ mod tests {
         let st = r.status();
         let b = r.into_body().collect().await.unwrap().to_bytes();
         (st, serde_json::from_slice(&b).unwrap_or_default())
+    }
+
+    #[tokio::test]
+    async fn rpc_descartar_y_guardar_aparte() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().to_path_buf();
+        let git = |args: &[&str]| {
+            let ok = std::process::Command::new("git")
+                .args(args)
+                .current_dir(&root)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        git(&["init", "-q"]);
+        git(&["config", "user.email", "t@t"]);
+        git(&["config", "user.name", "t"]);
+        std::fs::write(root.join("a.txt"), "uno\n").unwrap();
+        git(&["add", "."]);
+        git(&["commit", "-qm", "inicio"]);
+        let a = router(AppState::new(root.clone(), "/bin/true".into(), None));
+        // Un cambio sin preparar se descarta y el archivo vuelve al commit.
+        std::fs::write(root.join("a.txt"), "dos\n").unwrap();
+        let (_, v) = call(
+            &a,
+            "git.discard",
+            serde_json::json!({"path": "a.txt"}),
+            None,
+        )
+        .await;
+        assert_eq!(v["result"], true, "{v}");
+        assert_eq!(
+            std::fs::read_to_string(root.join("a.txt")).unwrap(),
+            "uno\n"
+        );
+        // Otro cambio se guarda aparte, la lista tiene una entrada y se recupera.
+        std::fs::write(root.join("a.txt"), "tres\n").unwrap();
+        let (_, v) = call(
+            &a,
+            "git.stash",
+            serde_json::json!({"message": "prueba"}),
+            None,
+        )
+        .await;
+        assert!(v["error"].is_null(), "{v}");
+        assert_eq!(
+            std::fs::read_to_string(root.join("a.txt")).unwrap(),
+            "uno\n"
+        );
+        let (_, v) = call(&a, "git.stashList", serde_json::json!({}), None).await;
+        assert_eq!(v["result"].as_array().map(Vec::len), Some(1), "{v}");
+        let (_, v) = call(&a, "git.stashPop", serde_json::json!({"index": 0}), None).await;
+        assert!(v["error"].is_null(), "{v}");
+        assert_eq!(
+            std::fs::read_to_string(root.join("a.txt")).unwrap(),
+            "tres\n"
+        );
+        // Una ruta que sale del repositorio da error.
+        let (_, v) = call(&a, "git.discard", serde_json::json!({"path": "../x"}), None).await;
+        assert!(v["error"].is_object(), "{v}");
     }
 
     #[tokio::test]

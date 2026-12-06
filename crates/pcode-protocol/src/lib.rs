@@ -440,6 +440,14 @@ pub mod methods {
     pub const GIT_UNSTAGE: &str = "git.unstage";
     /// Commit de lo preparado: `{message}` → texto de git.
     pub const GIT_COMMIT: &str = "git.commit";
+    /// Descarta cambios sin preparar de un archivo o de un solo trozo: `{path, hunk?}` → `true`.
+    pub const GIT_DISCARD: &str = "git.discard";
+    /// Guarda los cambios aparte (stash): `{message?}` → texto de git.
+    pub const GIT_STASH: &str = "git.stash";
+    /// Lista los cambios guardados aparte: `{}` → `{index, message}[]`.
+    pub const GIT_STASH_LIST: &str = "git.stashList";
+    /// Recupera un cambio guardado aparte: `{index}` → texto de git.
+    pub const GIT_STASH_POP: &str = "git.stashPop";
     /// Bloques de conflicto de un archivo: `{path}` → `{segments, conflicts}`.
     pub const GIT_CONFLICT: &str = "git.conflict";
     /// Escribe el archivo resuelto y lo prepara: `{path, choices}` → `true`.
