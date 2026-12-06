@@ -6,6 +6,7 @@ pub mod blame;
 pub mod branches;
 pub mod debug;
 pub mod flow_api;
+pub mod history;
 pub mod hunks;
 pub mod roots;
 pub use pcode_tools::outline;
