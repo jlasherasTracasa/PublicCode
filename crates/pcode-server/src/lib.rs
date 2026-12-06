@@ -9,6 +9,7 @@ pub mod debug;
 pub mod flow_api;
 pub mod history;
 pub mod hunks;
+pub mod lsp_apply;
 pub mod roots;
 pub use pcode_tools::outline;
 mod server;
