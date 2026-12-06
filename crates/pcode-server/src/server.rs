@@ -1380,10 +1380,34 @@ async fn index(
     resp
 }
 
+/// Sirve un módulo JavaScript de Studio (`/studio/<nombre>`), si está registrado en `web_assets`.
+async fn studio_asset(
+    State(st): State<Arc<AppState>>,
+    headers: HeaderMap,
+    axum::extract::Path(name): axum::extract::Path<String>,
+) -> Response {
+    if !authorized(&st, &headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let Some((mime, cuerpo)) = crate::web_assets::asset(&name) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let mut resp = cuerpo.into_response();
+    let h = resp.headers_mut();
+    h.insert(header::CONTENT_TYPE, HeaderValue::from_static(mime));
+    h.insert(
+        "x-content-type-options",
+        HeaderValue::from_static("nosniff"),
+    );
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    resp
+}
+
 /// Construye el router.
 pub fn router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(index))
+        .route("/studio/{name}", get(studio_asset))
         .route("/rpc", post(rpc))
         .route("/eventos", get(eventos))
         .with_state(state)
@@ -1821,6 +1845,32 @@ mod tests {
         );
         let b = r.into_body().collect().await.unwrap().to_bytes();
         assert!(String::from_utf8_lossy(&b).contains("<title>PublicCode</title>"));
+    }
+    #[tokio::test]
+    async fn web_modulo_desconocido_404() {
+        let (_s, a) = app(None, "/bin/true");
+        let r = a
+            .oneshot(
+                Request::get("/studio/no_existe.js")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::NOT_FOUND);
+    }
+    #[tokio::test]
+    async fn web_modulo_sin_token_401() {
+        let (_s, a) = app(Some("tk"), "/bin/true");
+        let r = a
+            .oneshot(
+                Request::get("/studio/no_existe.js")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
     }
     #[tokio::test]
     async fn web_con_token_pone_cookie() {

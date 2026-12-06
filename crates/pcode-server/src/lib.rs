@@ -5,6 +5,7 @@ pub mod debug;
 pub use pcode_tools::outline;
 mod server;
 pub mod settings;
+pub mod web_assets;
 pub mod workspace;
 
 pub use approvals::ApprovalBroker;

@@ -2461,6 +2461,11 @@ async function inicio() {
   pintaSesiones(); pintaConversacion(); pintaPestanas(); muestra(); conecta(); estadoLspInicio(); cargaAjustes(false);
   if (innerWidth <= 900) vista("agente");
 }
+</script>
+<script type="module">
+// Módulos de Studio (crates/pcode-server/web/studio/<x>.js, servidos en /studio/<x>.js).
+// Una línea por módulo, antes de inicio():  import * as x from "/studio/x.js"; Studio.x = x;
+window.Studio = {};
 inicio();
 </script>
 </body>
