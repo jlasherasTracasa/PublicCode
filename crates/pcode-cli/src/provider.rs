@@ -1,9 +1,15 @@
 //! Elección del proveedor de modelos: `pcode.toml` primero y, si no hay, variables de entorno.
+use crate::wizard::{self, WizardOption};
 use anyhow::{Context, bail};
-use pcode_config::{Config, ProviderCfg};
+use pcode_config::edit::{set_defaults, update_file};
+use pcode_config::{Config, ProviderCfg, user_config_path};
+use pcode_models::discover::{LOCAL_CANDIDATES, detect_engines};
 use pcode_models::{
     AnthropicProvider, GeminiProvider, MockProvider, OpenAiCompatProvider, Provider, RetryProvider,
 };
+use pcode_server::settings::{ConfigPaths, PRESETS, save_provider};
+use std::io::{IsTerminal, Write};
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -163,8 +169,118 @@ pub fn build_provider(cfg: &Config, name: Option<&str>) -> anyhow::Result<Select
     }
     bail!(
         "no hay ningún modelo configurado: define ANTHROPIC_API_KEY, GEMINI_API_KEY u OPENAI_API_KEY, \
-         o añade un proveedor en pcode.toml (ver README, «Configuración»)"
+         o añade un proveedor en pcode.toml (ver README, «Configuración»), o ejecuta `pcode` en una terminal \
+         para abrir el asistente"
     )
+}
+
+/// Primer arranque: si no hay ningún modelo, configura solo un servidor local o, en una terminal, pregunta
+/// con el asistente; guarda la elección en `user_cfg`. Devuelve `true` si guardó algo.
+pub async fn first_run_setup(
+    cfg: &Config,
+    interactive: bool,
+    user_cfg: &std::path::Path,
+    input: &mut dyn std::io::BufRead,
+    out: &mut dyn std::io::Write,
+    candidates: &[(&str, &str, &str)],
+    timeout: std::time::Duration,
+) -> anyhow::Result<bool> {
+    if !cfg.providers.is_empty() || build_provider(cfg, None).is_ok() {
+        return Ok(false);
+    }
+    let found = detect_engines(candidates, timeout).await;
+    if let Some(opt) = wizard::auto_choice(&found) {
+        return guardar(&opt, user_cfg, out);
+    }
+    if !interactive {
+        return Ok(false);
+    }
+    let opts = wizard::wizard_options(&found, PRESETS);
+    let menu = |opts: &[WizardOption]| {
+        wizard::menu_text(opts, &|v| std::env::var(v).is_ok_and(|x| !x.is_empty()))
+    };
+    write!(out, "{}", menu(&opts))?;
+    let mut intentos = 0;
+    loop {
+        intentos += 1;
+        let mut linea = String::new();
+        if input.read_line(&mut linea)? == 0 {
+            bail!("no se eligió ningún modelo");
+        }
+        match wizard::parse_choice(&linea, opts.len()) {
+            Ok(i) => {
+                let opt = &opts[i];
+                guardar(opt, user_cfg, out)?;
+                if opt.needs_key && !std::env::var(&opt.input.key_env).is_ok_and(|v| !v.is_empty())
+                {
+                    writeln!(
+                        out,
+                        "Falta la clave: añade `export {}=…` a tu ~/.bashrc y vuelve a abrir pcode",
+                        opt.input.key_env
+                    )?;
+                }
+                return Ok(true);
+            }
+            Err(e) if intentos >= 3 => bail!("{e}"),
+            Err(e) => {
+                writeln!(out, "{e}")?;
+                write!(out, "{}", menu(&opts))?;
+            }
+        }
+    }
+}
+
+/// Guarda una opción del asistente como proveedor por defecto en `user_cfg` (sin claves: solo el nombre
+/// de la variable) y, si conoce la ventana de contexto, la fija. Escribe una línea de confirmación.
+fn guardar(opt: &WizardOption, user_cfg: &Path, out: &mut dyn Write) -> anyhow::Result<bool> {
+    let paths = ConfigPaths {
+        global: Some(user_cfg.to_path_buf()),
+        project: "pcode.toml".into(),
+    };
+    save_provider(&paths, "global", &opt.input, true).map_err(anyhow::Error::msg)?;
+    if let Some(c) = opt.context.filter(|c| *c >= 1000) {
+        update_file(user_cfg, |t| {
+            set_defaults(t, Some(&opt.input.name), Some(&opt.input.model), Some(c))
+        })
+        .context("no se pudo fijar el contexto del modelo")?;
+    }
+    writeln!(
+        out,
+        "Configurado {} (guardado en {})",
+        opt.label,
+        user_cfg.display()
+    )?;
+    Ok(true)
+}
+
+/// Carga la configuración y elige el proveedor; si no hay ninguno, primero el primer arranque.
+pub async fn build_provider_or_setup(
+    config: &Path,
+    name: Option<&str>,
+) -> anyhow::Result<(Config, Selected)> {
+    let (mut cfg, _) = Config::load_layered(config)?;
+    if name.is_none()
+        && let Some(user) = user_config_path()
+    {
+        let interactive = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+        let stdin = std::io::stdin();
+        let mut err = std::io::stderr();
+        let guardado = first_run_setup(
+            &cfg,
+            interactive,
+            &user,
+            &mut stdin.lock(),
+            &mut err,
+            LOCAL_CANDIDATES,
+            Duration::from_millis(400),
+        )
+        .await?;
+        if guardado {
+            cfg = Config::load_layered(config)?.0;
+        }
+    }
+    let sel = build_provider(&cfg, name)?;
+    Ok((cfg, sel))
 }
 
 /// Modelo a usar: `--modelo`, `PCODE_MODEL`, `[preferencias] modelo` (solo si el proveedor elegido
@@ -347,5 +463,200 @@ mod tests {
             s.contains("## Especificaciones") && s.contains("pagos («Pagos»)"),
             "{s}"
         );
+    }
+}
+
+#[cfg(test)]
+mod primer_arranque_tests {
+    use super::*;
+    use std::io::Cursor;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    /// Si alguna de estas variables está definida, el primer arranque no se puede probar aislado.
+    const VARS_DEL_ENTORNO: &[&str] = &[
+        "ANTHROPIC_API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "OPENAI_API_KEY",
+        "PCODE_MOCK_SCRIPT",
+    ];
+
+    fn entorno_limpio() -> bool {
+        VARS_DEL_ENTORNO
+            .iter()
+            .all(|v| std::env::var_os(v).is_none())
+    }
+
+    /// Servidor HTTP falso en 127.0.0.1 que responde siempre `cuerpo` como JSON.
+    async fn servidor_falso(cuerpo: &'static str) -> String {
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = l.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((mut c, _)) = l.accept().await {
+                let mut buf = vec![0u8; 4096];
+                let _ = c.read(&mut buf).await;
+                let r = format!(
+                    "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{cuerpo}",
+                    cuerpo.len()
+                );
+                let _ = c.write_all(r.as_bytes()).await;
+            }
+        });
+        format!("http://127.0.0.1:{port}/v1")
+    }
+
+    /// URL de un puerto que acaba de quedar libre (nadie escucha).
+    fn puerto_cerrado() -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        drop(l);
+        format!("http://127.0.0.1:{port}/v1")
+    }
+
+    #[tokio::test]
+    async fn primer_arranque_configura_solo_el_local() {
+        if !entorno_limpio() {
+            return;
+        }
+        let url =
+            servidor_falso(r#"{"data":[{"id":"qwen3","owned_by":"vllm","max_model_len":32768}]}"#)
+                .await;
+        let dir = tempfile::tempdir().unwrap();
+        let user = dir.path().join("pcode.toml");
+        let cand = [("vllm", "vLLM", url.as_str())];
+        let mut input = Cursor::new(Vec::new());
+        let mut out: Vec<u8> = Vec::new();
+        let r = first_run_setup(
+            &Config::default(),
+            false,
+            &user,
+            &mut input,
+            &mut out,
+            &cand,
+            Duration::from_millis(400),
+        )
+        .await
+        .unwrap();
+        assert!(r);
+        assert_eq!(input.position(), 0, "no debe leer la entrada");
+        let texto = std::fs::read_to_string(&user).unwrap();
+        assert!(texto.contains("[proveedores.vllm]"), "{texto}");
+        assert!(texto.contains("modelo = \"qwen3\""), "{texto}");
+        assert!(texto.contains("contexto_max = 32768"), "{texto}");
+    }
+
+    #[tokio::test]
+    async fn primer_arranque_asistente_elige_remoto() {
+        if !entorno_limpio() {
+            return;
+        }
+        let url = puerto_cerrado();
+        let dir = tempfile::tempdir().unwrap();
+        let user = dir.path().join("pcode.toml");
+        let cand = [("vllm", "vLLM", url.as_str())];
+        let mut input = Cursor::new(b"1\n".to_vec());
+        let mut out: Vec<u8> = Vec::new();
+        let r = first_run_setup(
+            &Config::default(),
+            true,
+            &user,
+            &mut input,
+            &mut out,
+            &cand,
+            Duration::from_millis(400),
+        )
+        .await
+        .unwrap();
+        assert!(r);
+        let salida = String::from_utf8(out).unwrap();
+        assert!(salida.contains("Elige uno"), "{salida}");
+        let texto = std::fs::read_to_string(&user).unwrap();
+        assert!(texto.contains("[proveedores.anthropic]"), "{texto}");
+    }
+
+    #[tokio::test]
+    async fn primer_arranque_reintenta_respuesta_mala() {
+        if !entorno_limpio() {
+            return;
+        }
+        let url = puerto_cerrado();
+        let dir = tempfile::tempdir().unwrap();
+        let user = dir.path().join("pcode.toml");
+        let cand = [("vllm", "vLLM", url.as_str())];
+        let mut input = Cursor::new(b"9\n1\n".to_vec());
+        let mut out: Vec<u8> = Vec::new();
+        let r = first_run_setup(
+            &Config::default(),
+            true,
+            &user,
+            &mut input,
+            &mut out,
+            &cand,
+            Duration::from_millis(400),
+        )
+        .await
+        .unwrap();
+        assert!(r);
+        let salida = String::from_utf8(out).unwrap();
+        assert!(salida.contains("elige un número"), "{salida}");
+    }
+
+    #[tokio::test]
+    async fn primer_arranque_sin_terminal_no_pregunta() {
+        if !entorno_limpio() {
+            return;
+        }
+        let url = puerto_cerrado();
+        let dir = tempfile::tempdir().unwrap();
+        let user = dir.path().join("pcode.toml");
+        let cand = [("vllm", "vLLM", url.as_str())];
+        let mut input = Cursor::new(b"1\n".to_vec());
+        let mut out: Vec<u8> = Vec::new();
+        let r = first_run_setup(
+            &Config::default(),
+            false,
+            &user,
+            &mut input,
+            &mut out,
+            &cand,
+            Duration::from_millis(400),
+        )
+        .await
+        .unwrap();
+        assert!(!r);
+        assert!(out.is_empty(), "{}", String::from_utf8_lossy(&out));
+        assert!(!user.exists());
+    }
+
+    #[tokio::test]
+    async fn primer_arranque_con_proveedor_no_hace_nada() {
+        if !entorno_limpio() {
+            return;
+        }
+        let url = puerto_cerrado();
+        let dir = tempfile::tempdir().unwrap();
+        let user = dir.path().join("pcode.toml");
+        let cand = [("vllm", "vLLM", url.as_str())];
+        let cfg = Config::from_str(
+            "[proveedores.ollama]\ntipo = \"openai-compatible\"\nurl = \"http://127.0.0.1:1/v1\"\n",
+        )
+        .unwrap();
+        let mut input = Cursor::new(Vec::new());
+        let mut out: Vec<u8> = Vec::new();
+        let inicio = std::time::Instant::now();
+        let r = first_run_setup(
+            &cfg,
+            true,
+            &user,
+            &mut input,
+            &mut out,
+            &cand,
+            Duration::from_millis(400),
+        )
+        .await
+        .unwrap();
+        assert!(!r);
+        assert!(inicio.elapsed() < Duration::from_secs(1));
+        assert!(!user.exists());
     }
 }

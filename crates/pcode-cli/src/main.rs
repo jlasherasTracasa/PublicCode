@@ -6,6 +6,7 @@ mod doctor;
 mod exportar;
 mod ext_remote;
 mod flow_cmd;
+mod i18n;
 mod launcher;
 mod output;
 mod provider;
@@ -17,6 +18,7 @@ mod sesiones;
 mod spec_cmd;
 mod tui_extras;
 mod update;
+mod wizard;
 
 use clap::{Parser, Subcommand};
 
@@ -92,6 +94,9 @@ enum Cmd {
     /// Extensiones de VS Code (solo temas, fragmentos y lenguajes; nada ejecutable).
     #[command(subcommand)]
     Extensiones(ExtCmd),
+    /// Instrucciones de los agentes: AGENTS.md es la fuente única.
+    #[command(subcommand)]
+    Instrucciones(InstrCmd),
     /// Trabaja en otro equipo por SSH: Studio (o la TUI, o el IDE) con lo pesado en el servidor.
     Remoto(remote::RemoteArgs),
     /// Servidores MCP configurados y las tools que aporta cada uno.
@@ -174,7 +179,8 @@ async fn main() -> anyhow::Result<()> {
             eprintln!("pcoded: http://{host}:{puerto}/?t={token}");
             if !escuchar.is_loopback() {
                 eprintln!(
-                    "aviso: escuchando fuera de loopback sin TLS; úsalo solo en una red de confianza o tras un túnel (WireGuard, Tailscale)"
+                    "{}",
+                    i18n::t(pcode_tui::i18n::Lang::from_env(), "daemon.no_tls")
                 );
             }
             pcode_server::serve(st, std::net::SocketAddr::new(escuchar, puerto)).await?;
@@ -198,7 +204,8 @@ async fn main() -> anyhow::Result<()> {
             apply_lsp_config(&st);
             let l = tokio::net::TcpListener::bind(("127.0.0.1", puerto)).await?;
             let url = format!("http://{}/?t={token}", l.local_addr()?);
-            eprintln!("PublicCode Studio: {url}\n(Ctrl+C para cerrar)");
+            let close = i18n::t(pcode_tui::i18n::Lang::from_env(), "studio.close_hint");
+            eprintln!("PublicCode Studio: {url}\n{close}");
             if !no_open {
                 open_browser(&url);
             }
@@ -279,6 +286,7 @@ async fn main() -> anyhow::Result<()> {
             };
             std::process::exit(ext_cmd(c)?)
         }
+        Some(Cmd::Instrucciones(c)) => std::process::exit(instr_cmd(c)?),
         Some(Cmd::Remoto(a)) => std::process::exit(remote::remote(a).await?),
         Some(Cmd::Mcp { config }) => std::process::exit(doctor::mcp_cmd(&config).await?),
         Some(Cmd::Doctor { config }) => std::process::exit(doctor::doctor(&config)),
@@ -340,6 +348,43 @@ fn apply_lsp_config(st: &pcode_server::AppState) {
                 .map(|(k, l)| (k, l.command))
                 .collect(),
         );
+    }
+}
+
+/// Subórdenes de `pcode instrucciones`.
+#[derive(Debug, Subcommand)]
+enum InstrCmd {
+    /// Genera GEMINI.md y .github/copilot-instructions.md desde AGENTS.md y garantiza que CLAUDE.md lo importa.
+    Sincronizar {
+        /// No escribe: solo informa de los archivos desfasados (código 1 si los hay).
+        #[arg(long = "comprobar")]
+        check: bool,
+    },
+}
+
+/// Ejecuta `pcode instrucciones`; devuelve el código de salida (1 si `--comprobar` encuentra desfases).
+fn instr_cmd(c: InstrCmd) -> anyhow::Result<i32> {
+    match c {
+        InstrCmd::Sincronizar { check } => {
+            let desfasados = pcode_skills::sync_instructions(&std::env::current_dir()?, check)?;
+            if check {
+                if desfasados.is_empty() {
+                    println!("Todo al día.");
+                    return Ok(0);
+                }
+                for f in &desfasados {
+                    println!("✗ {} está desfasado", f.display());
+                }
+                return Ok(1);
+            }
+            if desfasados.is_empty() {
+                println!("Todo al día.");
+            }
+            for f in &desfasados {
+                println!("✓ {}", f.display());
+            }
+            Ok(0)
+        }
     }
 }
 

@@ -461,6 +461,11 @@
   /* ───────── Ajustes de modelos ───────── */
   .ajustes { position: absolute; inset: 0; overflow: auto; background: var(--fondo); padding: 24px 20px 60px; }
   .ajustes .contenedor { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .tablero { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; }
+  .columna { background: var(--superficie-3); border-radius: 10px; padding: 8px; min-height: 120px; }
+  .columna .cabecera { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--texto-2); }
+  .tarjeta { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 8px; border-radius: 8px; }
+  .tarjeta:focus-visible { outline: 2px solid var(--primario); }
   .aj-heroe { border-radius: 26px; padding: 24px 28px; color: #fff; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
               background: radial-gradient(110% 160% at 100% 0%, #7c6cff 0%, transparent 55%), linear-gradient(135deg, var(--barra-a), var(--barra-b)); box-shadow: var(--sombra-2); }
   .aj-heroe .ic { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 28px; flex: none; }
@@ -756,6 +761,7 @@
       <div id="binario" class="binario oculto">Archivo binario: no se puede editar aquí.</div>
       <div id="documento" class="documento oculto"></div>
       <div id="ajustes" class="ajustes oculto" aria-label="Ajustes"></div>
+      <div id="vista-flujo" class="ajustes oculto" aria-label="Centro de control"></div>
       <div id="vista-spec" class="ajustes oculto" aria-label="Especificación"></div>
     </div>
     <section id="terminal" class="terminal" aria-label="Terminal">
@@ -814,7 +820,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const ESTADOS = { running: "En marcha", waitingApproval: "Esperando aprobación", done: "Lista", failed: "Fallida", stuck: "Atascada", cancelled: "Detenida" };
-const S = { tabs: [], activa: null, abiertas: new Set([""]), gitFiles: [], sesiones: [], sesion: null, trans: {}, aprob: [], vivo: {}, terminal: null, todos: null, historial: [], hIdx: -1 };
+const S = { tabs: [], activa: null, abiertas: new Set([""]), gitFiles: [], sesiones: [], sesion: null, trans: {}, aprob: [], vivo: {}, terminal: null, todos: null, historial: [], hIdx: -1, flujo: { tasks: [], needs: [], foco: { col: 0, row: 0 } } };
 
 async function rpc(method, params) {
   const r = await fetch("/rpc", { method: "POST", headers: { "content-type": "application/json" },
@@ -892,7 +898,7 @@ function pintaPestanas() {
     const b = el("div", "pestana" + (t.id === S.activa ? " activa" : "") + (t.dirty ? " sucia" : ""));
     b.setAttribute("role", "tab"); b.tabIndex = 0; b.title = t.path;
     if (t.kind === "file") { const dot = insignia(base(t.path)); dot.className = "punto"; dot.textContent = ""; b.append(dot); }
-    b.append(el("span", "", t.kind === "ajustes" ? "⚙ Ajustes" : t.kind === "spec" ? "◇ " + t.name : t.kind === "doc" ? "✦ " + t.path : (t.kind === "diff" ? "± " : "") + base(t.path)));
+    b.append(el("span", "", t.kind === "ajustes" ? "⚙ Ajustes" : t.kind === "flujo" ? "▦ Centro de control" : t.kind === "spec" ? "◇ " + t.name :t.kind === "doc" ? "✦ " + t.path : (t.kind === "diff" ? "± " : "") + base(t.path)));
     const x = el("button", "cerrar"); x.title = "Cerrar (Ctrl+W)"; x.append(el("span", "", "×"));
     x.onclick = (e) => { e.stopPropagation(); cierra(t.id); };
     b.append(x);
@@ -911,6 +917,7 @@ function muestra() {
   $("documento").classList.toggle("oculto", !t || t.kind !== "doc");
   $("ajustes").classList.toggle("oculto", !t || t.kind !== "ajustes");
   if (t && t.kind === "ajustes") pintaAjustes();
+  $("vista-flujo").classList.toggle("oculto", !t || t.kind !== "flujo"); if (t && t.kind === "flujo") pintaFlujo();
   $("vista-spec").classList.toggle("oculto", !t || t.kind !== "spec");
   if (t && t.kind === "spec") pintaSpec(t);
   if (t && t.kind === "doc") pintaDocumento(t);
@@ -1569,6 +1576,7 @@ const ORDENES = [
   ["Actividad del agente", "Ctrl Mayús Y", () => panel("actividad")],
   ["Memoria del proyecto: ver y editar", "", () => abreMemoria()],
   ["Ajustes: modelos y proveedores", "Ctrl ,", () => abreAjustes()],
+  ["Flujo: centro de control", "", () => abreFlujo()],
   ["Especificaciones: ver y avanzar", "Ctrl Mayús K", exigeSpecs(() => panel("specs"))],
   ["Especificación nueva", "", exigeSpecs(() => nuevaSpec())],
   ["Desarrollo: activar o desactivar las especificaciones", "", () => ajusteRpc("settings.setDevelopment", { specs: !S.ajustes?.specsMode }, S.ajustes?.specsMode ? "Programación tradicional" : "Desarrollo con especificaciones activado")],
@@ -1946,6 +1954,60 @@ function logoProv(name, kind) {
 }
 const NOMBRE_TIPO = { anthropic: "Anthropic", gemini: "Gemini", "openai-compatible": "OpenAI-compatible" };
 S.ajustes = null; S.detectados = null; S.pruebas = {};
+/* ───────── Centro de control (flujo de tareas) ───────── */
+async function abreFlujo() {
+  const ya = S.tabs.find((t) => t.kind === "flujo");
+  if (ya) activa(ya.id); else { S.tabs.push({ id: "flujo", kind: "flujo", path: "Centro de control" }); activa("flujo"); }
+  await cargaFlujo();
+}
+async function cargaFlujo() {
+  try {
+    const r = await rpc("flow.status");
+    S.flujo.tasks = r.tasks || [];
+    S.flujo.needs = r.needsCoordinator || [];
+    pintaFlujo();
+  } catch (e) {
+    $("vista-flujo").replaceChildren(el("div", "vacio", "No hay ningún flujo en marcha: " + e.message));
+  }
+}
+/** Pinta el tablero: solo muestra el estado que llega del demonio; el foco es la tarjeta con tabIndex 0. */
+function pintaFlujo() {
+  const vista = $("vista-flujo");
+  const teniaFoco = vista.contains(document.activeElement);
+  const { COLUMNS, board } = Studio.tablero;
+  const b = board(S.flujo.tasks);
+  const col = Math.min(S.flujo.foco.col, COLUMNS.length - 1);
+  const row = Math.min(S.flujo.foco.row, Math.max(0, b[COLUMNS[col][0]].length - 1));
+  S.flujo.foco = { col, row };
+  vista.replaceChildren(el("h2", "", "Centro de control"));
+  if (!S.flujo.tasks.length) { vista.append(el("div", "vacio", "El flujo no tiene tareas todavía.")); return; }
+  const grid = el("div", "tablero");
+  grid.setAttribute("role", "grid");
+  COLUMNS.forEach(([clave, etiqueta], c) => {
+    const celda = el("div", "columna");
+    celda.setAttribute("role", "gridcell");
+    celda.append(el("div", "cabecera", etiqueta + " · " + b[clave].length));
+    b[clave].forEach((task, r) => {
+      const tarjeta = el("button", "tarjeta");
+      tarjeta.type = "button";
+      tarjeta.tabIndex = c === col && r === row ? 0 : -1;
+      tarjeta.setAttribute("aria-label", task.id + ", " + etiqueta);
+      const espera = S.flujo.needs.includes(task.id) ? " · espera al coordinador" : "";
+      tarjeta.append(el("b", "", task.id), el("span", "", task.state + espera), el("span", "", "intento " + task.attempts));
+      celda.append(tarjeta);
+    });
+    grid.append(celda);
+  });
+  vista.append(grid);
+  if (teniaFoco) vista.querySelector('[tabindex="0"]')?.focus();
+}
+$("vista-flujo").addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+  const { foco } = S.flujo;
+  S.flujo.foco = Studio.tablero.moveFocus(Studio.tablero.board(S.flujo.tasks), foco.col, foco.row, e.key);
+  e.preventDefault();
+  pintaFlujo();
+});
 async function abreAjustes() {
   const ya = S.tabs.find((t) => t.kind === "ajustes");
   if (ya) activa(ya.id); else { S.tabs.push({ id: "ajustes", kind: "ajustes", path: "Ajustes" }); activa("ajustes"); }
@@ -2434,6 +2496,7 @@ function conecta() {
         }
         break;
       case "filesChanged": alCambiarArchivos(); break;
+      case "taskUpdated": S.flujo.tasks = Studio.tablero.upsertTask(S.flujo.tasks, e.task); if (tabActiva()?.kind === "flujo") pintaFlujo(); break;
       case "turnFinished":
         if (e.changes.length) { (S.trans[e.session] ||= []).push({ tipo: "cambios", changes: e.changes }); if (e.session === S.sesion) pintaConversacion(); }
         if (!$("p-actividad").classList.contains("oculto")) pintaActividad();
@@ -2463,6 +2526,7 @@ async function inicio() {
 // Una línea por módulo, antes de inicio():  import * as x from "/studio/x.js"; Studio.x = x;
 window.Studio = {};
 import * as difusa from "/studio/difusa.js"; Studio.difusa = difusa;
+import * as tablero from "/studio/tablero.js"; Studio.tablero = tablero;
 inicio();
 </script>
 </body>

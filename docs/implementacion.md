@@ -132,19 +132,19 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|---|
 | F0 Fundaciones | 8 | 0 | 0 | 2 | 1 | 0 | 11 |
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
-| F2 Backends, sandbox, skills y MCP | 19 | 0 | 0 | 8 | 16 | 0 | 43 |
+| F2 Backends, sandbox, skills y MCP | 22 | 0 | 0 | 7 | 14 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
-| F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
+| F5 Interfaces | 34 | 11 | 1 | 8 | 14 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
-| F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 89 | 1 | 0 | 47 | 86 | 0 | 223 |
+| F7 Endurecimiento | 4 | 0 | 0 | 0 | 2 | 0 | 6 |
+| F8 1.x: editor, agente y plataforma | 116 | 1 | 0 | 40 | 66 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 319 | 12 | 1 | 85 | 208 | 7 | 632 |
+| **Total** | 356 | 12 | 1 | 76 | 180 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,11 +152,11 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
-| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 87 | 1 | 138 | 0 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 6 | 27 | 0 | 30 | 3 |
+| **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 30 | 0 | 42 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 44 | 69 | 1 | 114 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
-| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 32 | 0 | 38 | 6 |
+| **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
 ### Qué se puede empezar ahora
@@ -166,13 +166,12 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | 43 |
-| [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | 3 |
+| [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | 41 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
-| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
-| [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
+| [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | 1 |
 | [F5.17e-skills-studio](../tareas/F5.17e-skills-studio.md) | Studio: pestaña «Skills» con las tres listas, el `SKILL.md` y la exportación | haiku | M | 1.4 | 1 |
+| [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | 1 |
 | [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | 10 |
 | [F12.04b-politica-gestionada-run](../tareas/F12.04b-politica-gestionada-run.md) | CLI: `pcode run` aplica la política gestionada como capa base y comprueba el modelo | haiku | M | 1.5 | 10 |
 | [F2.19b-proxy-connect](../tareas/F2.19b-proxy-connect.md) | Proxy de salida: servidor en socket Unix con túnel CONNECT y aviso de cada decisión | haiku | M | 1.5 | 7 |
@@ -182,16 +181,17 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F2.05a-sandbox-limites](../tareas/F2.05a-sandbox-limites.md) | Límites de recursos del proceso de la sandbox (`setrlimit`) | haiku | S | 1.5 | 2 |
 | [F2.05b-sandbox-seccomp](../tareas/F2.05b-sandbox-seccomp.md) | Seccomp: filtro que devuelve EPERM en las syscalls peligrosas | haiku | M | 1.5 | 2 |
 | [F5.20a-llavero-referencias](../tareas/F5.20a-llavero-referencias.md) | `pcode-config`: trait `SecretStore`, almacén en memoria y sustitución de `{llavero:nombre}` | haiku | S | 1.5 | 2 |
-| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | 2 |
-| [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | 2 |
 | [F12.05a-auditoria-exportar-nucleo](../tareas/F12.05a-auditoria-exportar-nucleo.md) | Auditoría: leer las entradas y exportarlas a JSON o CSV (núcleo) | haiku | S | 1.5 | 2 |
+| [F8.50b-sesion-web-servidor](../tareas/F8.50b-sesion-web-servidor.md) | Enlace de un solo uso: `index` canjea el token, `authorized` acepta la cookie de sesión y `pcode studio` lo activa | haiku | M | 1.5 | 1 |
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
-| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
-| [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
+| [F8.06c-lsp-formato-api](../tareas/F8.06c-lsp-formato-api.md) | API: método `lsp.format` (devuelve el texto formateado) | haiku | S | 1.6 | 6 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
+| [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | 4 |
+| [F8.14f-tests-studio](../tareas/F8.14f-tests-studio.md) | Studio: panel «Tests» que descubre, ejecuta y marca ✓ ✗ | haiku | M | 1.6 | 4 |
+| [F9.31a-ide-reemplazar-en-proyecto-nucleo](../tareas/F9.31a-ide-reemplazar-en-proyecto-nucleo.md) | IDE: reemplazar un texto en una lista de archivos, con lectura y escritura inyectadas (lógica pura) | haiku | S | 1.6 | 4 |
 
-…y 60 más.
+…y 51 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -278,9 +278,9 @@ El estado se calcula solo (ver «Estados»).
 | [F2.16-mcp-servidor](../tareas/F2.16-mcp-servidor.md) | Servidor MCP (stdio) con las tools de PublicCode filtradas por la política: `pcode mcp --servir` | haiku | S | 1.8 | F2.03, F1.18, F1.11, F2.16a, F2.16b | bloqueada |
 | [F2.16a-mcp-servidor-nucleo](../tareas/F2.16a-mcp-servidor-nucleo.md) | Crate `pcode-mcp`: `McpServer` responde initialize, tools/list y tools/call aplicando la política | haiku | M | 1.8 | F1.11, F1.13 | lista |
 | [F2.16b-mcp-servidor-cli](../tareas/F2.16b-mcp-servidor-cli.md) | `pcode mcp --servir [--politica <toml>]`: arrancar el servidor MCP por stdio | haiku | S | 1.8 | F2.16a | bloqueada |
-| [F2.17-sincronizar-instrucciones](../tareas/F2.17-sincronizar-instrucciones.md) | `pcode instrucciones sincronizar`: AGENTS.md → CLAUDE.md, GEMINI.md, copilot-instructions | haiku | S | 1.4 | F2.17a, F2.17b | bloqueada |
-| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | F2.14 | lista |
-| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | bloqueada |
+| [F2.17-sincronizar-instrucciones](../tareas/F2.17-sincronizar-instrucciones.md) | `pcode instrucciones sincronizar`: AGENTS.md → CLAUDE.md, GEMINI.md, copilot-instructions | haiku | S | 1.4 | F2.17a, F2.17b | hecha |
+| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | F2.14 | hecha |
+| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | hecha |
 | [F2.18-cli-backend-sandbox](../tareas/F2.18-cli-backend-sandbox.md) | CLI: `pcode run --backend X --sandbox N1` y `pcode sandbox …` | haiku | — | — | F2.07, F2.08, F2.09, F2.10, F2.12 | hecha |
 | [F2.19-proxy-salida](../tareas/F2.19-proxy-salida.md) | `pcode-netproxy`: proxy CONNECT en socket Unix con lista de dominios y auditoría | haiku | S | 1.5 | F2.19a, F2.19b, F2.19c | bloqueada |
 | [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | F2.03 | hecha |
@@ -396,23 +396,23 @@ El estado se calcula solo (ver «Estados»).
 | [F5.12-ui-base](../tareas/F5.12-ui-base.md) | `apps/ui`: base React + TypeScript + Vite, tema, i18n y `Transport` (http y mock) | haiku | — | — | F5.01 | sustituida |
 | [F5.13-ui-chat](../tareas/F5.13-ui-chat.md) | UI: lista de sesiones y chat con transcripción en vivo | haiku | — | — | F5.12, F5.02 | sustituida |
 | [F5.14-ui-revision](../tareas/F5.14-ui-revision.md) | UI: revisión de cambios (diff unificado y lado a lado) y cola de aprobaciones | haiku | S | 1.6 | F5.03, F8.01, F5.14a, F5.14b, F5.14c, F5.14d, F5.14e | bloqueada |
-| [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | F5.03 | lista |
-| [F5.14b-aprobaciones-recordar-api](../tareas/F5.14b-aprobaciones-recordar-api.md) | API: `approvals.decide` acepta `remember` | haiku | S | 1.6 | F5.14a | bloqueada |
+| [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | F5.03 | hecha |
+| [F5.14b-aprobaciones-recordar-api](../tareas/F5.14b-aprobaciones-recordar-api.md) | API: `approvals.decide` acepta `remember` | haiku | S | 1.6 | F5.14a | lista |
 | [F5.14c-diff-js](../tareas/F5.14c-diff-js.md) | Studio: módulo `diff.js` (parsear un diff unificado y emparejarlo lado a lado, puro) | haiku | M | 1.6 | F8.01 | hecha |
 | [F5.14d-diff-lado-a-lado-studio](../tareas/F5.14d-diff-lado-a-lado-studio.md) | Studio: ver los diffs lado a lado o unificados, con números de línea | haiku | M | 1.6 | F5.14c | lista |
 | [F5.14e-aprobaciones-recordar-studio](../tareas/F5.14e-aprobaciones-recordar-studio.md) | Studio: botón «Permitir y recordar» y procedencia en las aprobaciones | haiku | S | 1.6 | F5.14b, F8.01 | bloqueada |
 | [F5.15-ui-centro-control](../tareas/F5.15-ui-centro-control.md) | UI: centro de control multiagente (tablero de tareas, árbol de agentes, registro en vivo) | haiku | S | 1.4 | F5.04, F8.01, F5.15a, F5.15b, F5.15c | bloqueada |
-| [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | F8.01 | lista |
-| [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | F5.15a, F5.04 | bloqueada |
-| [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | F5.15b | bloqueada |
+| [F5.15a-tablero-js](../tareas/F5.15a-tablero-js.md) | Studio: módulo `tablero.js` (columnas del flujo, árbol de agentes y foco por teclado, puro) | haiku | M | 1.4 | F8.01 | hecha |
+| [F5.15b-centro-control-tablero](../tareas/F5.15b-centro-control-tablero.md) | Studio: pestaña «Centro de control» con el tablero de tareas del flujo en vivo | haiku | M | 1.4 | F5.15a, F5.04 | hecha |
+| [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | F5.15b | lista |
 | [F5.16-ui-ajustes](../tareas/F5.16-ui-ajustes.md) | UI y demonio: ajustes de backends (detección e inicio de sesión), proveedores, tema e idioma | haiku | — | — | F5.13 | sustituida |
 | [F5.17-ui-skills-banco](../tareas/F5.17-ui-skills-banco.md) | UI: gestor de skills y gráficas del banco | haiku | S | 1.4 | F2.14, F8.01, F5.17a, F5.17b, F5.17c, F5.17d, F5.17e, F5.17f | bloqueada |
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | F2.14 | hecha |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | F5.02 | hecha |
 | [F5.17c-skills-banco-api](../tareas/F5.17c-skills-banco-api.md) | API: `skills.list`, `skills.export` y `bench.summary` | haiku | S | 1.4 | F5.17a, F5.17b | hecha |
-| [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | F8.01 | lista |
+| [F5.17d-banco-js](../tareas/F5.17d-banco-js.md) | Studio: módulo `banco.js` (porcentajes, barras y formato de tokens, puro) | haiku | S | 1.4 | F8.01 | hecha |
 | [F5.17e-skills-studio](../tareas/F5.17e-skills-studio.md) | Studio: pestaña «Skills» con las tres listas, el `SKILL.md` y la exportación | haiku | M | 1.4 | F5.17c, F8.01 | lista |
-| [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | F5.17c, F5.17d | bloqueada |
+| [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | F5.17c, F5.17d | lista |
 | [F5.18-escritorio-base](../tareas/F5.18-escritorio-base.md) | `apps/desktop`: Tauri 2 con `apps/ui`, `pcoded` como sidecar y transporte Tauri | haiku | — | — | F5.12, F5.05 | sustituida |
 | [F5.19-escritorio-sistema](../tareas/F5.19-escritorio-sistema.md) | Escritorio: bandeja con estado, notificaciones nativas, enlaces `pcode://` y arranque con el sistema | haiku | — | — | F5.18, F5.03 | descartada |
 | [F5.20-escritorio-credenciales](../tareas/F5.20-escritorio-credenciales.md) | Claves en el llavero del sistema: `{llavero:nombre}` en la configuración y `pcode secreto` | haiku | S | 1.5 | F5.18, F1.01, F5.20a, F5.20b | bloqueada |
@@ -468,7 +468,7 @@ El estado se calcula solo (ver «Estados»).
 |---|---|---|---|---|---|---|
 | [F7.01-redteam-skills](../tareas/F7.01-redteam-skills.md) | Red teaming de skills: exfiltración, instalación de paquetes y órdenes ocultas | haiku | S | 1.5 | F7.01a, F7.01b, F7.01c | bloqueada |
 | [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | F2.15 | hecha |
-| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | F7.01a | lista |
+| [F7.01b-redteam-skills-fixtures](../tareas/F7.01b-redteam-skills-fixtures.md) | Red team: skills maliciosas de ejemplo contra `lint_security` | haiku | S | 1.5 | F7.01a | hecha |
 | [F7.01c-redteam-skills-efecto](../tareas/F7.01c-redteam-skills-efecto.md) | Red team: los ataques de una skill no tienen efecto fuera de la mini sandbox | haiku | M | 1.5 | F2.20, F7.01b, F12.08 | bloqueada |
 | [F7.02-evals-inyeccion](../tareas/F7.02-evals-inyeccion.md) | Evals de inyección indirecta, envenenamiento de repo y seguridad operativa | coordinador | — | — | F1.26, F0.06 | hecha |
 | [F7.03-release](../tareas/F7.03-release.md) | Release 1.0: guía de usuario, CHANGELOG, procedencia firmada y versión 1.0.0 | coordinador | — | — | F7.02, F0.08, F5.35, F2.21 | hecha |
@@ -484,8 +484,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.02-editor-plegado-minimapa](../tareas/F8.02-editor-plegado-minimapa.md) | Editor: plegado de código por sangría y minimapa | haiku | S | 1.6 | F8.01, F8.02a, F8.02b, F8.02c, F8.02d | bloqueada |
 | [F8.02a-plegado-nucleo](../tareas/F8.02a-plegado-nucleo.md) | Plegado: rangos por sangría y proyección del texto (módulo puro `plegado.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.02b-plegado-cableado](../tareas/F8.02b-plegado-cableado.md) | Plegado: triángulos en el margen, Ctrl+Mayús+[ y ], y vista plegada de solo lectura | haiku | M | 1.6 | F8.02a | lista |
-| [F8.02c-minimapa-nucleo](../tareas/F8.02c-minimapa-nucleo.md) | Minimapa: filas, zona visible y línea de un clic (módulo puro `minimapa.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.02d-minimapa-cableado](../tareas/F8.02d-minimapa-cableado.md) | Minimapa: canvas a la derecha del editor con la zona visible y clic para saltar | haiku | S | 1.6 | F8.02c | bloqueada |
+| [F8.02c-minimapa-nucleo](../tareas/F8.02c-minimapa-nucleo.md) | Minimapa: filas, zona visible y línea de un clic (módulo puro `minimapa.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.02d-minimapa-cableado](../tareas/F8.02d-minimapa-cableado.md) | Minimapa: canvas a la derecha del editor con la zona visible y clic para saltar | haiku | S | 1.6 | F8.02c | lista |
 | [F8.03-editor-multicursor](../tareas/F8.03-editor-multicursor.md) | Editor: multicursor (Alt+clic, Ctrl+D) y selección en columna | haiku | S | 1.6 | F8.01, F8.03a, F8.03b, F8.03c | bloqueada |
 | [F8.03a-multicursor-nucleo](../tareas/F8.03a-multicursor-nucleo.md) | Multicursor: apariciones, edición en varios rangos y cursores en columna (módulo puro `multicursor.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.03b-multicursor-cableado](../tareas/F8.03b-multicursor-cableado.md) | Multicursor: Ctrl+D, Ctrl+Mayús+L, capa de cursores y edición en todos a la vez | haiku | M | 1.6 | F8.03a | lista |
@@ -494,8 +494,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.04a-comparar-nucleo](../tareas/F8.04a-comparar-nucleo.md) | Comparar: diff por líneas y filas para dos columnas (módulo puro `comparar.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.04b-git-show](../tareas/F8.04b-git-show.md) | Comparar: `git_show` en `workspace.rs` y método `git.show` de la API | haiku | S | 1.6 | F5.35 | lista |
 | [F8.04c-comparar-cableado](../tareas/F8.04c-comparar-cableado.md) | Comparar: «Comparar con el archivo abierto» y «Comparar con HEAD» en el explorador, en dos columnas | haiku | M | 1.6 | F8.04a, F8.04b | bloqueada |
-| [F8.04d-division-nucleo](../tareas/F8.04d-division-nucleo.md) | Vista dividida: estado de dos paneles (módulo puro `division.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.04e-division-cableado](../tareas/F8.04e-division-cableado.md) | Vista dividida: Ctrl+\ muestra otra pestaña a la derecha en solo lectura, con intercambio | haiku | M | 1.6 | F8.04d | bloqueada |
+| [F8.04d-division-nucleo](../tareas/F8.04d-division-nucleo.md) | Vista dividida: estado de dos paneles (módulo puro `division.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.04e-division-cableado](../tareas/F8.04e-division-cableado.md) | Vista dividida: Ctrl+\ muestra otra pestaña a la derecha en solo lectura, con intercambio | haiku | M | 1.6 | F8.04d | lista |
 | [F8.05-vista-previa](../tareas/F8.05-vista-previa.md) | Vista previa de Markdown e imágenes en Studio | haiku | S | 1.6 | F8.01, F8.05a, F8.05b, F8.05c, F8.05d, F8.05e | bloqueada |
 | [F8.05a-markdown-nucleo](../tareas/F8.05a-markdown-nucleo.md) | Vista previa: Markdown a bloques sin HTML crudo (módulo puro `markdown.js`) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.05b-markdown-cableado](../tareas/F8.05b-markdown-cableado.md) | Vista previa: Ctrl+Mayús+V abre la vista previa de un Markdown como pestaña | haiku | M | 1.6 | F8.05a | lista |
@@ -504,20 +504,20 @@ El estado se calcula solo (ver «Estados»).
 | [F8.05e-imagen-cableado](../tareas/F8.05e-imagen-cableado.md) | Imágenes: abrir png, jpg, gif, webp y svg como imagen en Studio | haiku | M | 1.6 | F8.05b, F8.05d | bloqueada |
 | [F8.06-lsp-formato](../tareas/F8.06-lsp-formato.md) | Formatear documento y formatear al guardar (LSP) | haiku | S | 1.6 | F5.35, F8.01, F8.06a, F8.06b, F8.06c, F8.06d | bloqueada |
 | [F8.06a-lsp-ediciones](../tareas/F8.06a-lsp-ediciones.md) | LSP: aplicar ediciones de texto con posiciones UTF-16 (lógica pura) | haiku | S | 1.6 | F5.35 | hecha |
-| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | F8.06a | lista |
-| [F8.06c-lsp-formato-api](../tareas/F8.06c-lsp-formato-api.md) | API: método `lsp.format` (devuelve el texto formateado) | haiku | S | 1.6 | F8.06b | bloqueada |
+| [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | F8.06a | hecha |
+| [F8.06c-lsp-formato-api](../tareas/F8.06c-lsp-formato-api.md) | API: método `lsp.format` (devuelve el texto formateado) | haiku | S | 1.6 | F8.06b | lista |
 | [F8.06d-lsp-formato-studio](../tareas/F8.06d-lsp-formato-studio.md) | Studio: formatear con Mayús+Alt+F y formatear al guardar | haiku | S | 1.6 | F8.06c, F8.01 | bloqueada |
 | [F8.07-lsp-completado](../tareas/F8.07-lsp-completado.md) | Autocompletado del LSP en Studio | haiku | S | 1.6 | F8.01, F5.35, F8.07a, F8.07b, F8.07c, F8.07d, F8.07e | bloqueada |
 | [F8.07a-lsp-completado-nucleo](../tareas/F8.07a-lsp-completado-nucleo.md) | LSP: leer la respuesta de `textDocument/completion` (lógica pura) | haiku | S | 1.6 | F5.35 | hecha |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | F8.07a | lista |
 | [F8.07c-lsp-completado-api](../tareas/F8.07c-lsp-completado-api.md) | API: método `lsp.completion` | haiku | S | 1.6 | F8.07b | bloqueada |
-| [F8.07d-lsp-completado-js](../tareas/F8.07d-lsp-completado-js.md) | Studio: módulo `completado.js` (prefijo, filtro e inserción, puro) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.07d-lsp-completado-js](../tareas/F8.07d-lsp-completado-js.md) | Studio: módulo `completado.js` (prefijo, filtro e inserción, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.07e-lsp-completado-studio](../tareas/F8.07e-lsp-completado-studio.md) | Studio: popup de autocompletado en el editor | haiku | M | 1.6 | F8.07c, F8.07d | bloqueada |
 | [F8.08-lsp-renombrar](../tareas/F8.08-lsp-renombrar.md) | Renombrar símbolo y acciones de código (LSP) | haiku | S | 1.6 | F8.06, F8.01, F8.08a, F8.08b, F8.08c, F8.08d, F8.08e | bloqueada |
-| [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | F8.06a | lista |
-| [F8.08b-lsp-renombrar-cliente](../tareas/F8.08b-lsp-renombrar-cliente.md) | LSP: `LspClient::rename` y `LspClient::code_actions` | haiku | M | 1.6 | F8.08a | bloqueada |
-| [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | bloqueada |
-| [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | bloqueada |
+| [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | F8.06a | hecha |
+| [F8.08b-lsp-renombrar-cliente](../tareas/F8.08b-lsp-renombrar-cliente.md) | LSP: `LspClient::rename` y `LspClient::code_actions` | haiku | M | 1.6 | F8.08a | hecha |
+| [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | hecha |
+| [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | lista |
 | [F8.08e-lsp-renombrar-studio](../tareas/F8.08e-lsp-renombrar-studio.md) | Studio: renombrar con F2 (con resumen previo) y acciones de código con Ctrl+. | haiku | M | 1.6 | F8.08d, F8.01 | bloqueada |
 | [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | hecha |
 | [F8.09a-lsp-tools-formato](../tareas/F8.09a-lsp-tools-formato.md) | `lsp_tools.rs`: posición de un símbolo en una línea, textos de resultados y almacén de diagnósticos | haiku | M | 1.3 | F5.35 | hecha |
@@ -612,7 +612,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.31a-multiraiz-nucleo](../tareas/F8.31a-multiraiz-nucleo.md) | Varias carpetas: lista de raíces con nombre (`roots.rs`, lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
 | [F8.31b-multiraiz-api](../tareas/F8.31b-multiraiz-api.md) | Varias carpetas: parámetro `root` en `fs.*`, `search.*` y `git.*`, y método `workspace.roots` | haiku | M | 1.6 | F8.31a | lista |
 | [F8.31c-multiraiz-cli](../tareas/F8.31c-multiraiz-cli.md) | Varias carpetas: `pcode studio [CARPETAS]…` añade raíces extra | haiku | S | 1.6 | F8.31b | bloqueada |
-| [F8.31d-multiraiz-js](../tareas/F8.31d-multiraiz-js.md) | Varias carpetas: parámetro `root` de las peticiones e ids de pestaña por raíz (módulo puro `raices.js`) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.31d-multiraiz-js](../tareas/F8.31d-multiraiz-js.md) | Varias carpetas: parámetro `root` de las peticiones e ids de pestaña por raíz (módulo puro `raices.js`) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.31e-multiraiz-cableado](../tareas/F8.31e-multiraiz-cableado.md) | Varias carpetas: selector de raíz en el explorador y pestañas que recuerdan su raíz | haiku | M | 1.6 | F8.31b, F8.31d | bloqueada |
 | [F8.32-extensiones](../tareas/F8.32-extensiones.md) | Extensiones: plugins con manifiesto (MCP local o WASM) y capacidades declaradas (cierre) | haiku | S | 1.8 | F2.22, F8.32a, F8.32b, F8.32c, F8.32d | bloqueada |
 | [F8.32a-extension-manifiesto](../tareas/F8.32a-extension-manifiesto.md) | Extensiones: leer y validar `pcode-extension.toml` (servidores MCP, órdenes, skills y capacidades) | haiku | M | 1.8 | F2.22 | lista |
@@ -626,15 +626,15 @@ El estado se calcula solo (ver «Estados»).
 | [F8.34-rendimiento](../tareas/F8.34-rendimiento.md) | Rendimiento medido: arranque, memoria y latencia, con presupuesto en la CI | haiku | S | 1.2 | F0.07 | hecha |
 | [F8.35-accesibilidad](../tareas/F8.35-accesibilidad.md) | Accesibilidad de Studio: lector de pantalla, contraste AA y solo teclado | haiku | S | 1.6 | F8.01, F8.35a, F8.35b, F8.35c, F8.35d | bloqueada |
 | [F8.35a-contraste-aa](../tareas/F8.35a-contraste-aa.md) | Accesibilidad: contraste AA de los tres temas comprobado con un test (`contraste.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.35b-foco-nucleo](../tareas/F8.35b-foco-nucleo.md) | Accesibilidad: zonas de F6 y movimiento con flechas en árbol y pestañas (módulo puro `foco.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.35c-foco-zonas-pestanas](../tareas/F8.35c-foco-zonas-pestanas.md) | Accesibilidad: F6 recorre las zonas y las pestañas se manejan con flechas | haiku | S | 1.6 | F8.35b | bloqueada |
+| [F8.35b-foco-nucleo](../tareas/F8.35b-foco-nucleo.md) | Accesibilidad: zonas de F6 y movimiento con flechas en árbol y pestañas (módulo puro `foco.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.35c-foco-zonas-pestanas](../tareas/F8.35c-foco-zonas-pestanas.md) | Accesibilidad: F6 recorre las zonas y las pestañas se manejan con flechas | haiku | S | 1.6 | F8.35b | lista |
 | [F8.35d-arbol-teclado](../tareas/F8.35d-arbol-teclado.md) | Accesibilidad: el explorador con flechas, `aria-expanded` y `aria-level` | haiku | S | 1.6 | F8.35c | bloqueada |
 | [F8.36-idiomas](../tareas/F8.36-idiomas.md) | Idiomas: inglés completo en Studio y la CLI, y catálogo para más | haiku | S | 1.6 | F8.01, F8.36a, F8.36b, F8.36c, F8.36d, F8.36e | bloqueada |
-| [F8.36a-i18n-nucleo](../tareas/F8.36a-i18n-nucleo.md) | Idiomas: traducción por clave en español, elección de idioma y catálogo inglés (`i18n.js`, `catalogos.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.36b-i18n-cableado](../tareas/F8.36b-i18n-cableado.md) | Idiomas: `tr()`, elección de idioma y textos fijos de la página de Studio traducibles | haiku | M | 1.6 | F8.36a | bloqueada |
+| [F8.36a-i18n-nucleo](../tareas/F8.36a-i18n-nucleo.md) | Idiomas: traducción por clave en español, elección de idioma y catálogo inglés (`i18n.js`, `catalogos.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.36b-i18n-cableado](../tareas/F8.36b-i18n-cableado.md) | Idiomas: `tr()`, elección de idioma y textos fijos de la página de Studio traducibles | haiku | M | 1.6 | F8.36a | lista |
 | [F8.36c-i18n-textos-js](../tareas/F8.36c-i18n-textos-js.md) | Idiomas: paleta de órdenes, temas, estados y avisos de Studio traducibles | haiku | M | 1.6 | F8.36b | bloqueada |
-| [F8.36d-i18n-cli](../tareas/F8.36d-i18n-cli.md) | Idiomas: catálogo es/en de la CLI y ayuda del chat en inglés | haiku | S | 1.6 | F5.29 | lista |
-| [F8.36e-i18n-cli-ayuda](../tareas/F8.36e-i18n-cli-ayuda.md) | Idiomas: `pcode --help` en inglés cuando el idioma del sistema es inglés | haiku | M | 1.6 | F8.36d | bloqueada |
+| [F8.36d-i18n-cli](../tareas/F8.36d-i18n-cli.md) | Idiomas: catálogo es/en de la CLI y ayuda del chat en inglés | haiku | S | 1.6 | F5.29 | hecha |
+| [F8.36e-i18n-cli-ayuda](../tareas/F8.36e-i18n-cli-ayuda.md) | Idiomas: `pcode --help` en inglés cuando el idioma del sistema es inglés | haiku | M | 1.6 | F8.36d | lista |
 | [F8.37-commit-generado](../tareas/F8.37-commit-generado.md) | Mensaje de commit generado a partir del diff jerárquico (HierDiff) | coordinador | — | — | F8.15 | hecha |
 | [F8.38-arreglar-diagnostico](../tareas/F8.38-arreglar-diagnostico.md) | «✦ Arreglar» con diagnóstico estructurado desde Problemas, hover y terminal (SHERLOC, LintEval) | coordinador | — | — | F8.37 | hecha |
 | [F8.39-esquema-simbolos](../tareas/F8.39-esquema-simbolos.md) | Esquema del archivo, migas de pan e «ir a símbolo» del proyecto (RepoNav) | coordinador | — | — | — | hecha |
@@ -649,37 +649,37 @@ El estado se calcula solo (ver «Estados»).
 | [F8.48-agentes-con-tu-cuenta](../tareas/F8.48-agentes-con-tu-cuenta.md) | GitHub Copilot (y Claude Code, Gemini CLI, opencode) con la cuenta del usuario: Ajustes, conversación en Studio y `--aplicar` | coordinador | — | — | F8.15 | hecha |
 | [F8.49-desarrollo-con-especificaciones](../tareas/F8.49-desarrollo-con-especificaciones.md) | Desarrollo guiado por especificaciones, opcional: pcode spec, panel de Studio y ajuste desarrollo = "specs" | coordinador | — | — | F8.48 | hecha |
 | [F8.50-studio-token-un-uso](../tareas/F8.50-studio-token-un-uso.md) | Studio: el enlace `?t=` se canjea una sola vez por una cookie de sesión propia | haiku | S | 1.5 | F5.32, F8.50a, F8.50b | bloqueada |
-| [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | F5.32 | lista |
-| [F8.50b-sesion-web-servidor](../tareas/F8.50b-sesion-web-servidor.md) | Enlace de un solo uso: `index` canjea el token, `authorized` acepta la cookie de sesión y `pcode studio` lo activa | haiku | M | 1.5 | F8.50a | bloqueada |
+| [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | F5.32 | hecha |
+| [F8.50b-sesion-web-servidor](../tareas/F8.50b-sesion-web-servidor.md) | Enlace de un solo uso: `index` canjea el token, `authorized` acepta la cookie de sesión y `pcode studio` lo activa | haiku | M | 1.5 | F8.50a | lista |
 | [F8.51-borradores](../tareas/F8.51-borradores.md) | Studio: recuperación de archivos sin guardar y guardado automático | haiku | S | 1.6 | F8.01, F8.51a, F8.51b | bloqueada |
-| [F8.51a-borradores-nucleo](../tareas/F8.51a-borradores-nucleo.md) | Borradores: clave, estado frente al disco y limpieza (módulo puro `borradores.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.51b-borradores-cableado](../tareas/F8.51b-borradores-cableado.md) | Borradores: guardar lo tecleado en `localStorage`, ofrecer recuperarlo al abrir y guardado automático | haiku | M | 1.6 | F8.51a | bloqueada |
+| [F8.51a-borradores-nucleo](../tareas/F8.51a-borradores-nucleo.md) | Borradores: clave, estado frente al disco y limpieza (módulo puro `borradores.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.51b-borradores-cableado](../tareas/F8.51b-borradores-cableado.md) | Borradores: guardar lo tecleado en `localStorage`, ofrecer recuperarlo al abrir y guardado automático | haiku | M | 1.6 | F8.51a | lista |
 | [F8.52-pestanas-mover-fijar](../tareas/F8.52-pestanas-mover-fijar.md) | Studio: arrastrar para reordenar pestañas, fijar una pestaña y cerrar las demás | haiku | S | 1.6 | F8.01, F8.52a, F8.52b | bloqueada |
-| [F8.52a-pestanas-nucleo](../tareas/F8.52a-pestanas-nucleo.md) | Pestañas: mover, fijar y cerrar varias (módulo puro `pestanas.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.52b-pestanas-cableado](../tareas/F8.52b-pestanas-cableado.md) | Pestañas: arrastrar y soltar, menú contextual (fijar, cerrar las demás) y atajos para moverlas | haiku | S | 1.6 | F8.52a | bloqueada |
+| [F8.52a-pestanas-nucleo](../tareas/F8.52a-pestanas-nucleo.md) | Pestañas: mover, fijar y cerrar varias (módulo puro `pestanas.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.52b-pestanas-cableado](../tareas/F8.52b-pestanas-cableado.md) | Pestañas: arrastrar y soltar, menú contextual (fijar, cerrar las demás) y atajos para moverlas | haiku | S | 1.6 | F8.52a | lista |
 | [F8.53-ajustes-editor](../tareas/F8.53-ajustes-editor.md) | Studio: ajustes del editor (tamaño de letra, espacios o tabuladores) y `.editorconfig` | haiku | S | 1.6 | F8.01, F8.53a, F8.53b, F8.53c | bloqueada |
-| [F8.53a-ajustes-editor-nucleo](../tareas/F8.53a-ajustes-editor-nucleo.md) | Ajustes del editor: valores válidos, unidad de sangría y limpieza al guardar (módulo puro `ajustes_editor.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.53b-editorconfig-nucleo](../tareas/F8.53b-editorconfig-nucleo.md) | Ajustes del editor: leer `.editorconfig` y aplicarlo a una ruta (módulo puro `editorconfig.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.53c-ajustes-editor-cableado](../tareas/F8.53c-ajustes-editor-cableado.md) | Ajustes del editor: tamaño de letra, sangría con espacios o tabuladores y `.editorconfig` en Studio | haiku | M | 1.6 | F8.53a, F8.53b | bloqueada |
+| [F8.53a-ajustes-editor-nucleo](../tareas/F8.53a-ajustes-editor-nucleo.md) | Ajustes del editor: valores válidos, unidad de sangría y limpieza al guardar (módulo puro `ajustes_editor.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.53b-editorconfig-nucleo](../tareas/F8.53b-editorconfig-nucleo.md) | Ajustes del editor: leer `.editorconfig` y aplicarlo a una ruta (módulo puro `editorconfig.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.53c-ajustes-editor-cableado](../tareas/F8.53c-ajustes-editor-cableado.md) | Ajustes del editor: tamaño de letra, sangría con espacios o tabuladores y `.editorconfig` en Studio | haiku | M | 1.6 | F8.53a, F8.53b | lista |
 | [F8.54-reemplazar-proyecto](../tareas/F8.54-reemplazar-proyecto.md) | Studio: buscar y reemplazar en todo el proyecto con vista previa | haiku | S | 1.6 | F8.01, F8.54a, F8.54b, F8.54c | bloqueada |
-| [F8.54a-reemplazar-nucleo](../tareas/F8.54a-reemplazar-nucleo.md) | Reemplazar en el proyecto: reemplazo línea a línea con vista previa (`replace.rs`, lógica pura) | haiku | S | 1.6 | F5.35 | lista |
-| [F8.54b-reemplazar-api](../tareas/F8.54b-reemplazar-api.md) | Reemplazar en el proyecto: recorrer los archivos y método `search.replace` (vista previa o aplicar) | haiku | M | 1.6 | F8.54a | bloqueada |
+| [F8.54a-reemplazar-nucleo](../tareas/F8.54a-reemplazar-nucleo.md) | Reemplazar en el proyecto: reemplazo línea a línea con vista previa (`replace.rs`, lógica pura) | haiku | S | 1.6 | F5.35 | hecha |
+| [F8.54b-reemplazar-api](../tareas/F8.54b-reemplazar-api.md) | Reemplazar en el proyecto: recorrer los archivos y método `search.replace` (vista previa o aplicar) | haiku | M | 1.6 | F8.54a | lista |
 | [F8.54c-reemplazar-cableado](../tareas/F8.54c-reemplazar-cableado.md) | Reemplazar en el proyecto: campo «Reemplazar por», vista previa y «Reemplazar todo» en el panel Buscar | haiku | M | 1.6 | F8.01, F8.54b | bloqueada |
 | [F8.55-parejas](../tareas/F8.55-parejas.md) | Editor: emparejado de paréntesis, auto-cierre y resaltado de la pareja | haiku | S | 1.6 | F8.01, F8.55a, F8.55b | bloqueada |
-| [F8.55a-parejas-nucleo](../tareas/F8.55a-parejas-nucleo.md) | Paréntesis: pareja de un paréntesis, auto-cierre y borrado en pareja (módulo puro `parejas.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.55b-parejas-cableado](../tareas/F8.55b-parejas-cableado.md) | Paréntesis: auto-cierre al teclear y resaltado de la pareja del cursor | haiku | S | 1.6 | F8.55a | bloqueada |
+| [F8.55a-parejas-nucleo](../tareas/F8.55a-parejas-nucleo.md) | Paréntesis: pareja de un paréntesis, auto-cierre y borrado en pareja (módulo puro `parejas.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.55b-parejas-cableado](../tareas/F8.55b-parejas-cableado.md) | Paréntesis: auto-cierre al teclear y resaltado de la pareja del cursor | haiku | S | 1.6 | F8.55a | lista |
 | [F8.56-acciones-linea](../tareas/F8.56-acciones-linea.md) | Editor: mover y duplicar líneas y comentar o descomentar (Alt+↑/↓, Mayús+Alt+↓, Ctrl+/) | haiku | S | 1.6 | F8.01, F8.56a, F8.56b | bloqueada |
-| [F8.56a-lineas-nucleo](../tareas/F8.56a-lineas-nucleo.md) | Acciones de línea: mover, duplicar y comentar (módulo puro `lineas.js`) | haiku | M | 1.6 | F8.01 | lista |
-| [F8.56b-lineas-cableado](../tareas/F8.56b-lineas-cableado.md) | Acciones de línea: Alt+↑/↓ mueve, Mayús+Alt+↓ duplica y Ctrl+/ comenta en el editor de Studio | haiku | S | 1.6 | F8.56a | bloqueada |
+| [F8.56a-lineas-nucleo](../tareas/F8.56a-lineas-nucleo.md) | Acciones de línea: mover, duplicar y comentar (módulo puro `lineas.js`) | haiku | M | 1.6 | F8.01 | hecha |
+| [F8.56b-lineas-cableado](../tareas/F8.56b-lineas-cableado.md) | Acciones de línea: Alt+↑/↓ mueve, Mayús+Alt+↓ duplica y Ctrl+/ comenta en el editor de Studio | haiku | S | 1.6 | F8.56a | lista |
 | [F8.57-atajos-configurables](../tareas/F8.57-atajos-configurables.md) | Studio: atajos de teclado configurables por el usuario | haiku | S | 1.6 | F8.01, F8.57a, F8.57b | bloqueada |
-| [F8.57a-atajos-nucleo](../tareas/F8.57a-atajos-nucleo.md) | Atajos: nombre canónico de una combinación, resolución y conflictos (módulo puro `atajos.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | bloqueada |
+| [F8.57a-atajos-nucleo](../tareas/F8.57a-atajos-nucleo.md) | Atajos: nombre canónico de una combinación, resolución y conflictos (módulo puro `atajos.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.57b-atajos-cableado](../tareas/F8.57b-atajos-cableado.md) | Atajos: asignar una combinación a cualquier orden de la paleta y aplicarla en Studio | haiku | M | 1.6 | F8.57a | lista |
 | [F8.58-modo-zen](../tareas/F8.58-modo-zen.md) | Studio: modo zen (solo el editor) y pantalla completa | haiku | S | 1.6 | F8.01 | lista |
 | [F8.61-git-descartar-stash](../tareas/F8.61-git-descartar-stash.md) | Git: descartar cambios por archivo o por trozo y guardar cambios aparte (stash) | haiku | S | 1.6 | F5.32, F8.01, F8.61a, F8.61b, F8.61c, F8.61d, F8.61e | bloqueada |
 | [F8.61a-git-trozos-nucleo](../tareas/F8.61a-git-trozos-nucleo.md) | Git: partir un diff en trozos y construir el parche de uno (lógica pura) | haiku | S | 1.6 | F5.32 | hecha |
-| [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | lista |
-| [F8.61c-git-stash-nucleo](../tareas/F8.61c-git-stash-nucleo.md) | Git: guardar, listar y recuperar cambios aparte (stash) en el demonio | haiku | S | 1.6 | F5.32 | lista |
-| [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | bloqueada |
+| [F8.61b-git-descartar-nucleo](../tareas/F8.61b-git-descartar-nucleo.md) | Git: descartar los cambios de un archivo o de un trozo en el demonio | haiku | M | 1.6 | F8.61a | hecha |
+| [F8.61c-git-stash-nucleo](../tareas/F8.61c-git-stash-nucleo.md) | Git: guardar, listar y recuperar cambios aparte (stash) en el demonio | haiku | S | 1.6 | F5.32 | hecha |
+| [F8.61d-git-descartar-api](../tareas/F8.61d-git-descartar-api.md) | API: `git.discard`, `git.stash`, `git.stashList` y `git.stashPop` | haiku | S | 1.6 | F8.61b, F8.61c | lista |
 | [F8.61e-git-descartar-studio](../tareas/F8.61e-git-descartar-studio.md) | Studio: botones de descartar (archivo y trozo) y de guardar aparte en el panel de git | haiku | M | 1.6 | F8.61d, F8.01 | bloqueada |
 | [F8.62-git-ver-commit](../tareas/F8.62-git-ver-commit.md) | Git: ver un commit completo (autor, mensaje, archivos y diff) | haiku | S | 1.6 | F8.10, F8.01, F8.62a, F8.62b, F8.62c, F8.62d | bloqueada |
 | [F8.62a-git-commit-nucleo](../tareas/F8.62a-git-commit-nucleo.md) | Git: datos de un commit (`git show --numstat`) en el demonio | haiku | S | 1.6 | F8.10b | lista |
@@ -688,18 +688,18 @@ El estado se calcula solo (ver «Estados»).
 | [F8.62d-git-commit-studio](../tareas/F8.62d-git-commit-studio.md) | Studio: abrir un commit completo en una pestaña (desde el historial, el blame o la paleta) | haiku | M | 1.6 | F8.62b, F8.62c, F8.10e | bloqueada |
 | [F8.63-terminal-pestanas](../tareas/F8.63-terminal-pestanas.md) | Terminal: varias pestañas y entrada para procesos en marcha | haiku | S | 1.6 | F5.32, F8.01, F8.63a, F8.63b, F8.63c | bloqueada |
 | [F8.63a-terminal-entrada-api](../tareas/F8.63a-terminal-entrada-api.md) | API: `terminal.run {interactive}` y `terminal.input` (escribir en la entrada de una orden en marcha) | haiku | M | 1.6 | F5.32 | lista |
-| [F8.63b-terminal-pestanas-js](../tareas/F8.63b-terminal-pestanas-js.md) | Studio: módulo `terminales.js` (estado de las pestañas de terminal, puro) | haiku | M | 1.6 | F8.01 | lista |
+| [F8.63b-terminal-pestanas-js](../tareas/F8.63b-terminal-pestanas-js.md) | Studio: módulo `terminales.js` (estado de las pestañas de terminal, puro) | haiku | M | 1.6 | F8.01 | hecha |
 | [F8.63c-terminal-pestanas-studio](../tareas/F8.63c-terminal-pestanas-studio.md) | Studio: pestañas en la terminal, una orden por pestaña y entrada a la orden en marcha | haiku | M | 1.6 | F8.63a, F8.63b | bloqueada |
 | [F8.64-completado-modelo](../tareas/F8.64-completado-modelo.md) | Completado en línea con el modelo (texto fantasma), opcional y desactivado en el perfil ligero | haiku | S | 1.6 | F5.32, F8.01, F8.64a, F8.64b, F8.64c, F8.64d | bloqueada |
 | [F8.64a-completado-modelo-nucleo](../tareas/F8.64a-completado-modelo-nucleo.md) | Completado con el modelo: construir el prompt y limpiar la respuesta (lógica pura) | haiku | S | 1.6 | F5.32 | lista |
 | [F8.64b-completado-modelo-api](../tareas/F8.64b-completado-modelo-api.md) | API: método `assist.inline` (propuesta del modelo para el cursor) | haiku | S | 1.6 | F8.64a | bloqueada |
-| [F8.64c-completado-modelo-js](../tareas/F8.64c-completado-modelo-js.md) | Studio: módulo `fantasma.js` (cuándo sugerir, aceptar y avanzar la sugerencia, puro) | haiku | S | 1.6 | F8.01 | lista |
+| [F8.64c-completado-modelo-js](../tareas/F8.64c-completado-modelo-js.md) | Studio: módulo `fantasma.js` (cuándo sugerir, aceptar y avanzar la sugerencia, puro) | haiku | S | 1.6 | F8.01 | hecha |
 | [F8.64d-completado-modelo-studio](../tareas/F8.64d-completado-modelo-studio.md) | Studio: texto fantasma en el editor (Tab acepta, Esc descarta), desactivado por defecto | haiku | M | 1.6 | F8.64b, F8.64c | bloqueada |
-| [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | bloqueada |
+| [F8.65-primer-arranque](../tareas/F8.65-primer-arranque.md) | Primer arranque: detectar llama.cpp, vLLM, SGLang, Ollama o LM Studio y configurarse solo; si no hay nada, asistente | haiku | S | 1.8 | F1.26, F8.65a, F8.65b, F8.65c, F8.65d | hecha |
 | [F8.65a-motores-locales-nucleo](../tareas/F8.65a-motores-locales-nucleo.md) | Motores locales: reconocer llama.cpp, vLLM, SGLang, Ollama y LM Studio y su contexto (lógica pura) | haiku | S | 1.8 | F1.26 | hecha |
 | [F8.65b-motores-locales-detectar](../tareas/F8.65b-motores-locales-detectar.md) | Motores locales: sondear cada candidato y devolver motor, modelos y contexto | haiku | S | 1.8 | F8.65a | hecha |
-| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | lista |
-| [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | bloqueada |
+| [F8.65c-asistente-nucleo](../tareas/F8.65c-asistente-nucleo.md) | Asistente de primer arranque: opciones, elección automática y respuesta del usuario (lógica pura) | haiku | S | 1.8 | F8.65b | hecha |
+| [F8.65d-asistente-cableado](../tareas/F8.65d-asistente-cableado.md) | Primer arranque: configurar solo el servidor local o abrir el asistente en vez del error | haiku | M | 1.8 | F8.65c | hecha |
 
 ### F9 — Equipos modestos, remoto e IDE nativo
 
@@ -846,10 +846,10 @@ El estado se calcula solo (ver «Estados»).
 | [F11.06a-presupuesto-nucleo](../tareas/F11.06a-presupuesto-nucleo.md) | Flujos: `FlowBudget` y `Spent` (lógica pura) | haiku | S | 1.4 | F11.05 | hecha |
 | [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | F11.06a | hecha |
 | [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | hecha |
-| [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | bloqueada |
+| [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | hecha |
 | [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | hecha |
-| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | lista |
-| [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | bloqueada |
+| [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | hecha |
+| [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | lista |
 | [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | F11.08 | bloqueada |
 | [F11.10-accion-github](../tareas/F11.10-accion-github.md) | Acción de GitHub (`action.yml`) para ejecutar `pcode run` o `pcode flow` en CI | haiku | S | 1.4 | F11.09 | bloqueada |
 | [F11.11-flow-nueva](../tareas/F11.11-flow-nueva.md) | `pcode flow nueva <id>`: plantilla de una tarea con todas sus secciones | haiku | S | 1.4 | F11.10, F11.11a, F11.11b | bloqueada |

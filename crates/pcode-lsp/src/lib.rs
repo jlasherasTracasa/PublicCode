@@ -3,6 +3,7 @@
 //! pyright, gopls, clangd…). Las posiciones van en unidades UTF-16, como en el navegador.
 pub mod completion;
 pub mod edits;
+pub mod workspace_edit;
 
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -245,6 +246,17 @@ pub async fn read_msg<R: AsyncRead + Unpin>(r: &mut BufReader<R>) -> Option<Valu
     serde_json::from_slice(&buf).ok()
 }
 
+/// Una acción de código con las ediciones que aplica.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CodeAction {
+    /// Título que muestra el editor.
+    pub title: String,
+    /// Tipo de acción (`quickfix`, `refactor`…); vacío si el servidor no lo dice.
+    pub kind: String,
+    /// Ediciones por archivo que aplica la acción.
+    pub edits: Vec<workspace_edit::FileEdits>,
+}
+
 impl LspClient {
     /// Cliente sobre un par de flujos (pruebas o transportes propios).
     pub fn from_streams(
@@ -424,7 +436,10 @@ impl LspClient {
                         "synchronization": {"didSave": true},
                         "definition": {"linkSupport": false},
                         "references": {},
+                        "formatting": {},
                         "hover": {"contentFormat": ["plaintext", "markdown"]},
+                        "rename": {},
+                        "codeAction": {"codeActionLiteralSupport": {"codeActionKind": {"valueSet": ["quickfix", "refactor", "source"]}}},
                         "publishDiagnostics": {"relatedInformation": false}
                     },
                     "workspace": {"configuration": true, "workspaceFolders": true},
@@ -559,6 +574,65 @@ impl LspClient {
             _ => String::new(),
         };
         Ok(text)
+    }
+
+    /// Ediciones para formatear el documento entero (hay que llamar antes a `sync`).
+    pub async fn formatting(&self, rel: &str) -> Result<Vec<edits::TextEdit>, String> {
+        let params = json!({
+            "textDocument": {"uri": path_to_uri(&self.abs(rel))},
+            "options": {"tabSize": 4, "insertSpaces": true}
+        });
+        let v = self
+            .request("textDocument/formatting", params, REQUEST_TIMEOUT)
+            .await?;
+        Ok(edits::parse_text_edits(&v))
+    }
+
+    /// Renombra el símbolo de la posición: devuelve las ediciones por archivo (no las aplica).
+    pub async fn rename(
+        &self,
+        rel: &str,
+        line: u32,
+        character: u32,
+        new_name: &str,
+    ) -> Result<Vec<workspace_edit::FileEdits>, String> {
+        if new_name.is_empty() || new_name.chars().any(char::is_whitespace) {
+            return Err("el nombre nuevo no es válido".to_string());
+        }
+        let mut p = self.position(rel, line, character);
+        p["newName"] = json!(new_name);
+        let v = self
+            .request("textDocument/rename", p, REQUEST_TIMEOUT)
+            .await?;
+        workspace_edit::parse_workspace_edit(&self.root, &v)
+    }
+
+    /// Acciones de código (arreglos rápidos y refactorizaciones) de una línea.
+    pub async fn code_actions(&self, rel: &str, line: u32) -> Result<Vec<CodeAction>, String> {
+        let v = self
+            .request(
+                "textDocument/codeAction",
+                json!({
+                    "textDocument": {"uri": path_to_uri(&self.abs(rel))},
+                    "range": {"start": {"line": line, "character": 0}, "end": {"line": line + 1, "character": 0}},
+                    "context": {"diagnostics": []}
+                }),
+                REQUEST_TIMEOUT,
+            )
+            .await?;
+        let items: &[Value] = v.as_array().map(Vec::as_slice).unwrap_or(&[]);
+        let mut out = Vec::new();
+        for e in items {
+            let (Some(title), Some(edit)) = (e["title"].as_str(), e.get("edit")) else {
+                continue;
+            };
+            out.push(CodeAction {
+                title: title.to_string(),
+                kind: e["kind"].as_str().unwrap_or_default().to_string(),
+                edits: workspace_edit::parse_workspace_edit(&self.root, edit)?,
+            });
+        }
+        Ok(out)
     }
 }
 
@@ -864,6 +938,18 @@ mod tests {
                     "textDocument/hover" => Some(reply(
                         json!({"contents": {"kind":"markdown","value":"fn doble(x: u32) -> u32"}}),
                     )),
+                    "textDocument/formatting" => Some(reply(
+                        json!([{"range":{"start":{"line":0,"character":2},"end":{"line":0,"character":4}},"newText":" "}]),
+                    )),
+                    "textDocument/rename" => Some(reply(json!({"changes": {
+                        format!("{root_uri}/src/lib.rs"): [{"range":{"start":{"line":7,"character":3},"end":{"line":7,"character":8}},"newText": v["params"]["newName"]}]
+                    }}))),
+                    "textDocument/codeAction" => Some(reply(json!([
+                        {"title":"Importar HashMap","kind":"quickfix","edit":{"changes":{
+                            format!("{root_uri}/src/main.rs"): [{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"newText":"use std::collections::HashMap;\n"}]
+                        }}},
+                        {"title":"Solo orden","command":{"command":"x"}}
+                    ]))),
                     _ if v.get("id").is_some() && v.get("method").is_some() => {
                         Some(reply(Value::Null))
                     }
@@ -884,6 +970,45 @@ mod tests {
         );
         c.initialize().await.unwrap();
         (c, got)
+    }
+
+    #[tokio::test]
+    async fn lsp_renombrar_devuelve_ediciones_por_archivo() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        let (c, _got) = fake(&root).await;
+        let ediciones = c.rename("src/main.rs", 1, 6, "triple").await.unwrap();
+        assert_eq!(ediciones.len(), 1);
+        assert_eq!(ediciones[0].path, "src/lib.rs");
+        assert_eq!(ediciones[0].edits[0].new_text, "triple");
+    }
+
+    #[tokio::test]
+    async fn lsp_renombrar_rechaza_nombre_vacio() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        let (c, _got) = fake(&root).await;
+        for nombre in ["", "a b"] {
+            let r = tokio::time::timeout(
+                Duration::from_secs(5),
+                c.rename("src/main.rs", 1, 6, nombre),
+            )
+            .await
+            .expect("rename no debe colgarse");
+            assert!(r.is_err(), "{nombre:?} debería rechazarse");
+        }
+    }
+
+    #[tokio::test]
+    async fn lsp_acciones_solo_las_que_traen_edicion() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        let (c, _got) = fake(&root).await;
+        let acciones = c.code_actions("src/main.rs", 0).await.unwrap();
+        assert_eq!(acciones.len(), 1);
+        assert_eq!(acciones[0].title, "Importar HashMap");
+        assert_eq!(acciones[0].kind, "quickfix");
+        assert_eq!(acciones[0].edits[0].path, "src/main.rs");
     }
 
     #[test]
@@ -934,6 +1059,20 @@ mod tests {
         assert_eq!(g[0].1[0].message, "tipo incorrecto");
         assert_eq!((g[0].1[0].line, g[0].1[0].end_character), (1, 9));
         assert!(g[1].1.is_empty(), "al corregir se limpian los diagnósticos");
+    }
+
+    #[tokio::test]
+    async fn lsp_formato_devuelve_ediciones() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().canonicalize().unwrap();
+        let (c, _got) = fake(&root).await;
+        c.sync("src/main.rs", "fn  main() {}\n").await.unwrap();
+        let eds = c.formatting("src/main.rs").await.unwrap();
+        assert_eq!(eds.len(), 1);
+        assert_eq!(
+            crate::edits::apply_edits("fn  main() {}\n", &eds).unwrap(),
+            "fn main() {}\n"
+        );
     }
 
     #[test]

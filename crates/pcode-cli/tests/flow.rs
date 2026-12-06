@@ -240,3 +240,51 @@ fn reanudar_parar_crea_stop() {
         .stdout(predicate::str::contains("parada pedida"));
     assert!(d.path().join(".pcode/STOP").exists());
 }
+
+/// Proyecto con una sola tarea `a` en `tareas/` y sin `.pcode/flow.db`.
+fn informe_proyecto() -> tempfile::TempDir {
+    let d = tempfile::tempdir().unwrap();
+    std::fs::create_dir(d.path().join("tareas")).unwrap();
+    std::fs::write(
+        d.path().join("tareas/a.md"),
+        "<!-- acepta: true -->\n<!-- modo: aislado -->\n# a\n",
+    )
+    .unwrap();
+    d
+}
+
+/// Lanza `pcode flow informe` (más `args`) en `d`, con una configuración que no existe en el equipo.
+fn informe(d: &Path, args: &[&str]) -> assert_cmd::assert::Assert {
+    Command::cargo_bin("pcode")
+        .unwrap()
+        .current_dir(d)
+        .env("NO_COLOR", "1")
+        .env("PCODE_CONFIG", d.join("pcode.toml"))
+        .args(["flow", "informe"])
+        .args(args)
+        .assert()
+}
+
+#[test]
+fn informe_sin_flujo_lista_pendientes() {
+    let d = informe_proyecto();
+    informe(d.path(), &[])
+        .code(0)
+        .stdout(predicate::str::contains("# Informe del flujo"))
+        .stdout(predicate::str::contains("- Integradas: 0 de 1"))
+        .stdout(predicate::str::contains(
+            "| a | pendiente | 0 | — | — | 0 |",
+        ));
+    assert!(!d.path().join(".pcode/flow.db").exists());
+}
+
+#[test]
+fn informe_a_un_archivo() {
+    let d = informe_proyecto();
+    let salida = informe(d.path(), &[]).code(0).get_output().stdout.clone();
+    informe(d.path(), &["--salida", "out/i.md"])
+        .code(0)
+        .stdout("informe: out/i.md\n");
+    let escrito = std::fs::read(d.path().join("out/i.md")).unwrap();
+    assert_eq!(escrito, salida);
+}
