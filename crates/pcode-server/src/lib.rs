@@ -4,6 +4,7 @@ pub mod assist;
 pub mod bench_api;
 pub mod blame;
 pub mod branches;
+pub mod commit_view;
 pub mod conflicts;
 pub mod debug;
 pub mod discard;
