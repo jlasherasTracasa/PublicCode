@@ -2916,6 +2916,7 @@ dependencies = [
  "pcode-models",
  "pcode-policy",
  "pcode-protocol",
+ "pcode-skills",
  "pcode-spec",
  "pcode-store",
  "pcode-tools",
