@@ -39,6 +39,8 @@ enum Cmd {
     /// Pregunta al modelo sin tools ni cambios (`@archivo` adjunta; lo que llegue por stdin, también).
     #[command(alias = "ask")]
     Preguntar(ask::AskArgs),
+    /// Exporta una conversación guardada a Markdown o a una página HTML autocontenida.
+    Exportar(exportar::ExportArgs),
     /// Arranca el demonio (API JSON-RPC, eventos y página web); por defecto solo en loopback.
     Daemon {
         /// Puerto.
@@ -136,6 +138,7 @@ async fn main() -> anyhow::Result<()> {
         Some(Cmd::Chat(a)) => std::process::exit(chat::chat(a).await?),
         Some(Cmd::Run(a)) => std::process::exit(run::run(a).await?),
         Some(Cmd::Preguntar(a)) => std::process::exit(ask::ask(a).await?),
+        Some(Cmd::Exportar(a)) => std::process::exit(exportar::export(a)?),
         Some(Cmd::Daemon { puerto, escuchar }) => {
             // Un token fijo (PCODE_DAEMON_TOKEN) evita volver a emparejar el móvil en cada arranque.
             let token = std::env::var("PCODE_DAEMON_TOKEN")

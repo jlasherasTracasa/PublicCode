@@ -1,7 +1,7 @@
-#![allow(dead_code)] // se usa en F8.23c
 //! Exportación de conversaciones a Markdown y enmascarado de secretos y rutas (lógica pura, sin E/S).
 
 use pcode_models::{Message, Role};
+use pcode_store::Store;
 
 /// Longitud máxima de la salida de una tool en el Markdown.
 const MAX_SALIDA: usize = 4000;
@@ -183,6 +183,58 @@ pub fn to_html(title: &str, model: &str, messages: &[Message]) -> String {
     }
     h.push_str("</body>\n</html>\n");
     h
+}
+
+/// Argumentos de `pcode exportar`.
+#[derive(Debug, clap::Args)]
+pub struct ExportArgs {
+    /// Número de sesión (por defecto, la última de este proyecto).
+    pub session: Option<i64>,
+    /// `md` (por defecto) o `html`.
+    #[arg(long = "formato", default_value = "md")]
+    pub format: String,
+    /// Archivo de salida (por defecto, la salida estándar).
+    #[arg(long = "salida")]
+    pub output: Option<std::path::PathBuf>,
+}
+
+/// Ejecuta `pcode exportar` y devuelve el código de salida.
+pub fn export(a: ExportArgs) -> anyhow::Result<i32> {
+    let cwd = std::env::current_dir()?;
+    let store = Store::open(&cwd.join(".pcode/pcode.db"))?;
+    let sesiones = store.sessions(u32::MAX)?;
+    let elegida = match a.session {
+        Some(id) => sesiones.into_iter().find(|s| s.id == id),
+        None => sesiones.into_iter().next(),
+    };
+    let Some(row) = elegida else {
+        match a.session {
+            Some(id) => eprintln!("no existe la sesión {id}"),
+            None => eprintln!("no hay ninguna sesión guardada en este proyecto"),
+        }
+        return Ok(2);
+    };
+    let msgs: Vec<Message> = store
+        .events(row.id)?
+        .into_iter()
+        .filter(|e| e.kind == "mensaje")
+        .filter_map(|e| serde_json::from_value::<Message>(e.payload).ok())
+        .collect();
+    let texto = match a.format.as_str() {
+        "md" => to_markdown(&row.task, &row.model, &msgs),
+        "html" => to_html(&row.task, &row.model, &msgs),
+        otro => anyhow::bail!("formato desconocido «{otro}»: usa md o html"),
+    };
+    let home = std::env::var("HOME").ok();
+    let texto = mask(&texto, home.as_deref(), &env_secrets(std::env::vars()));
+    match a.output {
+        Some(ruta) => {
+            std::fs::write(&ruta, texto)?;
+            eprintln!("exportado a {}", ruta.display());
+        }
+        None => println!("{texto}"),
+    }
+    Ok(0)
 }
 
 #[cfg(test)]
