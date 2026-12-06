@@ -17,6 +17,7 @@ mod sesiones;
 mod spec_cmd;
 mod tui_extras;
 mod update;
+mod wizard;
 
 use clap::{Parser, Subcommand};
 
