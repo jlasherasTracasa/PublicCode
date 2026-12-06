@@ -132,19 +132,19 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|---|
 | F0 Fundaciones | 8 | 0 | 0 | 2 | 1 | 0 | 11 |
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
-| F2 Backends, sandbox, skills y MCP | 20 | 0 | 0 | 8 | 15 | 0 | 43 |
+| F2 Backends, sandbox, skills y MCP | 21 | 0 | 0 | 8 | 14 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 24 | 0 | 0 | 2 | 18 | 0 | 44 |
 | F5 Interfaces | 33 | 11 | 1 | 8 | 15 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 108 | 1 | 0 | 41 | 73 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 109 | 1 | 0 | 41 | 72 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 23 | 0 | 0 | 1 | 11 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 344 | 12 | 1 | 79 | 189 | 7 | 632 |
+| **Total** | 346 | 12 | 1 | 79 | 187 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,9 +152,9 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 28 | 0 | 32 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 27 | 0 | 31 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 76 | 1 | 122 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 45 | 75 | 1 | 121 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -169,10 +169,10 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | 41 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
-| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | 1 |
 | [F5.15c-centro-control-agentes](../tareas/F5.15c-centro-control-agentes.md) | Studio: árbol de agentes, «Requiere coordinador» y parar el flujo en el centro de control | haiku | S | 1.4 | 1 |
 | [F5.17e-skills-studio](../tareas/F5.17e-skills-studio.md) | Studio: pestaña «Skills» con las tres listas, el `SKILL.md` y la exportación | haiku | M | 1.4 | 1 |
 | [F5.17f-banco-studio](../tareas/F5.17f-banco-studio.md) | Studio: pestaña «Banco» con tabla y barras SVG por backend | haiku | M | 1.4 | 1 |
+| [F2.17-sincronizar-instrucciones](../tareas/F2.17-sincronizar-instrucciones.md) | `pcode instrucciones sincronizar`: AGENTS.md → CLAUDE.md, GEMINI.md, copilot-instructions | haiku | S | 1.4 | 0 |
 | [F2.04b-landlock-exec](../tareas/F2.04b-landlock-exec.md) | Landlock: `exec_restricted` (restringe y sustituye el proceso por la orden) | haiku | S | 1.5 | 10 |
 | [F12.04b-politica-gestionada-run](../tareas/F12.04b-politica-gestionada-run.md) | CLI: `pcode run` aplica la política gestionada como capa base y comprueba el modelo | haiku | M | 1.5 | 10 |
 | [F2.19b-proxy-connect](../tareas/F2.19b-proxy-connect.md) | Proxy de salida: servidor en socket Unix con túnel CONNECT y aviso de cada decisión | haiku | M | 1.5 | 7 |
@@ -188,8 +188,8 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F12.10-bash-sin-secretos-en-el-entorno](../tareas/F12.10-bash-sin-secretos-en-el-entorno.md) | Tool `bash`: no heredar las variables de entorno con secretos (`*_API_KEY`, `*_TOKEN`…) | haiku | S | 1.5 | 0 |
 | [F8.06b-lsp-formato-cliente](../tareas/F8.06b-lsp-formato-cliente.md) | LSP: `LspClient::formatting` (pedir `textDocument/formatting`) | haiku | S | 1.6 | 7 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
-| [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | 5 |
 | [F8.10e-git-historial-studio](../tareas/F8.10e-git-historial-studio.md) | Studio: anotación de blame en la línea actual y panel «Historial» | haiku | M | 1.6 | 5 |
+| [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | 4 |
 
 …y 54 más.
 <!-- resumen:fin -->
@@ -278,9 +278,9 @@ El estado se calcula solo (ver «Estados»).
 | [F2.16-mcp-servidor](../tareas/F2.16-mcp-servidor.md) | Servidor MCP (stdio) con las tools de PublicCode filtradas por la política: `pcode mcp --servir` | haiku | S | 1.8 | F2.03, F1.18, F1.11, F2.16a, F2.16b | bloqueada |
 | [F2.16a-mcp-servidor-nucleo](../tareas/F2.16a-mcp-servidor-nucleo.md) | Crate `pcode-mcp`: `McpServer` responde initialize, tools/list y tools/call aplicando la política | haiku | M | 1.8 | F1.11, F1.13 | lista |
 | [F2.16b-mcp-servidor-cli](../tareas/F2.16b-mcp-servidor-cli.md) | `pcode mcp --servir [--politica <toml>]`: arrancar el servidor MCP por stdio | haiku | S | 1.8 | F2.16a | bloqueada |
-| [F2.17-sincronizar-instrucciones](../tareas/F2.17-sincronizar-instrucciones.md) | `pcode instrucciones sincronizar`: AGENTS.md → CLAUDE.md, GEMINI.md, copilot-instructions | haiku | S | 1.4 | F2.17a, F2.17b | bloqueada |
+| [F2.17-sincronizar-instrucciones](../tareas/F2.17-sincronizar-instrucciones.md) | `pcode instrucciones sincronizar`: AGENTS.md → CLAUDE.md, GEMINI.md, copilot-instructions | haiku | S | 1.4 | F2.17a, F2.17b | lista |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | F2.14 | hecha |
-| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | lista |
+| [F2.17b-instrucciones-cli](../tareas/F2.17b-instrucciones-cli.md) | CLI: `pcode instrucciones sincronizar [--comprobar]` | haiku | S | 1.4 | F2.17a | hecha |
 | [F2.18-cli-backend-sandbox](../tareas/F2.18-cli-backend-sandbox.md) | CLI: `pcode run --backend X --sandbox N1` y `pcode sandbox …` | haiku | — | — | F2.07, F2.08, F2.09, F2.10, F2.12 | hecha |
 | [F2.19-proxy-salida](../tareas/F2.19-proxy-salida.md) | `pcode-netproxy`: proxy CONNECT en socket Unix con lista de dominios y auditoría | haiku | S | 1.5 | F2.19a, F2.19b, F2.19c | bloqueada |
 | [F2.19a-proxy-reglas](../tareas/F2.19a-proxy-reglas.md) | Proxy de salida: lista de dominios y parseo de la primera línea (lógica pura) | haiku | S | 1.5 | F2.03 | hecha |
@@ -516,8 +516,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.08-lsp-renombrar](../tareas/F8.08-lsp-renombrar.md) | Renombrar símbolo y acciones de código (LSP) | haiku | S | 1.6 | F8.06, F8.01, F8.08a, F8.08b, F8.08c, F8.08d, F8.08e | bloqueada |
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | F8.06a | hecha |
 | [F8.08b-lsp-renombrar-cliente](../tareas/F8.08b-lsp-renombrar-cliente.md) | LSP: `LspClient::rename` y `LspClient::code_actions` | haiku | M | 1.6 | F8.08a | hecha |
-| [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | lista |
-| [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | bloqueada |
+| [F8.08c-lsp-aplicar-ediciones](../tareas/F8.08c-lsp-aplicar-ediciones.md) | Demonio: aplicar ediciones del LSP a archivos del proyecto, con simulacro | haiku | S | 1.6 | F8.08a | hecha |
+| [F8.08d-lsp-renombrar-api](../tareas/F8.08d-lsp-renombrar-api.md) | API: métodos `lsp.rename`, `lsp.codeActions` y `lsp.applyEdits` | haiku | M | 1.6 | F8.08b, F8.08c | lista |
 | [F8.08e-lsp-renombrar-studio](../tareas/F8.08e-lsp-renombrar-studio.md) | Studio: renombrar con F2 (con resumen previo) y acciones de código con Ctrl+. | haiku | M | 1.6 | F8.08d, F8.01 | bloqueada |
 | [F8.09-lsp-tool-agente](../tareas/F8.09-lsp-tool-agente.md) | El agente consulta el LSP: tools `diagnosticos`, `definicion` y `referencias` | haiku | S | 1.3 | F5.35, F8.09a, F8.09b, F8.09c | hecha |
 | [F8.09a-lsp-tools-formato](../tareas/F8.09a-lsp-tools-formato.md) | `lsp_tools.rs`: posición de un símbolo en una línea, textos de resultados y almacén de diagnósticos | haiku | M | 1.3 | F5.35 | hecha |
