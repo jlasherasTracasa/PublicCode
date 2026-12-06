@@ -49,7 +49,10 @@ pub fn parse_workspace_edit(root: &Path, v: &Value) -> Result<Vec<FileEdits>, St
     for (uri, edits_json) in entradas {
         let ruta = crate::uri_to_path(&uri).ok_or_else(|| format!("URI no válida: {uri}"))?;
         let rel = crate::rel_path(root, &ruta);
-        if Path::new(&rel).is_absolute() || rel.starts_with("..") || rel.contains(':') {
+        let sube = Path::new(&rel)
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir));
+        if Path::new(&rel).is_absolute() || sube || rel.contains(':') {
             return Err(format!(
                 "el cambio toca un archivo fuera del proyecto: {rel}"
             ));
@@ -113,6 +116,20 @@ mod tests {
         let root_path = root.path().canonicalize().unwrap();
         let otro_path = otro.path().canonicalize().unwrap();
         let uri = crate::path_to_uri(&otro_path.join("a.rs"));
+        let v = json!({"changes": {uri: [edicion("x")]}});
+        let err = parse_workspace_edit(&root_path, &v).unwrap_err();
+        assert!(err.contains("fuera del proyecto"), "{err}");
+    }
+
+    #[test]
+    fn ruta_con_punto_punto_se_rechaza() {
+        let root = tempfile::tempdir().unwrap();
+        let root_path = root.path().canonicalize().unwrap();
+        // Un archivo que no existe: la canonicalización no resuelve el `..`.
+        let uri = format!(
+            "{}/no_existe/../../fuera.rs",
+            crate::path_to_uri(&root_path)
+        );
         let v = json!({"changes": {uri: [edicion("x")]}});
         let err = parse_workspace_edit(&root_path, &v).unwrap_err();
         assert!(err.contains("fuera del proyecto"), "{err}");
