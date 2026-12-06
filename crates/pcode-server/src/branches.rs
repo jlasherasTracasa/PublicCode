@@ -103,7 +103,8 @@ pub fn git_checkout(root: &Path, name: &str, create: bool) -> WsResult<()> {
                 .into(),
         );
     }
-    crate::workspace::git(root, &["checkout", name])?;
+    // `--` final: `name` es siempre una rama, nunca una ruta de archivo.
+    crate::workspace::git(root, &["checkout", name, "--"])?;
     Ok(())
 }
 
@@ -227,5 +228,13 @@ mod locales {
         let d = repo();
         let err = git_checkout(d.path(), "-f", true).unwrap_err();
         assert!(err.contains("nombre de rama no válido"), "{err}");
+    }
+
+    #[test]
+    fn checkout_de_un_archivo_no_es_una_rama() {
+        let d = repo();
+        let r = d.path();
+        // `a.txt` existe como archivo pero no como rama: debe fallar, no restaurar el archivo.
+        assert!(git_checkout(r, "a.txt", false).is_err());
     }
 }
