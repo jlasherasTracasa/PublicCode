@@ -714,7 +714,10 @@ async fn chat_jsonl(a: ChatArgs) -> anyhow::Result<i32> {
         let first = a.prompt.join(" ");
         if !local_json_command(&root, &first) {
             let texto = texto_con_mencion(&first, &agents);
-            let r = agent.run_turn(history.clone(), &texto).await;
+            let imgs = pcode_tui::run::mentioned_images(&root, &texto);
+            let r = agent
+                .run_turn_with_images(history.clone(), &texto, imgs)
+                .await;
             history = finish_json_turn(&first, r, &agent, &mut persist);
         }
     }
@@ -724,7 +727,10 @@ async fn chat_jsonl(a: ChatArgs) -> anyhow::Result<i32> {
         }
         let texto = texto_con_mencion(&msg, &agents);
         let full = pcode_tui::run::expand_message(&root, &texto, &[]);
-        let r = agent.run_turn(history.clone(), &full).await;
+        let imgs = pcode_tui::run::mentioned_images(&root, &texto);
+        let r = agent
+            .run_turn_with_images(history.clone(), &full, imgs)
+            .await;
         history = finish_json_turn(&msg, r, &agent, &mut persist);
     }
     if let Some(sid) = persist.session {
@@ -1079,7 +1085,8 @@ pub async fn chat(a: ChatArgs) -> anyhow::Result<i32> {
         let texto = texto_con_mencion(base, &agents);
         let full = pcode_tui::run::expand_message(&root, &texto, &shell_context);
         shell_context.clear();
-        let turn = agent.run_turn(history.clone(), &full);
+        let imgs = pcode_tui::run::mentioned_images(&root, &texto);
+        let turn = agent.run_turn_with_images(history.clone(), &full, imgs);
         let report = tokio::select! {
             r = turn => r,
             _ = tokio::signal::ctrl_c() => {

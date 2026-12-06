@@ -124,6 +124,23 @@ impl Runner {
         persist(&self.store, self.session, &e).map_err(|e| e.to_string())
     }
 
+    /// Devuelve a pendientes las tareas que un proceso anterior dejó a medias y levanta la parada.
+    pub fn recover(&mut self) -> Result<Vec<String>, String> {
+        let state = self.state()?;
+        let mut ids = Vec::new();
+        for (tarea, intento) in state.orphans() {
+            self.emit(FlowEvent::Interrumpida {
+                tarea: tarea.clone(),
+                intento,
+            })?;
+            ids.push(tarea);
+        }
+        if state.stop {
+            self.emit(FlowEvent::Reanudada)?;
+        }
+        Ok(ids)
+    }
+
     async fn execute(
         &self,
         id: String,
@@ -484,6 +501,68 @@ mod tests {
         );
         assert_eq!(title_of(""), "");
     }
+    /// Runner sin backends ni sandbox, para probar solo la recuperación de eventos.
+    fn runner_sin_backends(tasks: Vec<TaskDef>, store: Store, sid: i64) -> Runner {
+        Runner::new(
+            Dag::new(tasks).unwrap(),
+            store,
+            sid,
+            HashMap::new(),
+            RunnerCfg {
+                repo: ".".into(),
+                limits: Limits {
+                    max_parallel: 1,
+                    max_attempts: 2,
+                },
+                default_backend: "m".into(),
+                retry: RetryPolicy {
+                    max_attempts: 2,
+                    escalate_to: None,
+                },
+                task_timeout: Duration::from_secs(1),
+                network: Network::None,
+                enforce_scope: true,
+            },
+        )
+    }
+    #[test]
+    fn reanudar_recover_emite_eventos() {
+        let store = Store::open_in_memory().unwrap();
+        let sid = store.create_session("flow", "t").unwrap();
+        persist(
+            &store,
+            sid,
+            &FlowEvent::Lanzada {
+                tarea: "A".into(),
+                intento: 1,
+                backend: "m".into(),
+            },
+        )
+        .unwrap();
+        let mut r = runner_sin_backends(vec![t("A", &[], "true", Mode::Isolated)], store, sid);
+        assert_eq!(r.recover().unwrap(), vec!["A".to_string()]);
+        let st = r.state().unwrap();
+        assert_eq!(st.state("A"), TaskState::Pending);
+        assert_eq!(st.attempts["A"], 0);
+    }
+    #[test]
+    fn reanudar_sin_huerfanas_no_emite() {
+        let store = Store::open_in_memory().unwrap();
+        let sid = store.create_session("flow", "t").unwrap();
+        persist(
+            &store,
+            sid,
+            &FlowEvent::Integrada {
+                tarea: "A".into(),
+                commit: "x".into(),
+            },
+        )
+        .unwrap();
+        let mut r = runner_sin_backends(vec![t("A", &[], "true", Mode::Isolated)], store, sid);
+        assert!(r.recover().unwrap().is_empty());
+        assert_eq!(load(&r.store, r.session).unwrap().len(), 1);
+    }
+
     #[test]
     fn estado_md_tiene_secciones() {
         let store = Store::open_in_memory().unwrap();

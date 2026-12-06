@@ -6,10 +6,12 @@
 pub mod claude_code;
 pub mod copilot_cli;
 pub mod gemini_cli;
+pub mod github_api;
 pub mod mock;
 pub mod model;
 pub mod opencode;
 pub mod types;
 
+pub use github_api::{FakeGitHub, GitHubApi, issue_body, parse_remote};
 pub use mock::MockBackend;
 pub use types::*;

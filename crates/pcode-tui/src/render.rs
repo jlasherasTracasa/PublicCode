@@ -4,6 +4,7 @@ use crate::diff::diff_lines;
 use crate::i18n::t;
 use crate::markdown::{render_markdown_lines, wrap};
 use crate::side::{SIDE_WIDTH, side_lines, side_visible};
+use crate::status::{StatusData, cost_usd, status_text};
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
@@ -444,15 +445,29 @@ pub fn render(app: &App, f: &mut Frame) {
     }
 
     // Barra de estado: tokens, medidor de contexto y atajos.
-    let left = format!(
-        " ↑{} ↓{} {} ",
-        app.usage.input_tokens,
-        app.usage.output_tokens,
-        t(app.lang, "tokens")
-    );
+    // Con `status_items` configurados, la parte izquierda la dibuja la línea de estado.
+    let configured = !app.status_items.is_empty();
+    let left = if configured {
+        let datos = StatusData {
+            model: &app.model,
+            usage: app.usage,
+            context_percent: (app.context_limit > 0).then(|| app.context_percent()),
+            cost: app.prices.map(|(i, o)| cost_usd(&app.usage, i, o)),
+            branch: app.branch.as_deref(),
+            plan: app.plan,
+        };
+        format!(" {} ", status_text(&app.status_items, &datos, app.lang))
+    } else {
+        format!(
+            " ↑{} ↓{} {} ",
+            app.usage.input_tokens,
+            app.usage.output_tokens,
+            t(app.lang, "tokens")
+        )
+    };
     let mut spans = vec![Span::styled(left.clone(), th.dimmed())];
     let mut used = left.chars().count();
-    if app.context_limit > 0 {
+    if app.context_limit > 0 && !configured {
         // ▰▰▱▱▱▱▱▱ 23 %: se avisa en amarillo a partir del 75 % (al 100 % se compacta sola).
         let pct = app.context_percent();
         let filled = ((pct.min(100) as usize) * 8).div_ceil(100);
@@ -761,6 +776,57 @@ mod tests {
             !screen(&a, 80, 24)[23].contains("contexto"),
             "sin límite no hay medidor"
         );
+    }
+
+    #[test]
+    fn status_linea_configurada_80x24() {
+        use crate::status::StatusItem;
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "glm-4");
+        a.status_items = vec![StatusItem::Model, StatusItem::Branch, StatusItem::Context];
+        a.branch = Some("main".into());
+        a.context_limit = 160_000;
+        a.context_used = 40_000;
+        let s = screen(&a, 80, 24);
+        let bar = &s[23];
+        assert!(bar.starts_with(" glm-4 · ⎇ main · contexto 25 % "), "{bar}");
+        assert!(bar.ends_with("Ctrl+C sale"), "{bar}");
+    }
+
+    #[test]
+    fn status_linea_configurada_120x40() {
+        use crate::status::StatusItem;
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "glm-4");
+        a.status_items = vec![StatusItem::Model, StatusItem::Branch, StatusItem::Context];
+        a.branch = Some("main".into());
+        a.context_limit = 160_000;
+        a.context_used = 40_000;
+        let s = screen(&a, 120, 40);
+        let bar = &s[39];
+        assert!(bar.starts_with(" glm-4 · ⎇ main · contexto 25 % "), "{bar}");
+        assert!(bar.ends_with("Ctrl+C sale"), "{bar}");
+    }
+
+    #[test]
+    fn status_linea_con_coste() {
+        use crate::status::StatusItem;
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "glm-4");
+        a.status_items = vec![StatusItem::Cost];
+        a.prices = Some((3.0, 15.0));
+        a.usage = pcode_models::Usage {
+            input_tokens: 1_000_000,
+            output_tokens: 500_000,
+            ..Default::default()
+        };
+        let s = screen(&a, 80, 24);
+        assert!(s[23].starts_with(" $10.50 "), "{}", s[23]);
+    }
+
+    #[test]
+    fn status_linea_por_defecto_no_cambia() {
+        let a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "glm-4");
+        assert!(a.status_items.is_empty());
+        let s = screen(&a, 80, 24);
+        assert!(s[23].starts_with(" ↑0 ↓0 tokens"), "{}", s[23]);
     }
 
     #[test]
