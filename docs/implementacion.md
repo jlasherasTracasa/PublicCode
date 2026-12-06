@@ -138,20 +138,20 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 16 | 11 | 1 | 10 | 30 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 21 | 0 | 0 | 33 | 164 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 22 | 0 | 0 | 35 | 161 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
-| F10 Agente al nivel de los mejores | 2 | 0 | 0 | 4 | 23 | 0 | 29 |
+| F10 Agente al nivel de los mejores | 3 | 0 | 0 | 4 | 22 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 0 | 0 | 0 | 1 | 34 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 0 | 0 | 0 | 3 | 2 | 0 | 5 |
-| **Total** | 152 | 11 | 1 | 88 | 368 | 7 | 627 |
+| **Total** | 154 | 11 | 1 | 90 | 364 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 14 | 58 | 0 | 72 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 16 | 54 | 0 | 70 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 64 | 0 | 68 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 33 | 140 | 1 | 174 | 0 |
@@ -167,14 +167,16 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F5.11b-tui-atajos-cableado](../tareas/F5.11b-tui-atajos-cableado.md) | TUI: usar el mapa de atajos en `App` y cargar `keybindings.toml` | haiku | M | 1.3 | 34 |
-| [F10.36a-tui-edicion-cursor](../tareas/F10.36a-tui-edicion-cursor.md) | TUI: operaciones de edición de texto con cursor (lógica pura) | haiku | M | 1.3 | 13 |
 | [F5.06c-cli-completions](../tareas/F5.06c-cli-completions.md) | CLI: `pcode completions <bash|zsh|fish|powershell>` | haiku | S | 1.3 | 12 |
-| [F8.16a-ordenes-propias-nucleo](../tareas/F8.16a-ordenes-propias-nucleo.md) | `pcode-skills`: leer órdenes propias (`*.md` con frontmatter y `$ARGUMENTOS`) de varias carpetas | haiku | S | 1.3 | 7 |
+| [F10.37a-tui-vi-nucleo](../tareas/F10.37a-tui-vi-nucleo.md) | TUI: modo vi de la entrada (modos normal e inserción), lógica pura | haiku | M | 1.3 | 9 |
 | [F10.39a-tui-estado-nucleo](../tareas/F10.39a-tui-estado-nucleo.md) | TUI: elementos de la línea de estado y su texto (lógica pura) | haiku | S | 1.3 | 5 |
 | [F10.40a-store-buscar-bifurcar](../tareas/F10.40a-store-buscar-bifurcar.md) | `pcode-store`: sesión por id, número de mensajes, búsqueda de texto y bifurcación | haiku | M | 1.3 | 5 |
 | [F8.18a-coste-calculo](../tareas/F8.18a-coste-calculo.md) | `pcode-models`: precio por millón de tokens con caché y estado del presupuesto (lógica pura) | haiku | S | 1.3 | 4 |
 | [F5.10-tui-multiagente](../tareas/F5.10-tui-multiagente.md) | TUI: árbol de agentes y subagentes, aprobaciones en línea y revisión de cambios | haiku | S | 1.3 | 3 |
+| [F8.16b-ordenes-propias-chat](../tareas/F8.16b-ordenes-propias-chat.md) | Chat de línea: `/nombre args` ejecuta una orden propia y `/ayuda` las lista | haiku | S | 1.3 | 3 |
+| [F8.17a-agentes-propios-definiciones](../tareas/F8.17a-agentes-propios-definiciones.md) | `pcode-skills`: leer agentes propios (`*.md` con prompt, modelo, tools y solo lectura) | haiku | S | 1.3 | 3 |
 | [F8.21a-imagenes-tipo](../tareas/F8.21a-imagenes-tipo.md) | `Message` con imágenes (base64 propio, sin dependencias) y su envío a Anthropic | haiku | M | 1.3 | 3 |
+| [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | 2 |
 | [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | 2 |
 | [F10.41a-revisar-objetivo](../tareas/F10.41a-revisar-objetivo.md) | Revisión: prompt para los cambios preparados (staged) o respecto a una rama | haiku | S | 1.3 | 2 |
 | [F4.12c-guion-cableado](../tareas/F4.12c-guion-cableado.md) | Bucle del agente: ofrecer e interceptar la tool `guion` | haiku | M | 1.3 | 1 |
@@ -188,10 +190,8 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F2.04a-landlock-restringir](../tareas/F2.04a-landlock-restringir.md) | Landlock: `restrict_self` y ayuda para tests en proceso hijo | haiku | M | 1.5 | 13 |
-| [F7.01a-lint-seguridad-skills](../tareas/F7.01a-lint-seguridad-skills.md) | Skills: `lint_security`, avisos estáticos de seguridad (lógica pura) | haiku | M | 1.5 | 11 |
-| [F12.04a-politica-gestionada-nucleo](../tareas/F12.04a-politica-gestionada-nucleo.md) | Política gestionada: formato, ruta y comprobación de modelos (núcleo) | haiku | S | 1.5 | 11 |
 
-…y 63 más.
+…y 65 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -554,11 +554,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.14f-tests-studio](../tareas/F8.14f-tests-studio.md) | Studio: panel «Tests» que descubre, ejecuta y marca ✓ ✗ | haiku | M | 1.6 | F8.14d, F8.14e | bloqueada |
 | [F8.15-checkpoints](../tareas/F8.15-checkpoints.md) | Puntos de control y deshacer del agente (`/deshacer`, `/rehacer`) | haiku | — | — | F5.34 | hecha |
 | [F8.16-ordenes-propias](../tareas/F8.16-ordenes-propias.md) | Órdenes propias del proyecto: `.pcode/ordenes/*.md` como `/nombre` | haiku | S | 1.3 | F5.34, F8.16a, F8.16b, F8.16c | bloqueada |
-| [F8.16a-ordenes-propias-nucleo](../tareas/F8.16a-ordenes-propias-nucleo.md) | `pcode-skills`: leer órdenes propias (`*.md` con frontmatter y `$ARGUMENTOS`) de varias carpetas | haiku | S | 1.3 | F5.34 | lista |
-| [F8.16b-ordenes-propias-chat](../tareas/F8.16b-ordenes-propias-chat.md) | Chat de línea: `/nombre args` ejecuta una orden propia y `/ayuda` las lista | haiku | S | 1.3 | F8.16a | bloqueada |
-| [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | F8.16a, F9.29b | bloqueada |
+| [F8.16a-ordenes-propias-nucleo](../tareas/F8.16a-ordenes-propias-nucleo.md) | `pcode-skills`: leer órdenes propias (`*.md` con frontmatter y `$ARGUMENTOS`) de varias carpetas | haiku | S | 1.3 | F5.34 | hecha |
+| [F8.16b-ordenes-propias-chat](../tareas/F8.16b-ordenes-propias-chat.md) | Chat de línea: `/nombre args` ejecuta una orden propia y `/ayuda` las lista | haiku | S | 1.3 | F8.16a | lista |
+| [F8.16c-ordenes-propias-tui](../tareas/F8.16c-ordenes-propias-tui.md) | TUI: las órdenes propias aparecen al escribir `/` y se ejecutan como un mensaje | haiku | M | 1.3 | F8.16a, F9.29b | lista |
 | [F8.17-agentes-propios](../tareas/F8.17-agentes-propios.md) | Agentes propios y subagentes: `.pcode/agentes/*.md` y la tool `delegar` | haiku | S | 1.3 | F8.16, F2.22, F8.17a, F8.17b, F8.17c | bloqueada |
-| [F8.17a-agentes-propios-definiciones](../tareas/F8.17a-agentes-propios-definiciones.md) | `pcode-skills`: leer agentes propios (`*.md` con prompt, modelo, tools y solo lectura) | haiku | S | 1.3 | F8.16a | bloqueada |
+| [F8.17a-agentes-propios-definiciones](../tareas/F8.17a-agentes-propios-definiciones.md) | `pcode-skills`: leer agentes propios (`*.md` con prompt, modelo, tools y solo lectura) | haiku | S | 1.3 | F8.16a | lista |
 | [F8.17b-subagente-delegar](../tareas/F8.17b-subagente-delegar.md) | `pcode-core`: tool `delegar` que lanza un subagente con capacidades atenuadas y devuelve su informe | haiku | M | 1.3 | F8.17a | bloqueada |
 | [F8.17c-agentes-propios-chat](../tareas/F8.17c-agentes-propios-chat.md) | Chat y TUI: registrar `delegar` con los agentes de `.pcode/agentes` y `@agente tarea` | haiku | S | 1.3 | F8.17b, F8.16b | bloqueada |
 | [F8.18-coste](../tareas/F8.18-coste.md) | Coste por sesión con precios por modelo y presupuesto que avisa al 80 % y para al 100 % | haiku | S | 1.3 | F1.26, F8.18a, F8.18b, F8.18c, F8.18d | bloqueada |
@@ -797,11 +797,11 @@ El estado se calcula solo (ver «Estados»).
 | [F10.35a-tui-editor-lanzar](../tareas/F10.35a-tui-editor-lanzar.md) | TUI: elegir el editor (`$VISUAL`, `$EDITOR`) y editar un texto en un archivo temporal | haiku | S | 1.3 | F5.30 | hecha |
 | [F10.35b-tui-editor-ctrl-g](../tareas/F10.35b-tui-editor-ctrl-g.md) | TUI: Ctrl+G abre el mensaje en el editor y vuelve con el texto | haiku | M | 1.3 | F10.34b, F10.35a | bloqueada |
 | [F10.36-tui-entrada-multilinea](../tareas/F10.36-tui-entrada-multilinea.md) | TUI: cursor dentro de la entrada, edición multilínea y pegado sin enviar | haiku | S | 1.3 | F5.30, F10.36a, F10.36b, F10.36c | bloqueada |
-| [F10.36a-tui-edicion-cursor](../tareas/F10.36a-tui-edicion-cursor.md) | TUI: operaciones de edición de texto con cursor (lógica pura) | haiku | M | 1.3 | F5.30 | lista |
+| [F10.36a-tui-edicion-cursor](../tareas/F10.36a-tui-edicion-cursor.md) | TUI: operaciones de edición de texto con cursor (lógica pura) | haiku | M | 1.3 | F5.30 | hecha |
 | [F10.36b-tui-cursor-entrada](../tareas/F10.36b-tui-cursor-entrada.md) | TUI: cursor movible en la entrada (flechas, Inicio/Fin, Ctrl+A/E/W/K) | haiku | M | 1.3 | F10.35b, F10.36a | bloqueada |
 | [F10.36c-tui-pegado-multilinea](../tareas/F10.36c-tui-pegado-multilinea.md) | TUI: pegar varias líneas no envía, y un pegado grande se muestra resumido | haiku | M | 1.3 | F10.36b | bloqueada |
 | [F10.37-tui-modo-vi](../tareas/F10.37-tui-modo-vi.md) | TUI: modo vi opcional en la entrada | haiku | S | 1.3 | F10.36, F10.37a, F10.37b, F10.37c | bloqueada |
-| [F10.37a-tui-vi-nucleo](../tareas/F10.37a-tui-vi-nucleo.md) | TUI: modo vi de la entrada (modos normal e inserción), lógica pura | haiku | M | 1.3 | F10.36a | bloqueada |
+| [F10.37a-tui-vi-nucleo](../tareas/F10.37a-tui-vi-nucleo.md) | TUI: modo vi de la entrada (modos normal e inserción), lógica pura | haiku | M | 1.3 | F10.36a | lista |
 | [F10.37b-tui-vi-entrada](../tareas/F10.37b-tui-vi-entrada.md) | TUI: usar el modo vi en la entrada y mostrar el modo | haiku | S | 1.3 | F10.36c, F10.37a | bloqueada |
 | [F10.37c-tui-vi-preferencia](../tareas/F10.37c-tui-vi-preferencia.md) | Configuración: `[preferencias] modo_vi = true` activa el modo vi de la TUI | haiku | S | 1.3 | F10.37b | bloqueada |
 | [F10.38-tui-cola-mensajes](../tareas/F10.38-tui-cola-mensajes.md) | TUI: escribir el siguiente mensaje mientras el agente trabaja (cola) | haiku | M | 1.3 | F10.37 | bloqueada |
