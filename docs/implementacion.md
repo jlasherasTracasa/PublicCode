@@ -138,20 +138,20 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 65 | 0 | 0 | 27 | 126 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 66 | 0 | 0 | 26 | 126 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 25 | 0 | 0 | 1 | 3 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 14 | 0 | 0 | 1 | 20 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 261 | 11 | 1 | 68 | 279 | 7 | 627 |
+| **Total** | 262 | 11 | 1 | 67 | 279 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 2 | 3 | 0 | 5 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 1 | 3 | 0 | 4 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 44 | 0 | 45 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 28 | 131 | 1 | 160 | 0 |
@@ -167,7 +167,6 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
 | [F10.39c-tui-estado-preferencias](../tareas/F10.39c-tui-estado-preferencias.md) | Configuración: `[preferencias] estado`, precios por millón de tokens y rama de git en la TUI | haiku | M | 1.3 | 3 |
-| [F8.21-imagenes](../tareas/F8.21-imagenes.md) | Imágenes en el chat para modelos con visión (`@captura.png`) | haiku | S | 1.3 | 0 |
 | [F11.05b-reanudar-cli](../tareas/F11.05b-reanudar-cli.md) | CLI: `pcode flow run` retoma lo interrumpido, `--nuevo` y `pcode flow parar` | haiku | S | 1.4 | 50 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
@@ -190,8 +189,9 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F8.08a-lsp-workspace-edit](../tareas/F8.08a-lsp-workspace-edit.md) | LSP: leer un `WorkspaceEdit` y rechazar lo que cae fuera del proyecto (lógica pura) | haiku | S | 1.6 | 7 |
 | [F8.14c-tests-ejecutores-nucleo](../tareas/F8.14c-tests-ejecutores-nucleo.md) | Tests: detectar ejecutores del proyecto y construir las órdenes | haiku | S | 1.6 | 6 |
 | [F8.07b-lsp-completado-cliente](../tareas/F8.07b-lsp-completado-cliente.md) | LSP: `LspClient::completion` | haiku | S | 1.6 | 5 |
+| [F8.11b-git-ramas-locales](../tareas/F8.11b-git-ramas-locales.md) | Git: listar ramas, crear y cambiar de rama en el demonio | haiku | S | 1.6 | 5 |
 
-…y 43 más.
+…y 42 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -570,7 +570,7 @@ El estado se calcula solo (ver «Estados»).
 | [F8.20-web-fetch](../tareas/F8.20-web-fetch.md) | Tool `web`: leer una URL como texto, con dominios permitidos o aprobación | haiku | S | 1.3 | F1.13, F8.20a, F8.20b | hecha |
 | [F8.20a-web-tool](../tareas/F8.20a-web-tool.md) | `pcode-tools`: tool `web` (GET con tiempo y tamaño máximos, HTML a texto sin scripts ni estilos) | haiku | M | 1.3 | F1.13 | hecha |
 | [F8.20b-web-politica](../tareas/F8.20b-web-politica.md) | Agente: la tool `web` pide aprobación fuera de `red_permitir`; el chat la registra | haiku | S | 1.3 | F8.20a | hecha |
-| [F8.21-imagenes](../tareas/F8.21-imagenes.md) | Imágenes en el chat para modelos con visión (`@captura.png`) | haiku | S | 1.3 | F1.25, F8.21a, F8.21b, F8.21c | lista |
+| [F8.21-imagenes](../tareas/F8.21-imagenes.md) | Imágenes en el chat para modelos con visión (`@captura.png`) | haiku | S | 1.3 | F1.25, F8.21a, F8.21b, F8.21c | hecha |
 | [F8.21a-imagenes-tipo](../tareas/F8.21a-imagenes-tipo.md) | `Message` con imágenes (base64 propio, sin dependencias) y su envío a Anthropic | haiku | M | 1.3 | F1.25 | hecha |
 | [F8.21b-imagenes-gemini-openai](../tareas/F8.21b-imagenes-gemini-openai.md) | Imágenes en Gemini (`inline_data`) y en OpenAI-compatible (`image_url` con data URL) | haiku | S | 1.3 | F8.21a | hecha |
 | [F8.21c-imagenes-adjuntar](../tareas/F8.21c-imagenes-adjuntar.md) | Agente con imágenes y `@captura.png` en la TUI y el chat | haiku | M | 1.3 | F8.21a | hecha |
