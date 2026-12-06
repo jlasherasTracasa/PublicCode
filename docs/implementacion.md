@@ -138,13 +138,13 @@ tools/tareas/generar.py --comprobar
 | F5 Interfaces | 30 | 11 | 1 | 8 | 18 | 1 | 69 |
 | F6 Aprendizaje | 7 | 0 | 0 | 0 | 9 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 89 | 1 | 0 | 47 | 86 | 0 | 223 |
+| F8 1.x: editor, agente y plataforma | 90 | 1 | 0 | 47 | 85 | 0 | 223 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 21 | 0 | 0 | 1 | 13 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 4 | 0 | 0 | 5 | 15 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 319 | 12 | 1 | 85 | 208 | 7 | 632 |
+| **Total** | 320 | 12 | 1 | 85 | 207 | 7 | 632 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -154,7 +154,7 @@ tools/tareas/generar.py --comprobar
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 34 | 0 | 38 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 13 | 31 | 0 | 44 | 0 |
-| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 87 | 1 | 138 | 0 |
+| **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 50 | 86 | 1 | 137 | 0 |
 | **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 2 | 24 | 0 | 26 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 12 | 32 | 0 | 38 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
@@ -652,8 +652,8 @@ El estado se calcula solo (ver «Estados»).
 | [F8.50a-sesion-web-nucleo](../tareas/F8.50a-sesion-web-nucleo.md) | Enlace de un solo uso: canje del token y cookies de sesión (`web_session.rs`, lógica pura) | haiku | S | 1.5 | F5.32 | lista |
 | [F8.50b-sesion-web-servidor](../tareas/F8.50b-sesion-web-servidor.md) | Enlace de un solo uso: `index` canjea el token, `authorized` acepta la cookie de sesión y `pcode studio` lo activa | haiku | M | 1.5 | F8.50a | bloqueada |
 | [F8.51-borradores](../tareas/F8.51-borradores.md) | Studio: recuperación de archivos sin guardar y guardado automático | haiku | S | 1.6 | F8.01, F8.51a, F8.51b | bloqueada |
-| [F8.51a-borradores-nucleo](../tareas/F8.51a-borradores-nucleo.md) | Borradores: clave, estado frente al disco y limpieza (módulo puro `borradores.js`) | haiku | S | 1.6 | F8.01 | lista |
-| [F8.51b-borradores-cableado](../tareas/F8.51b-borradores-cableado.md) | Borradores: guardar lo tecleado en `localStorage`, ofrecer recuperarlo al abrir y guardado automático | haiku | M | 1.6 | F8.51a | bloqueada |
+| [F8.51a-borradores-nucleo](../tareas/F8.51a-borradores-nucleo.md) | Borradores: clave, estado frente al disco y limpieza (módulo puro `borradores.js`) | haiku | S | 1.6 | F8.01 | hecha |
+| [F8.51b-borradores-cableado](../tareas/F8.51b-borradores-cableado.md) | Borradores: guardar lo tecleado en `localStorage`, ofrecer recuperarlo al abrir y guardado automático | haiku | M | 1.6 | F8.51a | lista |
 | [F8.52-pestanas-mover-fijar](../tareas/F8.52-pestanas-mover-fijar.md) | Studio: arrastrar para reordenar pestañas, fijar una pestaña y cerrar las demás | haiku | S | 1.6 | F8.01, F8.52a, F8.52b | bloqueada |
 | [F8.52a-pestanas-nucleo](../tareas/F8.52a-pestanas-nucleo.md) | Pestañas: mover, fijar y cerrar varias (módulo puro `pestanas.js`) | haiku | S | 1.6 | F8.01 | lista |
 | [F8.52b-pestanas-cableado](../tareas/F8.52b-pestanas-cableado.md) | Pestañas: arrastrar y soltar, menú contextual (fijar, cerrar las demás) y atajos para moverlas | haiku | S | 1.6 | F8.52a | bloqueada |
