@@ -587,19 +587,24 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                     }
                     Command::Custom { name, args } => {
                         if let Some(orden) = app.custom.iter().find(|c| c.name == name).cloned() {
-                            if orden.plan {
-                                // Igual que `Command::SetPlan(true)`, y la barra de estado lo muestra.
+                            // Una orden `plan` deja el agente en solo lectura, como `Command::SetPlan(true)`.
+                            // Se aplica dentro del turno, con el agente ya bloqueado: así no hay forma
+                            // de que el turno empiece sin el modo puesto.
+                            let plan = orden.plan;
+                            if plan {
                                 app.plan = true;
-                                if let Ok(mut a) = agent.try_lock() {
-                                    a.set_read_only(true);
-                                }
                             }
                             let text = orden.expand(&args);
                             let full = expand_message(&root, &text, &shell_context);
                             shell_context.clear();
                             let (agent, tx, h) = (agent.clone(), tx.clone(), history.clone());
                             turn = Some(tokio::spawn(async move {
-                                let r = agent.lock().await.run_turn(h, &full).await;
+                                let mut a = agent.lock().await;
+                                if plan {
+                                    a.set_read_only(true);
+                                }
+                                let r = a.run_turn(h, &full).await;
+                                drop(a);
                                 let _ = tx.send(Msg::Turn(text, r));
                             }));
                         }
