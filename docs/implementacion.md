@@ -135,23 +135,23 @@ tools/tareas/generar.py --comprobar
 | F2 Backends, sandbox, skills y MCP | 15 | 0 | 0 | 6 | 22 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
 | F4 Contexto, memoria y router | 10 | 0 | 0 | 8 | 26 | 0 | 44 |
-| F5 Interfaces | 13 | 11 | 1 | 10 | 33 | 1 | 69 |
+| F5 Interfaces | 14 | 11 | 1 | 10 | 32 | 1 | 69 |
 | F6 Aprendizaje | 0 | 0 | 0 | 3 | 13 | 0 | 16 |
 | F7 Endurecimiento | 2 | 0 | 0 | 1 | 3 | 0 | 6 |
-| F8 1.x: editor, agente y plataforma | 18 | 0 | 0 | 36 | 164 | 0 | 218 |
+| F8 1.x: editor, agente y plataforma | 20 | 0 | 0 | 34 | 164 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 0 | 0 | 0 | 6 | 23 | 0 | 29 |
 | F11 Planificación y flujos para modelos pequeños | 0 | 0 | 0 | 1 | 34 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 0 | 0 | 0 | 3 | 2 | 0 | 5 |
-| **Total** | 144 | 11 | 1 | 93 | 371 | 7 | 627 |
+| **Total** | 147 | 11 | 1 | 91 | 370 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
 | Hito | Qué entrega | Listas | Bloqueadas | Esbozos | Para haiku | Para coordinador |
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
-| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 19 | 61 | 0 | 80 | 0 |
+| **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 17 | 60 | 0 | 77 | 0 |
 | **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 7 | 64 | 0 | 68 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 40 | 0 | 52 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 33 | 140 | 1 | 174 | 0 |
@@ -166,9 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F5.11a-tui-atajos-mapa](../tareas/F5.11a-tui-atajos-mapa.md) | TUI: mapa de atajos y `keybindings.toml` (lógica pura) | haiku | M | 1.3 | 35 |
-| [F8.24a-tui-selector-nucleo](../tareas/F8.24a-tui-selector-nucleo.md) | TUI: lista seleccionable con búsqueda difusa (lógica pura) | haiku | S | 1.3 | 32 |
-| [F8.25a-checkpoint-diff-archivo](../tareas/F8.25a-checkpoint-diff-archivo.md) | Puntos de control: diff de un archivo de un turno y revertir solo ese archivo | haiku | S | 1.3 | 29 |
+| [F5.11b-tui-atajos-cableado](../tareas/F5.11b-tui-atajos-cableado.md) | TUI: usar el mapa de atajos en `App` y cargar `keybindings.toml` | haiku | M | 1.3 | 34 |
 | [F8.26a-tui-osc52](../tareas/F8.26a-tui-osc52.md) | TUI: secuencia OSC 52 para copiar al portapapeles (lógica pura) | haiku | S | 1.3 | 26 |
 | [F10.34a-tui-historial-archivo](../tareas/F10.34a-tui-historial-archivo.md) | TUI: archivo de historial de entradas y búsqueda hacia atrás (lógica pura) | haiku | S | 1.3 | 16 |
 | [F5.06a-cli-formato-salida](../tareas/F5.06a-cli-formato-salida.md) | CLI: formatos de salida de `pcode run` (`texto`, `json`, `stream-json`), lógica pura | haiku | S | 1.3 | 14 |
@@ -190,8 +188,10 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.17a-skills-api-nucleo](../tareas/F5.17a-skills-api-nucleo.md) | Demonio: listar skills (activas, en cuarentena, retiradas) y exportarlas | haiku | M | 1.4 | 4 |
 | [F5.17b-banco-api-nucleo](../tareas/F5.17b-banco-api-nucleo.md) | Demonio: resumen de los resultados del banco por backend | haiku | S | 1.4 | 4 |
 | [F0.04a-bench-conjunto-validador](../tareas/F0.04a-bench-conjunto-validador.md) | Banco: formato de `bench/*.jsonl` y validador `tools/bench/conjunto.py` | haiku | S | 1.4 | 3 |
+| [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
+| [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 
-…y 68 más.
+…y 66 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -390,8 +390,8 @@ El estado se calcula solo (ver «Estados»).
 | [F5.10a-tui-arbol-sesiones](../tareas/F5.10a-tui-arbol-sesiones.md) | TUI: árbol de sesiones y subagentes para la barra lateral (lógica pura) | haiku | S | 1.3 | F9.29g | hecha |
 | [F5.10b-tui-arbol-cableado](../tareas/F5.10b-tui-arbol-cableado.md) | TUI: sesiones del proyecto y subagentes en la barra lateral | haiku | M | 1.3 | F5.10a | hecha |
 | [F5.11-tui-atajos-temas](../tareas/F5.11-tui-atajos-temas.md) | TUI: atajos configurables, temas claro, oscuro y alto contraste | haiku | S | 1.3 | F9.29, F5.11a, F5.11b, F5.11c | bloqueada |
-| [F5.11a-tui-atajos-mapa](../tareas/F5.11a-tui-atajos-mapa.md) | TUI: mapa de atajos y `keybindings.toml` (lógica pura) | haiku | M | 1.3 | F9.29g | lista |
-| [F5.11b-tui-atajos-cableado](../tareas/F5.11b-tui-atajos-cableado.md) | TUI: usar el mapa de atajos en `App` y cargar `keybindings.toml` | haiku | M | 1.3 | F5.10b, F5.11a | bloqueada |
+| [F5.11a-tui-atajos-mapa](../tareas/F5.11a-tui-atajos-mapa.md) | TUI: mapa de atajos y `keybindings.toml` (lógica pura) | haiku | M | 1.3 | F9.29g | hecha |
+| [F5.11b-tui-atajos-cableado](../tareas/F5.11b-tui-atajos-cableado.md) | TUI: usar el mapa de atajos en `App` y cargar `keybindings.toml` | haiku | M | 1.3 | F5.10b, F5.11a | lista |
 | [F5.11c-tui-ayuda-atajos](../tareas/F5.11c-tui-ayuda-atajos.md) | TUI: F1 muestra la ayuda de atajos | haiku | S | 1.3 | F5.11b | bloqueada |
 | [F5.12-ui-base](../tareas/F5.12-ui-base.md) | `apps/ui`: base React + TypeScript + Vite, tema, i18n y `Transport` (http y mock) | haiku | — | — | F5.01 | sustituida |
 | [F5.13-ui-chat](../tareas/F5.13-ui-chat.md) | UI: lista de sesiones y chat con transcripción en vivo | haiku | — | — | F5.12, F5.02 | sustituida |
@@ -580,11 +580,11 @@ El estado se calcula solo (ver «Estados»).
 | [F8.23b-exportar-html](../tareas/F8.23b-exportar-html.md) | Exportar: conversación a HTML autocontenido (lógica pura) | haiku | S | 1.3 | F8.23a | bloqueada |
 | [F8.23c-exportar-orden](../tareas/F8.23c-exportar-orden.md) | CLI: `pcode exportar [sesión] --formato md|html [--salida archivo]` | haiku | M | 1.3 | F8.23b | bloqueada |
 | [F8.24-tui-selectores](../tareas/F8.24-tui-selectores.md) | TUI: selectores de sesiones y de modelos | haiku | S | 1.3 | F5.34, F5.10, F5.11, F8.24a, F8.24b, F8.24c | bloqueada |
-| [F8.24a-tui-selector-nucleo](../tareas/F8.24a-tui-selector-nucleo.md) | TUI: lista seleccionable con búsqueda difusa (lógica pura) | haiku | S | 1.3 | F5.34 | lista |
+| [F8.24a-tui-selector-nucleo](../tareas/F8.24a-tui-selector-nucleo.md) | TUI: lista seleccionable con búsqueda difusa (lógica pura) | haiku | S | 1.3 | F5.34 | hecha |
 | [F8.24b-tui-selector-ordenes](../tareas/F8.24b-tui-selector-ordenes.md) | TUI: `/sesiones` y `/modelos` abren un selector (y Ctrl+X l / Ctrl+X m) | haiku | M | 1.3 | F8.24a, F5.10b, F5.11c | bloqueada |
 | [F8.24c-tui-selector-datos](../tareas/F8.24c-tui-selector-datos.md) | TUI: lista real de modelos y retomar una conversación guardada | haiku | M | 1.3 | F8.24b | bloqueada |
 | [F8.25-tui-diff](../tareas/F8.25-tui-diff.md) | TUI: revisar el diff del turno y aceptar o revertir por archivo | haiku | S | 1.3 | F8.15, F8.25a, F8.25b, F8.25c | bloqueada |
-| [F8.25a-checkpoint-diff-archivo](../tareas/F8.25a-checkpoint-diff-archivo.md) | Puntos de control: diff de un archivo de un turno y revertir solo ese archivo | haiku | S | 1.3 | F8.15 | lista |
+| [F8.25a-checkpoint-diff-archivo](../tareas/F8.25a-checkpoint-diff-archivo.md) | Puntos de control: diff de un archivo de un turno y revertir solo ese archivo | haiku | S | 1.3 | F8.15 | hecha |
 | [F8.25b-tui-diff-vista](../tareas/F8.25b-tui-diff-vista.md) | TUI: vista de revisión de cambios (lista de archivos y diff), lógica pura | haiku | M | 1.3 | F8.25a, F8.24b | bloqueada |
 | [F8.25c-tui-diff-cableado](../tareas/F8.25c-tui-diff-cableado.md) | TUI: `/cambios` abre la revisión del último turno y `r` revierte un archivo | haiku | M | 1.3 | F8.25b, F8.24c | bloqueada |
 | [F8.26-tui-raton](../tareas/F8.26-tui-raton.md) | TUI: ratón opcional, enlaces y copiar al portapapeles | haiku | S | 1.3 | F5.30, F8.26a, F8.26b, F8.26c, F8.26d | bloqueada |
