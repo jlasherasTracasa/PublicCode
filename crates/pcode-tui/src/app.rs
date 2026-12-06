@@ -1,4 +1,5 @@
 //! Estado de la TUI y su actualización pura: `update(Event) -> Vec<Command>`, sin E/S.
+use crate::edit;
 use crate::i18n::{Lang, t};
 use crate::keys::Action;
 use crate::theme::Theme;
@@ -173,6 +174,8 @@ pub struct App {
     pub entries: Vec<Entry>,
     /// Texto que se está escribiendo.
     pub input: String,
+    /// Posición del cursor en `input`, en bytes.
+    pub cursor: usize,
     /// Mensajes enviados (para ↑/↓).
     pub history: Vec<String>,
     /// Posición al recorrer el historial.
@@ -317,6 +320,7 @@ impl App {
             theme,
             entries: vec![Entry::Welcome],
             input: String::new(),
+            cursor: 0,
             history: vec![],
             history_pos: None,
             scroll: 0,
@@ -359,6 +363,10 @@ impl App {
 
     fn refresh_suggestions(&mut self) {
         self.suggestion = 0;
+        if self.cursor != self.input.len() {
+            self.suggestions.clear();
+            return;
+        }
         if let Some(prefix) = self.input.strip_prefix('/')
             && !self.input.chars().any(char::is_whitespace)
         {
@@ -379,6 +387,7 @@ impl App {
         if let Some(path) = self.suggestions.get(self.suggestion).cloned() {
             if path.starts_with('/') {
                 self.input = format!("{path} ");
+                self.cursor = self.input.len();
                 self.suggestions.clear();
                 return;
             }
@@ -391,6 +400,7 @@ impl App {
             self.input.push('@');
             self.input.push_str(&path);
             self.input.push(' ');
+            self.cursor = self.input.len();
         }
         self.suggestions.clear();
     }
@@ -430,6 +440,7 @@ impl App {
             }
             Event::InputEdited(s) => {
                 self.input = s;
+                self.cursor = self.input.len();
                 self.history_pos = None;
                 vec![]
             }
@@ -542,6 +553,9 @@ impl App {
     }
 
     fn key(&mut self, k: KeyEvent) -> Vec<Command> {
+        if self.cursor > self.input.len() || !self.input.is_char_boundary(self.cursor) {
+            self.cursor = self.input.len();
+        }
         let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
         if let Some(_pending) = &self.approval {
             let answer = match k.code {
@@ -627,6 +641,7 @@ impl App {
                         .cloned();
                     if let Some(orden) = orden {
                         self.input = orden;
+                        self.cursor = self.input.len();
                         self.suggestions.clear();
                         return self.submit();
                     }
@@ -655,6 +670,7 @@ impl App {
                     vec![Command::Cancel]
                 } else if !self.input.is_empty() {
                     self.input.clear();
+                    self.cursor = self.input.len();
                     vec![]
                 } else {
                     vec![Command::Quit]
@@ -673,6 +689,7 @@ impl App {
             }
             Action::ClearInput => {
                 self.input.clear();
+                self.cursor = self.input.len();
                 vec![]
             }
             Action::TogglePlan => self.toggle_plan(),
@@ -685,7 +702,7 @@ impl App {
                 vec![]
             }
             Action::NewLine => {
-                self.input.push('\n');
+                edit::insert(&mut self.input, &mut self.cursor, '\n');
                 vec![]
             }
             Action::Leader => {
@@ -712,34 +729,85 @@ impl App {
         match k.code {
             KeyCode::Esc if self.busy => vec![Command::Cancel],
             KeyCode::Enter if k.modifiers.contains(KeyModifiers::SHIFT) => {
-                self.input.push('\n');
+                edit::insert(&mut self.input, &mut self.cursor, '\n');
                 vec![]
             }
-            KeyCode::Enter if self.input.ends_with('\\') => {
-                self.input.pop();
-                self.input.push('\n');
+            KeyCode::Enter if self.input.ends_with('\\') && self.cursor == self.input.len() => {
+                edit::backspace(&mut self.input, &mut self.cursor);
+                edit::insert(&mut self.input, &mut self.cursor, '\n');
                 vec![]
             }
             KeyCode::Enter => self.submit(),
             KeyCode::Backspace => {
-                self.input.pop();
+                edit::backspace(&mut self.input, &mut self.cursor);
                 vec![]
             }
-            KeyCode::Up if !self.input.contains('\n') => {
-                self.browse(true);
+            KeyCode::Delete => {
+                edit::delete(&mut self.input, &mut self.cursor);
                 vec![]
             }
-            KeyCode::Down if !self.input.contains('\n') => {
-                self.browse(false);
+            KeyCode::Left if k.modifiers.contains(KeyModifiers::ALT) => {
+                edit::word_left(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Right if k.modifiers.contains(KeyModifiers::ALT) => {
+                edit::word_right(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Left => {
+                edit::left(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Right => {
+                edit::right(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Home => {
+                edit::home(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::End => {
+                edit::end(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Up => {
+                // En una entrada multilínea, Arriba sube de línea; si ya está en la primera, va al historial.
+                let subido = self.input.contains('\n') && edit::up(&self.input, &mut self.cursor);
+                if !subido {
+                    self.browse(true);
+                }
+                vec![]
+            }
+            KeyCode::Down => {
+                let bajado = self.input.contains('\n') && edit::down(&self.input, &mut self.cursor);
+                if !bajado {
+                    self.browse(false);
+                }
                 vec![]
             }
             KeyCode::Tab => {
                 if self.input.is_empty() {
                     self.toggle_plan()
                 } else {
-                    self.input.push_str("    ");
+                    edit::insert_str(&mut self.input, &mut self.cursor, "    ");
                     vec![]
                 }
+            }
+            KeyCode::Char('a') if ctrl => {
+                edit::home(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Char('e') if ctrl => {
+                edit::end(&self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Char('w') if ctrl => {
+                edit::delete_word_back(&mut self.input, &mut self.cursor);
+                vec![]
+            }
+            KeyCode::Char('k') if ctrl => {
+                edit::kill_to_end(&mut self.input, &mut self.cursor);
+                vec![]
             }
             KeyCode::Char('r') if ctrl => {
                 self.search = Some((String::new(), None));
@@ -747,7 +815,7 @@ impl App {
             }
             KeyCode::Char('g') if ctrl => vec![Command::EditInput],
             KeyCode::Char(c) if !ctrl => {
-                self.input.push(c);
+                edit::insert(&mut self.input, &mut self.cursor, c);
                 self.history_pos = None;
                 vec![]
             }
@@ -784,6 +852,7 @@ impl App {
             KeyCode::Enter => {
                 if let Some(i) = found {
                     self.input = self.history[i].clone();
+                    self.cursor = self.input.len();
                 }
             }
             _ => {}
@@ -805,6 +874,7 @@ impl App {
             KeyCode::Char('m') if !self.models.is_empty() => "/modelos",
             KeyCode::Char('m') => {
                 self.input = "/modelo ".into();
+                self.cursor = self.input.len();
                 return vec![];
             }
             KeyCode::Char('t') => {
@@ -821,6 +891,7 @@ impl App {
         };
         self.suggestions.clear();
         self.input = orden.into();
+        self.cursor = self.input.len();
         self.submit()
     }
 
@@ -847,6 +918,7 @@ impl App {
         };
         self.history_pos = pos;
         self.input = pos.map(|p| self.history[p].clone()).unwrap_or_default();
+        self.cursor = self.input.len();
     }
 
     fn submit(&mut self) -> Vec<Command> {
@@ -855,6 +927,7 @@ impl App {
             return vec![];
         }
         self.input.clear();
+        self.cursor = self.input.len();
         self.history_pos = None;
         if self.history.last() != Some(&text) {
             self.history.push(text.clone());
@@ -1056,6 +1129,80 @@ mod tests {
         for c in s.chars() {
             a.update(key(KeyCode::Char(c)));
         }
+    }
+
+    fn intro_con_mayusculas() -> Event {
+        Event::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::SHIFT))
+    }
+
+    #[test]
+    fn cursor_inserta_en_medio() {
+        let mut a = app();
+        typed(&mut a, "hola");
+        a.update(key(KeyCode::Left));
+        a.update(key(KeyCode::Left));
+        typed(&mut a, "X");
+        assert_eq!(a.input, "hoXla");
+        assert_eq!(a.cursor, 3);
+    }
+
+    #[test]
+    fn cursor_inicio_fin_y_borrados() {
+        let mut a = app();
+        typed(&mut a, "a b");
+        a.update(ctrl('a'));
+        typed(&mut a, "z");
+        assert_eq!(a.input, "za b");
+
+        let mut a = app();
+        typed(&mut a, "git commit");
+        a.update(ctrl('w'));
+        assert_eq!(a.input, "git ");
+        assert_eq!(a.cursor, 4);
+
+        let mut a = app();
+        typed(&mut a, "a b");
+        a.update(ctrl('a'));
+        a.update(key(KeyCode::Right));
+        a.update(ctrl('k'));
+        assert_eq!(a.input, "a");
+        assert_eq!(a.cursor, 1);
+    }
+
+    #[test]
+    fn cursor_arriba_en_multilinea_no_toca_el_historial() {
+        let mut a = app();
+        a.history = vec!["x".into()];
+        typed(&mut a, "uno");
+        a.update(intro_con_mayusculas());
+        typed(&mut a, "dos");
+        a.update(key(KeyCode::Up));
+        assert_eq!(a.input, "uno\ndos");
+        assert_eq!(a.cursor, 3);
+        assert_eq!(a.history_pos, None);
+    }
+
+    #[test]
+    fn cursor_arriba_en_una_linea_recorre_el_historial() {
+        let mut a = app();
+        a.history = vec!["x".into()];
+        typed(&mut a, "una línea");
+        a.update(key(KeyCode::Up));
+        assert_eq!(a.input, "x");
+        assert_eq!(a.cursor, 1);
+    }
+
+    #[test]
+    fn cursor_al_final_tras_completar_y_borrar() {
+        let mut a = app();
+        a.files = vec!["src/main.rs".into()];
+        typed(&mut a, "mira @ma");
+        a.update(key(KeyCode::Tab));
+        assert_eq!(a.input, "mira @src/main.rs ");
+        assert_eq!(a.cursor, a.input.len());
+        a.update(ctrl('u'));
+        assert_eq!(a.input, "");
+        assert_eq!(a.cursor, a.input.len());
     }
 
     #[test]

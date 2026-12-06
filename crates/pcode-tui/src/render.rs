@@ -355,10 +355,23 @@ pub fn render(app: &App, f: &mut Frame) {
         .border_style(accent);
     let visible = (input_area.height - 2) as usize;
     let skip = input_lines.len().saturating_sub(visible);
+    // Líneas ajustadas del texto antes del cursor; con la búsqueda abierta, el cursor va al final.
+    let mut pos = if app.search.is_some() {
+        texto.len()
+    } else {
+        app.cursor.min(texto.len())
+    };
+    while !texto.is_char_boundary(pos) {
+        pos -= 1;
+    }
+    let antes: Vec<Line> = texto[..pos]
+        .split('\n')
+        .flat_map(|l| wrap(Line::from(l.to_string()), inner_w))
+        .collect();
     let shown: Vec<Line> = input_lines.into_iter().skip(skip).collect();
     let (cx, cy) = (
-        shown.last().map(|l| l.width() as u16).unwrap_or(0),
-        shown.len().saturating_sub(1) as u16,
+        antes.last().map(|l| l.width() as u16).unwrap_or(0),
+        antes.len().saturating_sub(1).saturating_sub(skip) as u16,
     );
     f.render_widget(Paragraph::new(shown).block(block), input_area);
     if app.approval.is_none() {
@@ -782,6 +795,17 @@ mod tests {
         a.scroll = 10;
         let s = screen(&a, 80, 24);
         assert_eq!(s[18], "linea 44");
+    }
+
+    #[test]
+    fn cursor_render_80x24_en_su_sitio() {
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "m");
+        a.input = "hola".into();
+        a.cursor = 2;
+        let mut term = Terminal::new(TestBackend::new(80, 24)).unwrap();
+        term.draw(|f| render(&a, f)).unwrap();
+        let p = term.get_cursor_position().unwrap();
+        assert_eq!((p.x, p.y), (3, 21));
     }
 
     #[test]
