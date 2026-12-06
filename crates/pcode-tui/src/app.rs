@@ -75,6 +75,10 @@ pub enum Event {
     Tick,
     /// Rueda del ratón: líneas hacia arriba (positivo) o hacia abajo (negativo).
     Scroll(i16),
+    /// Clic izquierdo en una celda de la pantalla.
+    Click { col: u16, row: u16 },
+    /// Desplegar o plegar la salida de la tool de esa entrada.
+    ToggleEntry(usize),
     /// Lista de archivos del proyecto (para `@archivo`).
     Files(Vec<String>),
     /// Terminó una `!orden`.
@@ -175,6 +179,8 @@ pub struct App {
     pub approval: Option<(String, String)>,
     /// Mostrar entera la salida de las tools.
     pub expand_tools: bool,
+    /// Índices de las tools con la salida desplegada a mano.
+    pub expanded: std::collections::BTreeSet<usize>,
     /// Modelo actual.
     pub model: String,
     /// Tokens acumulados.
@@ -309,6 +315,7 @@ impl App {
             busy: false,
             approval: None,
             expand_tools: false,
+            expanded: std::collections::BTreeSet::new(),
             model: model.into(),
             usage: Usage::default(),
             context_used: 0,
@@ -417,6 +424,15 @@ impl App {
                     self.scroll = self.scroll.saturating_add(n as u16);
                 } else {
                     self.scroll = self.scroll.saturating_sub(n.unsigned_abs());
+                }
+                vec![]
+            }
+            Event::Click { .. } => vec![],
+            Event::ToggleEntry(i) => {
+                if matches!(self.entries.get(i), Some(Entry::Tool { .. }))
+                    && !self.expanded.remove(&i)
+                {
+                    self.expanded.insert(i);
                 }
                 vec![]
             }
@@ -809,6 +825,7 @@ impl App {
                 },
                 "nuevo" | "new" => {
                     self.entries = vec![Entry::Info(t(self.lang, "new").into())];
+                    self.expanded.clear();
                     self.usage = Usage::default();
                     self.title.clear();
                     self.changes.clear();

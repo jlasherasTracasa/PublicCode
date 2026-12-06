@@ -7,6 +7,7 @@ use crate::theme::Theme;
 use pcode_core::{Agent, Approver, Outcome, RunReport};
 use pcode_models::Message;
 use ratatui::crossterm::event::{self, Event as TermEvent, KeyEventKind};
+use ratatui::layout::Rect;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -371,6 +372,12 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                         event::MouseEventKind::ScrollDown => {
                             let _ = key_tx.send(Msg::Ui(Event::Scroll(-3)));
                         }
+                        event::MouseEventKind::Down(event::MouseButton::Left) => {
+                            let _ = key_tx.send(Msg::Ui(Event::Click {
+                                col: m.column,
+                                row: m.row,
+                            }));
+                        }
                         _ => {}
                     },
                     _ => {}
@@ -437,6 +444,22 @@ pub async fn run_tui(agent: Agent, opts: TuiOptions, mut on_turn: OnTurn) -> std
                         usage: Default::default(),
                     }
                 }
+            };
+            // Un clic se traduce a desplegar o plegar la tool que hay bajo el cursor (si hay una).
+            let ev = match ev {
+                Event::Click { col, row } => {
+                    let size = term.size()?;
+                    match crate::render::entry_at(
+                        &app,
+                        Rect::new(0, 0, size.width, size.height),
+                        col,
+                        row,
+                    ) {
+                        Some(i) => Event::ToggleEntry(i),
+                        None => Event::Click { col, row },
+                    }
+                }
+                otro => otro,
             };
             for cmd in app.update(ev) {
                 match cmd {

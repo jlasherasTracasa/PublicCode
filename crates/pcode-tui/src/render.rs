@@ -17,9 +17,19 @@ const EXPANDED_LINES: usize = 40;
 
 /// Líneas de la transcripción, ya ajustadas a `width`.
 pub fn transcript_lines(app: &App, width: u16) -> Vec<Line<'static>> {
+    transcript_owned(app, width)
+        .into_iter()
+        .map(|x| x.1)
+        .collect()
+}
+
+/// Líneas de la transcripción con el índice de la entrada de cada una (la línea en blanco tras una
+/// entrada también lleva su índice).
+fn transcript_owned(app: &App, width: u16) -> Vec<(usize, Line<'static>)> {
     let th = &app.theme;
-    let mut out: Vec<Line<'static>> = vec![];
-    for e in &app.entries {
+    let mut owned: Vec<(usize, Line<'static>)> = vec![];
+    for (idx, e) in app.entries.iter().enumerate() {
+        let mut out: Vec<Line<'static>> = vec![];
         match e {
             Entry::User(text) => {
                 // Tarjeta: fondo a todo el ancho, una línea de margen arriba y abajo y una barra
@@ -76,7 +86,10 @@ pub fn transcript_lines(app: &App, width: u16) -> Vec<Line<'static>> {
                 ));
                 if *state != ToolState::Running {
                     let lines: Vec<&str> = output.lines().collect();
-                    let max = if app.expand_tools || *state == ToolState::Err {
+                    let max = if app.expand_tools
+                        || app.expanded.contains(&idx)
+                        || *state == ToolState::Err
+                    {
                         EXPANDED_LINES
                     } else {
                         FOLDED_LINES
@@ -167,8 +180,9 @@ pub fn transcript_lines(app: &App, width: u16) -> Vec<Line<'static>> {
             }
         }
         out.push(Line::default());
+        owned.extend(out.into_iter().map(|l| (idx, l)));
     }
-    out
+    owned
 }
 
 fn centered(area: Rect, w: u16, h: u16) -> Rect {
@@ -182,6 +196,61 @@ fn centered(area: Rect, w: u16, h: u16) -> Rect {
     )
 }
 
+/// Altura de la caja de entrada: una fila por línea de texto (de 1 a 6) más el marco.
+fn input_height(app: &App, width: u16) -> u16 {
+    let inner_w = width.saturating_sub(2).max(1);
+    let lineas = app
+        .input
+        .split('\n')
+        .flat_map(|l| wrap(Line::from(l.to_string()), inner_w))
+        .count();
+    (lineas as u16).clamp(1, 6) + 2
+}
+
+/// Reparte la pantalla en cabecera, cuerpo, entrada y barra de estado.
+fn layout_rows(app: &App, area: Rect) -> [Rect; 4] {
+    Layout::vertical([
+        Constraint::Length(1),
+        Constraint::Min(1),
+        Constraint::Length(input_height(app, area.width)),
+        Constraint::Length(1),
+    ])
+    .areas(area)
+}
+
+/// Parte el cuerpo en transcripción y barra lateral a la derecha, si está pedida y cabe.
+fn split_side(show: bool, width: u16, body: Rect) -> (Rect, Option<Rect>) {
+    if side_visible(show, width) {
+        let [b, s] =
+            Layout::horizontal([Constraint::Min(1), Constraint::Length(SIDE_WIDTH)]).areas(body);
+        (b, Some(s))
+    } else {
+        (body, None)
+    }
+}
+
+/// Zona de la pantalla donde se dibuja la transcripción.
+pub fn body_area(app: &App, area: Rect) -> Rect {
+    let [_, body, _, _] = layout_rows(app, area);
+    split_side(app.show_side, area.width, body).0
+}
+
+/// Índice de la entrada dibujada en esa celda (`None` fuera de la transcripción).
+pub fn entry_at(app: &App, area: Rect, col: u16, row: u16) -> Option<usize> {
+    let body = body_area(app, area);
+    let dentro = col >= body.x && col < body.right() && row >= body.y && row < body.bottom();
+    if !dentro {
+        return None;
+    }
+    let lines = transcript_owned(app, body.width.max(1));
+    let total = lines.len() as u16;
+    let max_scroll = total.saturating_sub(body.height);
+    let offset = max_scroll.saturating_sub(app.scroll.min(max_scroll));
+    lines
+        .get(offset as usize + (row - body.y) as usize)
+        .map(|x| x.0)
+}
+
 /// Dibuja toda la TUI. No tiene efectos fuera del `Frame`.
 pub fn render(app: &App, f: &mut Frame) {
     let th = &app.theme;
@@ -192,23 +261,8 @@ pub fn render(app: &App, f: &mut Frame) {
         .split('\n')
         .flat_map(|l| wrap(Line::from(l.to_string()), inner_w))
         .collect();
-    let input_h = (input_lines.len() as u16).clamp(1, 6) + 2;
-    let [header, body, input_area, status] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Min(1),
-        Constraint::Length(input_h),
-        Constraint::Length(1),
-    ])
-    .areas(area);
-
-    // Barra lateral a la derecha del cuerpo, si está pedida y cabe.
-    let (body, side) = if side_visible(app.show_side, area.width) {
-        let [b, s] =
-            Layout::horizontal([Constraint::Min(1), Constraint::Length(SIDE_WIDTH)]).areas(body);
-        (b, Some(s))
-    } else {
-        (body, None)
-    };
+    let [header, body, input_area, status] = layout_rows(app, area);
+    let (body, side) = split_side(app.show_side, area.width, body);
     if let Some(side) = side {
         f.render_widget(
             Paragraph::new(side_lines(app, SIDE_WIDTH - 1)).block(
@@ -292,7 +346,7 @@ pub fn render(app: &App, f: &mut Frame) {
         .title(Span::styled(title, accent))
         .title_bottom(Span::styled(modo, estilo_modo))
         .border_style(accent);
-    let visible = (input_h - 2) as usize;
+    let visible = (input_area.height - 2) as usize;
     let skip = input_lines.len().saturating_sub(visible);
     let shown: Vec<Line> = input_lines.into_iter().skip(skip).collect();
     let (cx, cy) = (
@@ -942,5 +996,50 @@ mod tests {
         assert!(all.contains("Cambios del turno"), "{all}");
         assert!(all.contains("› M a.rs +3 −1"), "{all}");
         assert!(all.contains("+dos"), "{all}");
+    }
+
+    #[test]
+    fn raton_clic_en_tool_despliega() {
+        let mut a = sample();
+        a.update(Event::ToggleEntry(2));
+        let s = screen(&a, 80, 24);
+        assert!(s.iter().any(|f| f == "    l5"), "{}", s.join("\n"));
+        a.update(Event::ToggleEntry(2));
+        let s = screen(&a, 80, 24);
+        assert!(s.iter().any(|f| f == "    … +2 líneas"), "{}", s.join("\n"));
+    }
+
+    #[test]
+    fn raton_clic_fuera_de_tools_no_hace_nada() {
+        let mut a = sample();
+        a.update(Event::ToggleEntry(0));
+        a.update(Event::ToggleEntry(99));
+        assert!(a.expanded.is_empty());
+    }
+
+    #[test]
+    fn raton_entry_at_localiza_la_entrada() {
+        let a = sample();
+        let area = Rect::new(0, 0, 80, 24);
+        assert_eq!(entry_at(&a, area, 5, 7), Some(2));
+        assert_eq!(entry_at(&a, area, 5, 2), Some(0));
+        assert_eq!(entry_at(&a, area, 5, 0), None);
+        assert_eq!(entry_at(&a, area, 5, 23), None);
+    }
+
+    #[test]
+    fn raton_entry_at_con_scroll() {
+        let mut a = App::new(Lang::Es, Theme::by_name("oscuro", true).unwrap(), "m");
+        a.entries.clear();
+        for i in 0..50 {
+            a.entries.push(Entry::Info(format!("linea {i}")));
+        }
+        a.scroll = 10;
+        assert_eq!(entry_at(&a, Rect::new(0, 0, 80, 24), 5, 18), Some(44));
+    }
+
+    #[test]
+    fn raton_transcripcion_no_cambia() {
+        assert_eq!(transcript_lines(&sample(), 80).len(), 12);
     }
 }
