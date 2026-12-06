@@ -1,5 +1,6 @@
 //! Flujos de tareas: DAG, estado por eventos, planificación, aceptación, reintentos, integración, CI.
 pub mod accept;
+pub mod board;
 pub mod brief;
 pub mod ci;
 pub mod dag;
