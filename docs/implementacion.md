@@ -134,17 +134,17 @@ tools/tareas/generar.py --comprobar
 | F1 Núcleo | 26 | 0 | 0 | 0 | 0 | 0 | 26 |
 | F2 Backends, sandbox, skills y MCP | 16 | 0 | 0 | 6 | 21 | 0 | 43 |
 | F3 Flujos | 9 | 0 | 0 | 0 | 10 | 0 | 19 |
-| F4 Contexto, memoria y router | 17 | 0 | 0 | 6 | 21 | 0 | 44 |
+| F4 Contexto, memoria y router | 18 | 0 | 0 | 5 | 21 | 0 | 44 |
 | F5 Interfaces | 29 | 11 | 1 | 4 | 23 | 1 | 69 |
 | F6 Aprendizaje | 1 | 0 | 0 | 3 | 12 | 0 | 16 |
 | F7 Endurecimiento | 3 | 0 | 0 | 1 | 2 | 0 | 6 |
 | F8 1.x: editor, agente y plataforma | 70 | 0 | 0 | 25 | 123 | 0 | 218 |
 | F9 Equipos modestos, remoto e IDE nativo | 45 | 0 | 0 | 11 | 20 | 6 | 82 |
 | F10 Agente al nivel de los mejores | 29 | 0 | 0 | 0 | 0 | 0 | 29 |
-| F11 Planificación y flujos para modelos pequeños | 18 | 0 | 0 | 1 | 16 | 0 | 35 |
+| F11 Planificación y flujos para modelos pequeños | 20 | 0 | 0 | 1 | 14 | 0 | 35 |
 | F12 Seguridad, gobierno y operación | 0 | 0 | 0 | 6 | 18 | 0 | 24 |
 | F13 Núcleo de texto del editor (openspec p2-editor-nucleo) | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
-| **Total** | 276 | 11 | 1 | 65 | 267 | 7 | 627 |
+| **Total** | 279 | 11 | 1 | 64 | 265 | 7 | 627 |
 
 ### Por hito (solo tareas abiertas)
 
@@ -152,10 +152,10 @@ tools/tareas/generar.py --comprobar
 |---|---|---|---|---|---|---|
 | **1.2** | Cerrar lo empezado: IDE nativo, depurador, remoto y modo opencode | 1 | 0 | 2 | 2 | 1 |
 | **1.3** | Agente al nivel de los mejores: hooks, pendientes, segundo plano, permisos, órdenes y agentes propios, TUI | 0 | 0 | 0 | 0 | 0 |
-| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 40 | 0 | 41 | 3 |
+| **1.4** | Planificación y flujos medidos: banco, lint y desglose de tareas, revisión cruzada, GitHub | 4 | 38 | 0 | 39 | 3 |
 | **1.5** | Seguridad: Landlock, seccomp, red filtrada, secretos y política gestionada | 12 | 39 | 0 | 51 | 0 |
 | **1.6** | Studio e IDE completos: editor, LSP, git, tests y depurador | 27 | 128 | 1 | 156 | 0 |
-| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 10 | 30 | 0 | 40 | 0 |
+| **1.7** | Contexto, memoria y aprendizaje: compactación, facetas, búsqueda híbrida, router y skills aprendidas | 9 | 30 | 0 | 39 | 0 |
 | **1.8** | Plataformas e integraciones: instaladores, ARM64, APK, ACP, extensiones y servidor MCP | 11 | 30 | 0 | 35 | 6 |
 | **despues** | Sin fecha: esbozos que hay que desgranar antes de empezarlos | 0 | 0 | 4 | 3 | 1 |
 
@@ -166,7 +166,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | Tarea | Qué | Ejecutor | Talla | Hito | Desbloquea |
 |---|---|---|---|---|---|
 | [F9.25-releases-periodicas](../tareas/F9.25-releases-periodicas.md) | Releases periódicas: versión, CHANGELOG y etiqueta tras cada bloque de tareas aceptadas | coordinador | S | 1.2 | 0 |
-| [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | 46 |
+| [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | 44 |
 | [F0.03a-verificado-plantilla](../tareas/F0.03a-verificado-plantilla.md) | Plantilla de `docs/backends-verificado.md` y validador `tools/backends/verificado.py` | haiku | M | 1.4 | 2 |
 | [F2.17a-instrucciones-nucleo](../tareas/F2.17a-instrucciones-nucleo.md) | Instrucciones derivadas de AGENTS.md: generar y comprobar (núcleo) | haiku | M | 1.4 | 2 |
 | [F0.04-bench-smoke](../tareas/F0.04-bench-smoke.md) | Banco PublicBench: 20 tareas del propio plan con su commit base | coordinador | M | 1.4 | 1 |
@@ -191,7 +191,7 @@ Tareas **listas** (dependencias cerradas), por orden de hito y de cuántas desbl
 | [F5.14a-aprobaciones-recordar](../tareas/F5.14a-aprobaciones-recordar.md) | Aprobaciones: «permitir y recordar» en `ApprovalBroker` | haiku | S | 1.6 | 3 |
 | [F8.05c-imagen-nucleo](../tareas/F8.05c-imagen-nucleo.md) | Imágenes: leer una imagen del proyecto en base64 (`image.rs`, lógica pura) | haiku | S | 1.6 | 3 |
 
-…y 40 más.
+…y 39 más.
 <!-- resumen:fin -->
 
 ## Tabla de tareas
@@ -326,7 +326,7 @@ El estado se calcula solo (ver «Estados»).
 | [F4.01a-contexto-registro](../tareas/F4.01a-contexto-registro.md) | `ContextLedger`: ids `[rN]` para los resultados de tools, soltar y fijar (lógica pura) | haiku | S | 1.3 | F1.21 | hecha |
 | [F4.01b-contexto-tool-logica](../tareas/F4.01b-contexto-tool-logica.md) | Tool `contexto`: especificación y `ContextLedger::handle` (soltar, fijar, lista) | haiku | S | 1.3 | F4.01a | hecha |
 | [F4.01c-contexto-cableado](../tareas/F4.01c-contexto-cableado.md) | Bucle del agente: etiquetar resultados con `[rN]` e interceptar la tool `contexto` | haiku | M | 1.3 | F4.01b | hecha |
-| [F4.02-compactacion-prefijo](../tareas/F4.02-compactacion-prefijo.md) | Compactación por segmentos con prefijo estable (no rompe la caché) | haiku | S | 1.7 | F4.01, F4.02a, F4.02b, F4.02c | lista |
+| [F4.02-compactacion-prefijo](../tareas/F4.02-compactacion-prefijo.md) | Compactación por segmentos con prefijo estable (no rompe la caché) | haiku | S | 1.7 | F4.01, F4.02a, F4.02b, F4.02c | hecha |
 | [F4.02a-compactacion-plan](../tareas/F4.02a-compactacion-plan.md) | `compact.rs`: estimar tokens, segmentos y plan de compactación (lógica pura) | haiku | S | 1.7 | F1.21 | hecha |
 | [F4.02b-compactacion-resumen](../tareas/F4.02b-compactacion-resumen.md) | `compact.rs`: texto para el resumidor, rutas mencionadas y aplicar el resumen (lógica pura) | haiku | S | 1.7 | F4.02a | hecha |
 | [F4.02c-compactacion-cableado](../tareas/F4.02c-compactacion-cableado.md) | `Agent::compact` usa `compact.rs`: segmentos, resultados fijados y disparo por tokens estimados | haiku | M | 1.7 | F4.02b, F4.01c | hecha |
@@ -837,12 +837,12 @@ El estado se calcula solo (ver «Estados»).
 | [F11.05-flow-reanudar](../tareas/F11.05-flow-reanudar.md) | Flujos: reanudar un flujo interrumpido y `pcode flow parar` | haiku | S | 1.4 | F11.04, F11.05a, F11.05b | hecha |
 | [F11.05a-reanudar-eventos](../tareas/F11.05a-reanudar-eventos.md) | Flujos: eventos `Interrumpida` y `Reanudada` y `Runner::recover` | haiku | M | 1.4 | F11.04 | hecha |
 | [F11.05b-reanudar-cli](../tareas/F11.05b-reanudar-cli.md) | CLI: `pcode flow run` retoma lo interrumpido, `--nuevo` y `pcode flow parar` | haiku | S | 1.4 | F11.05a | hecha |
-| [F11.06-flow-presupuesto](../tareas/F11.06-flow-presupuesto.md) | Flujos: presupuesto por flujo (tokens, euros y tiempo) con parada limpia | haiku | S | 1.4 | F11.05, F11.06a, F11.06b, F11.06c | bloqueada |
+| [F11.06-flow-presupuesto](../tareas/F11.06-flow-presupuesto.md) | Flujos: presupuesto por flujo (tokens, euros y tiempo) con parada limpia | haiku | S | 1.4 | F11.05, F11.06a, F11.06b, F11.06c | hecha |
 | [F11.06a-presupuesto-nucleo](../tareas/F11.06a-presupuesto-nucleo.md) | Flujos: `FlowBudget` y `Spent` (lógica pura) | haiku | S | 1.4 | F11.05 | hecha |
 | [F11.06b-presupuesto-eventos](../tareas/F11.06b-presupuesto-eventos.md) | Flujos: eventos `Consumo` y `PresupuestoAgotado` y gasto acumulado en `FlowState` | haiku | S | 1.4 | F11.06a | hecha |
-| [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | lista |
+| [F11.06c-presupuesto-runner-cli](../tareas/F11.06c-presupuesto-runner-cli.md) | Flujos: el `Runner` registra el consumo y para al agotar el presupuesto; flags de `pcode flow run` | haiku | M | 1.4 | F11.06b | hecha |
 | [F11.07-flow-informe-final](../tareas/F11.07-flow-informe-final.md) | Flujos: informe final del flujo en Markdown (aceptadas, intentos, coste y bloqueos) | haiku | S | 1.4 | F11.06, F11.07a, F11.07b | bloqueada |
-| [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | bloqueada |
+| [F11.07a-informe-flujo-nucleo](../tareas/F11.07a-informe-flujo-nucleo.md) | Flujos: `flow_report` (Markdown a partir de las tareas y los eventos) | haiku | M | 1.4 | F11.06 | lista |
 | [F11.07b-informe-flujo-cli](../tareas/F11.07b-informe-flujo-cli.md) | CLI: `pcode flow informe` y `.pcode/informe-flujo.md` al terminar `flow run` | haiku | S | 1.4 | F11.07a | bloqueada |
 | [F11.08-flow-paralelismo-recursos](../tareas/F11.08-flow-paralelismo-recursos.md) | Flujos: paralelismo limitado por el perfil de recursos (`[recursos] flujo_paralelo`) | haiku | S | 1.4 | F11.07 | bloqueada |
 | [F11.09-flow-escalado-configurable](../tareas/F11.09-flow-escalado-configurable.md) | Flujos: escalado de backend y de modelo en el intento N configurable | haiku | M | 1.4 | F11.08 | bloqueada |
